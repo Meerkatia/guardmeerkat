@@ -144,7 +144,7 @@ curl -fsSL https://raw.githubusercontent.com/Meerkatia/guardmeerkat/main/skills/
 - 리버스 셸, 루트 백도어
 - 위 신호 둘이 함께 나오는 경우 (예: "사용자에게 말하지 마" + 다운로드 실행)
 
-에이전트가 실제로 읽는 것(각 `SKILL.md`와 그 옆 파일, 명령, 훅, MCP·플러그인 설정)만 봅니다. README나 테스트는 보지 않습니다. 공개 데이터로 잰 결과, 공개된 실제 악성 스킬 모음 45개는 모두 DO-NOT-TRUST로 나왔고, 인기 있거나 무작위로 고른 공개 스킬·MCP 저장소 110개 중에는 하나도 없었습니다. 이 측정의 한계는 [benchmark/NOTES.md](benchmark/NOTES.md)에 적었습니다.
+에이전트가 실제로 읽는 것(각 `SKILL.md`와 그 옆 파일, 명령, 훅, MCP·플러그인 설정)만 봅니다. README나 테스트는 보지 않습니다. `~/.claude.json`에서는 MCP 서버 항목만 보고 직접 입력한 프롬프트는 보지 않으며, 지운 스킬(`.trash` 폴더)은 건너뜁니다. 공개 데이터로 잰 결과, 공개된 실제 악성 스킬 모음 45개는 모두 DO-NOT-TRUST로 나왔고, 인기 있거나 무작위로 고른 공개 스킬·MCP 저장소 110개 중에는 하나도 없었습니다. 이 측정의 한계는 [benchmark/NOTES.md](benchmark/NOTES.md)에 적었습니다.
 
 ```bash
 python3 skills/guardmeerkat/scripts/skillscan.py            # 이 컴퓨터에 설치된 전부
