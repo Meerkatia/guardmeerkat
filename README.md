@@ -352,7 +352,7 @@ Ask "are my installed skills safe?" or "is this skill safe to install?" and Guar
 | Shell access | Reverse shells and root backdoors | SK012 |
 | Combined risks | Two of the above that fit together, such as "do not tell the user" plus a download | SK010 |
 
-It reads what the agent reads (each `SKILL.md` and the files beside it, commands, hooks, MCP and plugin configs), not READMEs or tests.
+It reads what the agent reads (each `SKILL.md` and the files beside it, commands, hooks, MCP and plugin configs), not READMEs or tests. In `~/.claude.json` it checks only the MCP server entries, not the prompts you typed, and it skips skills you deleted (`.trash` folders).
 Measured on public data: all 45 skills of a published collection of real malicious skills are marked DO-NOT-TRUST, and none of
 110 popular or randomly chosen public skill and MCP repositories are. The limits of that measurement are in [benchmark/NOTES.md](benchmark/NOTES.md).
 
