@@ -15,7 +15,7 @@
 
 <p align="center">A security lookout for AI-built apps and the skills you give your agent. One question, a GO / NO-GO verdict, and only findings that were verified in your code.</p>
 
-<p align="center"><b>Measured on apps it had never seen:</b> 4 intentionally vulnerable apps by other authors, chosen and frozen <i>before</i> the run, run once. The scanner alone found <b>12 of their 37 listed holes</b>, raised <b>0 false alarms</b> on their look-alikes, and took under 0.3 seconds per app. With a coding agent doing the reading (<code>guardmeerkat ai check</code>, Claude Opus 5.6), <b>29 of 37</b>, again with 0 false alarms on the look-alikes. Every hole, graded: <a href="benchmark/holdout.md">scanner</a>, <a href="benchmark/holdout-agent.md">agent</a></p>
+<p align="center"><b>Measured on apps it had never seen:</b> 4 intentionally vulnerable apps by other authors, chosen and frozen <i>before</i> the run, run once. The scanner alone found <b>12 of their 37 listed holes</b>, raised <b>0 false alarms</b> on their look-alikes, and took under 0.3 seconds per app. With a coding agent doing the reading (<code>guardmeerkat ai check</code>, Claude Opus 5.6), <b>29 of 37</b>, again with 0 false alarms on the look-alikes. Three of those four run on Supabase. On six more apps that write their own backend, the scanner alone found only <b>8 of 73</b>, so let the agent read there. Every hole, graded: <a href="benchmark/holdout.md">scanner</a>, <a href="benchmark/holdout-agent.md">agent</a>, <a href="benchmark/holdout-2.md">own backends</a></p>
 
 <p align="center"><b>Before you need a pentest.</b> Open-source AI pentesters such as <a href="https://github.com/usestrix/strix">Strix</a> run your app in Docker with your own LLM key, and every run spends model tokens. Guardmeerkat is the step before that: free, no key, no Docker, read-only, and fast enough for every commit. For anything that handles money, do both.</p>
 
@@ -149,11 +149,13 @@ The mistakes that actually get AI-built apps breached in their first week:
 |---|---|---|
 | Keys | API keys hardcoded or committed in `.env` (Stripe, OpenAI, Anthropic, AWS, GitHub, Supabase service role, …) | PF001, PF003 |
 | Public variables | Secrets behind `NEXT_PUBLIC_` / `VITE_` / `EXPO_PUBLIC_`, which are public by definition | PF002 |
-| Database | Supabase tables without Row Level Security, policies that say `using (true)` or only check "is signed in", policies that trust `user_metadata`, and profile rows where users can edit their own `role` | PF004, PF005 |
-| Storage | Supabase views that skip RLS, public storage buckets holding private files, edge functions anyone can call | PF022–PF024 |
-| Ownership | Server code that fetches a row by an id from the request with the service role key and never checks the owner | PF025 |
-| Admin access | Admin API routes that use the service role key and never look at who is calling; `security definer` functions that hand back whole rows to any caller | PF027, PF028 |
+| Database | Supabase tables without Row Level Security, policies that say `using (true)` or only check "is signed in", conditions that are always true however they are written, policies that trust `user_metadata`, and profile rows where users can edit their own `role` | PF004, PF005 |
+| Storage | Supabase views that skip RLS, public storage buckets holding private files, storage policies that let anyone replace or delete files, edge functions anyone can call | PF022–PF024 |
+| Ownership | Server code that fetches a row by an id from the request with the service role key and never checks the owner; on Express, Fastify, Next.js, FastAPI and plain Node servers, routes that hand any signed-in user any row, or answer with no sign-in at all | PF025, PF029, PF031 |
+| Admin access | Admin API routes that use the service role key and never look at who is calling; admin routes and user lists with no role check; `security definer` functions that hand back whole rows to any caller | PF027, PF028, PF030 |
+| Request data | The whole request body saved as the row (`role` included), and request values that reach a shell command, a file path, an outgoing request or SQL text | PF011, PF032–PF035 |
 | Pricing | Checkout code that takes the price from the browser | PF026 |
+| Supabase settings | Short passwords with no email confirmation, `security definer` functions without `search_path` (notes) | PF036, PF037 |
 | Firebase | Firebase rules left open, in test mode, or writable by any signed-in user | PF006 |
 | Payments | Stripe webhooks that never verify the signature | PF007 |
 | AI usage | LLM keys in the browser, and AI endpoints with no auth or rate limit (surprise bills) | PF008, PF013 |
@@ -441,8 +443,11 @@ launch-day mistakes were found", not "this app is secure".
   in the console) are invisible to the scan. The live check covers part of that gap (Supabase tables and storage buckets,
   Firebase database and storage), but only for the tables and buckets your site names in its scripts.
 - **The scanner finds shapes, not meaning.** On four vulnerable apps it had never seen it found 12 of
-  37 listed holes ([holdout](benchmark/holdout.md)); it is weakest on backends that are not Supabase,
-  on always-true conditions not written as `true`, and on settings in `config.toml`. On other tools' planted holes it was tuned on, it finds 27 of 42. The 15 it
+  37 listed holes ([holdout](benchmark/holdout.md)). It is weakest on backends that are not Supabase: on six
+  apps with their own Express, Next.js or FastAPI backend it found 8 of 73 ([second holdout](benchmark/holdout-2.md)),
+  so a GO on such an app means little until an agent has read it. Of the leads its route rules gave on
+  random public code, about one in four was wrong, which is why they say CHECK and never NO-GO
+  (benchmark/NOTES.md, run 9). On other tools' planted holes it was tuned on, it finds 27 of 42. The 15 it
   misses are mostly logic: a transfer that trusts the sender id in the request, a team policy that forgets
   the team, an AI tool acting on an id the model chose, stored XSS. The agent's reading pass and its
   review map are aimed at exactly these: in one measured run an agent following the skill found 41 of
