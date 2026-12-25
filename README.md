@@ -15,7 +15,7 @@
 
 <p align="center">A security lookout for AI-built apps and the skills you give your agent. One question, a GO / NO-GO verdict, and only findings that were verified in your code.</p>
 
-<p align="center"><b>Measured on apps it had never seen:</b> 4 intentionally vulnerable apps by other authors, chosen and frozen <i>before</i> the run, run once. The scanner alone found <b>12 of their 37 listed holes</b>, raised <b>0 false alarms</b> on their look-alikes, and took under 0.3 seconds per app. With a coding agent doing the reading (<code>guardmeerkat ai check</code>, Claude Opus 5.6), <b>29 of 37</b>, again with 0 false alarms on the look-alikes. Three of those four run on Supabase. On six more apps that write their own backend, the scanner alone found only <b>8 of 73</b> and the agent <b>66 of 73</b>, so let the agent read there. It also reported 2 of 29 look-alikes there. Every hole, graded: <a href="benchmark/holdout.md">scanner</a>, <a href="benchmark/holdout-agent.md">agent</a>, own backends <a href="benchmark/holdout-2.md">scanner</a> and <a href="benchmark/holdout-2-agent.md">agent</a></p>
+<p align="center"><b>Measured on apps it had never seen:</b> 4 intentionally vulnerable apps by other authors, chosen and frozen <i>before</i> the run, run once. The scanner alone found <b>12 of their 37 listed holes</b>, raised <b>0 false alarms</b> on their look-alikes, and took under 0.3 seconds per app. With a coding agent doing the reading (<code>guardmeerkat ai check</code>, Claude Opus 5.6), <b>29 of 37</b>, again with 0 false alarms on the look-alikes. Three of those four run on Supabase. On six more apps that write their own backend, the scanner alone found only <b>8 of 73</b> and the agent <b>66 of 73</b>, so let an agent read there. The same agent asked plainly, <i>without</i> Guardmeerkat, found <b>72 of 73</b>: on small apps the finding is the model's work, and what Guardmeerkat adds is the free scan on every commit. Every hole, graded: <a href="benchmark/holdout.md">scanner</a>, <a href="benchmark/holdout-agent.md">agent</a>, own backends <a href="benchmark/holdout-2.md">scanner</a> and <a href="benchmark/holdout-2-agent.md">agent</a>, <a href="benchmark/holdout-2-baseline.md">agent without Guardmeerkat</a></p>
 
 <p align="center"><b>Before you need a pentest.</b> Open-source AI pentesters such as <a href="https://github.com/usestrix/strix">Strix</a> run your app in Docker with your own LLM key, and every run spends model tokens. Guardmeerkat is the step before that: free, no key, no Docker, read-only, and fast enough for every commit. For anything that handles money, do both.</p>
 
@@ -135,7 +135,8 @@ history, which the copies did not have. One run per app, graded by the author, a
 tuned on these apps: [the full method and its limits](benchmark/NOTES.md). On apps it had not
 seen, the numbers are the ones at the top: scanner [12 of 37](benchmark/holdout.md), with an agent
 [29 of 37](benchmark/holdout-agent.md); on apps with their own backend 8 of 73 and
-[66 of 73](benchmark/holdout-2-agent.md).
+[66 of 73](benchmark/holdout-2-agent.md), where the same agent without Guardmeerkat found
+[72](benchmark/holdout-2-baseline.md).
 
 **Why trust it:** it was tuned on 400 randomly drawn public Supabase projects with every NO-GO read
 by hand ([numbers and limits](#tested-on-real-repositories)), and it is scored against apps whose
@@ -455,8 +456,9 @@ launch-day mistakes were found", not "this app is secure".
   the 42 (benchmark/NOTES.md, run 8). That was one run on small apps the guide was tuned on. On the four
   unseen apps it found 29 of the 37 ([method](benchmark/holdout-agent.md)), and on the six with their own
   backend 66 of the 73 ([method](benchmark/holdout-2-agent.md)): one run per app with one
-  model, graded by the maker, and without a run of the same agent *without* Guardmeerkat to compare. So
-  treat it as a strong second pair of eyes and not a guarantee.
+  model, graded by the maker. The same agent *without* Guardmeerkat was run on those six and found 72 of
+  the 73 ([comparison](benchmark/holdout-2-baseline.md)), so do not expect the skill to make a strong model find
+  more on a small app. Treat it as a second pair of eyes and not a guarantee.
 - **No dependency audit.** Pair it with `osv-scanner`, and with `gitleaks` for a deeper secret sweep.
 - **One reviewer** checked the benchmark results, by reading code only.
 
