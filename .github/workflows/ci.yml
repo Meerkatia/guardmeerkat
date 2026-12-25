@@ -94,4 +94,4 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: Meerkatia/guardmeerkat@v0.8.0
+      - uses: Meerkatia/guardmeerkat@v0.8.1
