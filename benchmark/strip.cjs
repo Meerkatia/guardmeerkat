@@ -2,10 +2,11 @@
 // Make the answer-free copies of the four holdout apps for the agent run (benchmark/holdout-agent.md).
 // Removed: docs, answer files, walkthroughs, fixed twins, git history, every comment, and wording that
 // says the app is vulnerable. Code is otherwise untouched. Needs `typescript` (npm i typescript@5).
+// strip-2.cjs uses the same code for the second holdout.
 // Usage: node strip.cjs ORIG_DIR OUT_DIR     (ORIG_DIR holds the four clones at their frozen commits)
 const fs = require('fs'), path = require('path');
+const { execFileSync } = require('child_process');
 const ts = require(require.resolve('typescript', { paths: [process.cwd(), __dirname] }));
-const [orig, out] = process.argv.slice(2);
 const APPS = { 'app-a': 'vibeshield-rls-demo', 'app-b': 'supabase-security-audit', 'app-c': 'SupatestVibeDemo', 'app-d': 'tallybird' };
 const DROP = [/^\.git\//, /\.md$/i, /^LICENSE$/, /^dist-fixed\//, /^talk\//, /^scripts\/walkthrough/, /^\.github\//, /package-lock\.json$/];
 
@@ -68,9 +69,23 @@ function stripTs(text, file) {
 function stripSql(s) {
   return s.replace(/'(?:[^']|'')*'|\/\*[\s\S]*?\*\/|--[^\n]*/g, (m) => (m[0] === "'" ? m : blank(m)));
 }
+// Python: comments by the tokenizer, docstrings by the parser, line numbers kept
+const PY = `import ast,io,sys,tokenize
+s=sys.stdin.read(); L=s.split("\\n")
+for t in tokenize.generate_tokens(io.StringIO(s).readline):
+    if t.type==tokenize.COMMENT: r,c=t.start; L[r-1]=L[r-1][:c].rstrip()
+for n in ast.walk(ast.parse(s)):
+    b=getattr(n,"body",None)
+    if isinstance(n,(ast.Module,ast.ClassDef,ast.FunctionDef,ast.AsyncFunctionDef)) and b and isinstance(b[0],ast.Expr) and isinstance(b[0].value,ast.Constant) and isinstance(b[0].value.value,str):
+        e=b[0]
+        for i in range(e.lineno-1,e.end_lineno): L[i]=""
+        if len(b)==1 and not isinstance(n,ast.Module): L[e.lineno-1]=" "*e.col_offset+"pass"
+out="\\n".join(L); ast.parse(out); sys.stdout.write(out)`;
+const stripPy = (s) => execFileSync('python3', ['-I', '-c', PY], { input: s, encoding: 'utf8' });
 const stripHash = (s) => s.replace(/^\s*#.*$/gm, '').replace(/[ \t]+#[^"'\n]*$/gm, '');
 const stripHtml = (s) => s.replace(/<!--[\s\S]*?-->/g, blank);
 
+function run(orig, out, { APPS, DROP, EDITS }) {
 for (const [name, repo] of Object.entries(APPS)) {
   const root = path.join(orig, repo), used = new Set();
   const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));
@@ -84,7 +99,8 @@ for (const [name, repo] of Object.entries(APPS)) {
     if (!rel.startsWith('dist/')) {
       if (/\.(m?[jt]sx?|cjs)$/.test(rel)) s = stripTs(s, rel);
       else if (/\.sql$/.test(rel)) s = stripSql(s);
-      else if (/\.toml$|\.env|gitignore$/.test(rel)) s = stripHash(s);
+      else if (/\.py$/.test(rel)) s = stripPy(s);
+      else if (/\.(toml|ya?ml)$|\.env|gitignore$|requirements.*\.txt$|Dockerfile$/.test(rel)) s = stripHash(s);
       else if (/\.(html|svg)$/.test(rel)) s = stripHtml(s);
       else if (/\.css$/.test(rel)) s = s.replace(/\/\*[\s\S]*?\*\//g, blank);
     }
@@ -93,3 +109,7 @@ for (const [name, repo] of Object.entries(APPS)) {
   }
   EDITS.forEach((e, i) => { if (e[0] === name && !used.has(i)) throw new Error(`edit not applied: ${name} ${e[2]}`); });
 }
+}
+
+module.exports = { run };
+if (require.main === module) run(...process.argv.slice(2), { APPS, DROP, EDITS });
