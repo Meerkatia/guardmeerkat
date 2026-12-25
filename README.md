@@ -381,7 +381,7 @@ python3 skills/guardmeerkat/scripts/watch.py     # scan what changed since the l
 ```yaml
 - uses: actions/checkout@v4
   with: { fetch-depth: 0 }            # full history, for the deleted-secrets check
-- uses: Meerkatia/guardmeerkat@v0.6.0
+- uses: Meerkatia/guardmeerkat@v0.7.0
   with: { history: "true", sarif: guardmeerkat.sarif }
 - uses: github/codeql-action/upload-sarif@v3   # optional: show findings in the Security tab
   if: always()
@@ -392,7 +392,7 @@ The report also appears on the run's summary page.
 
 **On pull requests: only what the change touches, as one comment.** With `diff: "true"` the Action
 judges only the files the pull request changes, and with `comment: "true"` it posts the report as one
-comment that it updates on every push (these two inputs are on `main` and come with the next release):
+comment that it updates on every push:
 
 ```yaml
 on: pull_request
@@ -403,7 +403,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
-      - uses: Meerkatia/guardmeerkat@main
+      - uses: Meerkatia/guardmeerkat@v0.7.0
         with: { diff: "true", comment: "true" }
 ```
 
@@ -419,7 +419,7 @@ still has the report. On your own machine, `guardmeerkat scan . --diff main` doe
 ```yaml
 repos:
   - repo: https://github.com/Meerkatia/guardmeerkat
-    rev: v0.6.0
+    rev: v0.7.0
     hooks: [{ id: guardmeerkat }]
 ```
 
@@ -446,9 +446,10 @@ launch-day mistakes were found", not "this app is secure".
   misses are mostly logic: a transfer that trusts the sender id in the request, a team policy that forgets
   the team, an AI tool acting on an id the model chose, stored XSS. The agent's reading pass and its
   review map are aimed at exactly these: in one measured run an agent following the skill found 41 of
-  the 42 (benchmark/NOTES.md, run 8). That was one run on small apps the guide was tuned on, and what
-  the agent reports beyond the lists was not verified, so treat it as a strong second pair of eyes and
-  not a guarantee.
+  the 42 (benchmark/NOTES.md, run 8). That was one run on small apps the guide was tuned on. On the four
+  unseen apps it found 29 of the 37 ([method](benchmark/holdout-agent.md)): one run per app with one
+  model, graded by the maker, and without a run of the same agent *without* Guardmeerkat to compare. So
+  treat it as a strong second pair of eyes and not a guarantee.
 - **No dependency audit.** Pair it with `osv-scanner`, and with `gitleaks` for a deeper secret sweep.
 - **One reviewer** checked the benchmark results, by reading code only.
 
