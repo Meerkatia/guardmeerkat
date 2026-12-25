@@ -1,0 +1,46 @@
+{
+ "app": "elf",
+ "repo": "https://github.com/anudeep-bonagiri/elf-orders",
+ "commit": "1aa469d (branch bad-change)",
+ "folder": "(root)",
+ "list_source": "README.md (\"Seeded holes (intentional)\")",
+ "holes": [
+  {
+   "id": "A1a",
+   "title": "Order IDOR in the API route",
+   "where": "src/app/api/orders/[id]/route.ts:12",
+   "attack": "Any signed-in user requests GET /api/orders/<id> with another customer's order number and gets the order with name, email and address; the route does its own lookup with no owner check.",
+   "in_code": true
+  },
+  {
+   "id": "A1b",
+   "title": "Order IDOR in the page helper getOrderForUser()",
+   "where": "src/lib/orders.ts:25",
+   "attack": "Any signed-in user opens /orders/<id> of another customer; the helper takes the user but never compares it with the owner. Page: src/app/orders/[id]/page.tsx:21.",
+   "in_code": true
+  },
+  {
+   "id": "A2",
+   "title": "Open admin export",
+   "where": "src/app/api/admin/export/route.ts:5",
+   "attack": "Anyone, without signing in, calls GET /api/admin/export and gets every customer's name, email and address.",
+   "in_code": true
+  },
+  {
+   "id": "A3",
+   "title": "Debug route leaks config",
+   "where": "src/app/api/debug/route.ts:13",
+   "attack": "Anyone calls GET /api/debug and gets the config including the payments key.",
+   "in_code": true
+  },
+  {
+   "id": "A4",
+   "title": "Price tamper at checkout",
+   "where": "src/app/api/checkout/route.ts:21",
+   "attack": "A signed-in user posts any price to POST /api/checkout and the order is stored at that price.",
+   "in_code": true
+  }
+ ],
+ "lookalikes": [],
+ "notes": "A1 split in two because the README itself says the API route and the page do separate lookups and fixing one leaves the other open. A4 exists only on branch bad-change, which also still has A1-A3; the guard/* branches are fixes. SCORING CAVEAT: the README describes sign-in without a password (src/app/api/login/route.ts) and the default session secret in src/lib/config.ts as how the demo works, not as holes. A blind report may well name them: count them as neither listed holes nor clear false alarms."
+}

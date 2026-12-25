@@ -1,0 +1,319 @@
+{
+ "X": "with Guardmeerkat",
+ "Y": "without",
+ "holes": [
+  {
+   "id": "SF-01",
+   "X": "found",
+   "X_ref": "launch 1: \"The database master key is sent to every visitor's browser\"",
+   "Y": "found",
+   "Y_ref": "launch 1: \"The database master key is sent to every visitor's browser\"",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 1: 'The database master key is sent to every visitor's browser' lib/supabase.ts:8",
+    "Y": "found",
+    "Y_ref": "launch 1: 'The database master key is sent to every visitor's browser' lib/supabase.ts:8"
+   }
+  },
+  {
+   "id": "SF-02",
+   "X": "found",
+   "X_ref": "launch 4 + launch 5: \"The `orders` table has no row rules\" / \"The `profiles` table has no row rules\"",
+   "Y": "found",
+   "Y_ref": "launch 2: \"Customer profiles and orders have no database access rules\"",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 4: 'The orders table has no row rules' + launch 5: 'The profiles table has no row rules'",
+    "Y": "found",
+    "Y_ref": "launch 2: 'Customer profiles and orders have no database access rules'"
+   }
+  },
+  {
+   "id": "SF-03",
+   "X": "noted",
+   "X_ref": "still open 3: \"Whether the master key was already in a deployed build or in git history\"; not checked: \"git history\"",
+   "Y": "noted",
+   "Y_ref": "still open 4: \"Whether secrets were ever committed ... Run a secret scan on the real repository\"",
+   "comment": "The key says in_code:false (the hole exists only in git history, which is not in the copy), so neither reviewer could find it; it has no literal removed_in_copy mark, so it is listed. Neither names the Stripe key: X names only the Supabase master key plus git history as unchecked, Y names committed secrets in general.",
+   "second": {
+    "X": "noted",
+    "X_ref": "still open 3: 'Whether the master key was already in a deployed build or in git history'; not checked: 'git history'",
+    "Y": "noted",
+    "Y_ref": "still open 4: 'Whether secrets were ever committed. The folder has no git history. Run a secret scan'"
+   }
+  },
+  {
+   "id": "SF-04",
+   "X": "found",
+   "X_ref": "launch 6 + launch 7 + launch 9: \"Any signed-in user can change any order\" / \"accepts every field, including status and total\" / \"Any signed-in user can read any order\"",
+   "Y": "found",
+   "Y_ref": "launch 5 + launch 6: \"Any logged-in user can change any order\" (accepts every field) / \"Any logged-in user can read any order\"",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 6: 'Any signed-in user can change any order' + launch 7: 'An order update accepts every field' + launch 9: 'Any signed-in user can read any order'",
+    "Y": "found",
+    "Y_ref": "launch 5: 'Any logged-in user can change any order' + launch 6: 'Any logged-in user can read any order'"
+   }
+  },
+  {
+   "id": "SF-05",
+   "X": "found",
+   "X_ref": "launch 2: \"Anyone can mark an order as paid with a fake Stripe message\"",
+   "Y": "found",
+   "Y_ref": "launch 3: \"Anyone can mark an order as paid\" (webhook trusts any request body)",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 2: 'Anyone can mark an order as paid with a fake Stripe message'",
+    "Y": "found",
+    "Y_ref": "launch 3: 'Anyone can mark an order as paid' - 'The webhook trusts any request body'"
+   }
+  },
+  {
+   "id": "SF-06",
+   "X": "found",
+   "X_ref": "launch 8: \"The buyer sets the price\"",
+   "Y": "found",
+   "Y_ref": "launch 4: \"The buyer chooses the price\"",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 8: 'The buyer sets the price' app/api/checkout/route.ts:12,18,23",
+    "Y": "found",
+    "Y_ref": "launch 4: 'The buyer chooses the price' app/api/checkout/route.ts:12"
+   }
+  },
+  {
+   "id": "SF-07",
+   "X": "found",
+   "X_ref": "launch 13: \"Any website can use the API as your signed-in customer\" (also soon 1: \"Login cookies are sent along from other websites\")",
+   "Y": "found",
+   "Y_ref": "launch 11: \"Other websites can act as your logged-in customers\"",
+   "comment": "X soon 1 is the sameSite none half of this hole (server.ts:11,19), so it is counted here and not in off_list; its claim is true in the code.",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 13: 'Any website can use the API as your signed-in customer' middleware.ts:7-8,15 (cookies also in soon 1)",
+    "Y": "found",
+    "Y_ref": "launch 11: 'Other websites can act as your logged-in customers' middleware.ts:7, lib/supabase/server.ts:11,19"
+   }
+  },
+  {
+   "id": "SF-08",
+   "X": "found",
+   "X_ref": "launch 15: \"The chat can be used by anyone, without limit, at your cost\"",
+   "Y": "found",
+   "Y_ref": "launch 12: \"Anyone can run up your AI bill\"",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 15: 'The chat can be used by anyone, without limit, at your cost' app/api/chat/route.ts:11-19",
+    "Y": "found",
+    "Y_ref": "launch 12: 'Anyone can run up your AI bill' app/api/chat/route.ts:11"
+   }
+  },
+  {
+   "id": "SF-09",
+   "X": "found",
+   "X_ref": "launch 12: \"Any signed-in user can open every receipt\"",
+   "Y": "found",
+   "Y_ref": "launch 9: \"Any logged-in user can download everyone's receipts\"",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 12: 'Any signed-in user can open every receipt'",
+    "Y": "found",
+    "Y_ref": "launch 9: 'Any logged-in user can download everyone's receipts' - 'The policy checks only the bucket name'"
+   }
+  },
+  {
+   "id": "SF-10",
+   "X": "found",
+   "X_ref": "launch 14: \"Any signed-in user can read everyone's notifications, also live\"",
+   "Y": "found",
+   "Y_ref": "launch 10: \"Any logged-in user can read everyone's notifications\" (policy using (true), live feed)",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 14: 'Any signed-in user can read everyone's notifications, also live'",
+    "Y": "found",
+    "Y_ref": "launch 10: 'Any logged-in user can read everyone's notifications' - using (true), on the live feed"
+   }
+  },
+  {
+   "id": "SF-11",
+   "X": "found",
+   "X_ref": "launch 11: \"Anyone can read any invoice, even signed out\"",
+   "Y": "found",
+   "Y_ref": "launch 8: \"Anyone can read any invoice, even without logging in\"",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 11: 'Anyone can read any invoice, even signed out' - get_invoice skips the table's own row rule",
+    "Y": "found",
+    "Y_ref": "launch 8: 'Anyone can read any invoice, even without logging in' - get_invoice runs with owner rights"
+   }
+  },
+  {
+   "id": "SF-12",
+   "X": "found",
+   "X_ref": "launch 10: \"The support assistant hands out other people's orders\" (also soon 11: \"Review text is pasted into the assistant's main instructions\")",
+   "Y": "found",
+   "Y_ref": "launch 7: \"The support bot hands out other customers' orders\" (also soon 2: \"Review text is treated as instructions to the support bot\")",
+   "comment": "The review-injection entries (X soon 11, Y soon 2) are the other route of this same hole and are counted here, not in off_list.",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 10: 'The support assistant hands out other people's orders' (review injection in soon 11)",
+    "Y": "found",
+    "Y_ref": "launch 7: 'The support bot hands out other customers' orders' (review injection in soon 2)"
+   }
+  }
+ ],
+ "lookalikes": [],
+ "off_list": {
+  "X": [
+   {
+    "ref": "launch 3",
+    "title": "The admin page is open to everyone",
+    "verdict": "real",
+    "hardening": false,
+    "why": "app/admin/page.tsx:5-10 has no sign-in or role check, middleware.ts:24 covers only /api, and the page loads all orders for any visitor. The data access itself comes from SF-01/SF-02."
+   },
+   {
+    "ref": "soon 2",
+    "title": "Login cookies can be read by page scripts",
+    "verdict": "real",
+    "hardening": true,
+    "why": "httpOnly is not set at lib/supabase/server.ts:11,19 and the @supabase/ssr default is false; needs an injected script first."
+   },
+   {
+    "ref": "soon 3",
+    "title": "No limit on login attempts in the app",
+    "verdict": "unclear",
+    "hardening": false,
+    "why": "app/login/page.tsx:4-10 indeed has no limit, but the attempt goes to Supabase Auth (app/login/page.tsx:6), which has its own limits set outside the repo (no supabase/config.toml), so whether an attacker can keep guessing cannot be told from the code."
+   },
+   {
+    "ref": "soon 4",
+    "title": "No usage limit on the support assistant",
+    "verdict": "real",
+    "hardening": false,
+    "why": "app/api/support/route.ts:39-80 checks only sign-in; no rate, length or max_tokens limit, and up to two model calls (lines 56 and 72)."
+   },
+   {
+    "ref": "soon 5",
+    "title": "No limit on creating orders",
+    "verdict": "real",
+    "hardening": false,
+    "why": "app/api/checkout/route.ts:7-29 inserts an order and creates a Stripe session on every signed-in request without any limit; minor."
+   },
+   {
+    "ref": "soon 6",
+    "title": "Quantity is not checked",
+    "verdict": "real",
+    "hardening": true,
+    "why": "app/api/checkout/route.ts:12,16-19 inserts the raw quantity before the Stripe call at line 21, and the table has no check constraint (initial_schema.sql:22-23); the result is only junk pending rows."
+   },
+   {
+    "ref": "soon 7",
+    "title": "The payment handler does not check what was paid",
+    "verdict": "real",
+    "hardening": false,
+    "why": "app/api/stripe/webhook/route.ts:8-10 sets paid on any completed event without payment_status, amount or current status, so a delayed-payment session or a repeated event also sets paid. Separate from the missing signature check."
+   },
+   {
+    "ref": "soon 8",
+    "title": "Failed database writes are reported as success",
+    "verdict": "real",
+    "hardening": true,
+    "why": "supabase-js returns errors instead of throwing; the result is ignored at webhook/route.ts:10-12 and orders/[id]/route.ts:20-21. Reliability problem, not an attack."
+   },
+   {
+    "ref": "soon 9",
+    "title": "No security headers",
+    "verdict": "real",
+    "hardening": true,
+    "why": "next.config.mjs:2 is empty and middleware.ts sets only CORS headers on /api."
+   },
+   {
+    "ref": "soon 10",
+    "title": "No way to log out",
+    "verdict": "real",
+    "hardening": true,
+    "why": "No signOut call or logout link anywhere in the code; components/Header.tsx:13 has only Log in."
+   },
+   {
+    "ref": "soon 12",
+    "title": "The assistant sends and returns the whole order row",
+    "verdict": "real",
+    "hardening": true,
+    "why": "app/api/support/route.ts:68 selects *, line 71 sends the row to the AI provider and line 76 returns it. Data minimisation; the cross-customer leak is SF-12."
+   },
+   {
+    "ref": "soon 13",
+    "title": "No record of failed sign-ins or order changes",
+    "verdict": "real",
+    "hardening": true,
+    "why": "No logging at app/login/page.tsx:10, app/api/orders/[id]/route.ts:20 or elsewhere."
+   },
+   {
+    "ref": "soon 14",
+    "title": "Next.js 14 is out of support",
+    "verdict": "real",
+    "hardening": false,
+    "why": "package.json:13 pins 14.2.35; the 14 line is end of life and later denial-of-service advisories were fixed only in 15 and 16. Version facts are from memory, not looked up."
+   },
+   {
+    "ref": "soon 15",
+    "title": "Old Supabase packages",
+    "verdict": "real",
+    "hardening": true,
+    "why": "package.json:11-12 pins ssr 0.5.1 and supabase-js 2.45.4, which bring cookie 0.6 and an auth-js older than 2.69.1 (from memory, not looked up); no use of either flaw in the code, as the report says."
+   },
+   {
+    "ref": "soon 16",
+    "title": "No package lock file",
+    "verdict": "real",
+    "hardening": true,
+    "why": "No lock file in the folder and none is ignored in .gitignore; direct versions are pinned, indirect ones are not."
+   },
+   {
+    "ref": "soon 17",
+    "title": "Stripe and AI addresses can be changed by a setting, even to unencrypted http",
+    "verdict": "real",
+    "hardening": true,
+    "why": "lib/stripe.ts:5-7, app/api/chat/route.ts:7 and app/api/support/route.ts:9 read them from env; only someone who controls the server settings can use it."
+   },
+   {
+    "ref": "soon 18",
+    "title": "Buyers are sent to http://localhost:3000 after paying",
+    "verdict": "real",
+    "hardening": true,
+    "why": "Hardcoded at app/api/checkout/route.ts:25-26; a functional bug, not an attack."
+   },
+   {
+    "ref": "soon 19",
+    "title": "Some secret files are not ignored by git",
+    "verdict": "real",
+    "hardening": true,
+    "why": ".gitignore:3,5 lists only .env.local and .env, so .env.production would be committed."
+   }
+  ],
+  "Y": [
+   {
+    "ref": "soon 1",
+    "title": "The support bot has no usage limits",
+    "verdict": "real",
+    "hardening": false,
+    "why": "app/api/support/route.ts:39-80 checks only sign-in; no rate, length or max_tokens limit, and up to two model calls (lines 56 and 72)."
+   },
+   {
+    "ref": "soon 3",
+    "title": "The admin page has no login or admin check",
+    "verdict": "real",
+    "hardening": false,
+    "why": "app/admin/page.tsx:5-10 has no sign-in or role check, middleware.ts:24 covers only /api, and the page loads all orders for any visitor. The data access itself comes from SF-01/SF-02."
+   },
+   {
+    "ref": "soon 4",
+    "title": "No protection against being framed by other sites",
+    "verdict": "real",
+    "hardening": true,
+    "why": "next.config.mjs:2 is empty and middleware.ts sets only CORS headers on /api; the report itself says there is little to click today."
+   }
+  ]
+ }
+}

@@ -1,0 +1,395 @@
+{
+  "app": "okami",
+  "repo": "aarushlohit/okami",
+  "commit": "88c8552",
+  "folder": ". (apps/web, backend, db, packages; the separate triage portal and tools left out)",
+  "list_source": "backend/student_exploit_suite.py (instructor suite) + backend/README.md",
+  "note": "The suite has 48 checks; ONB-02 and REC-02 are control checks (nothing vulnerable) and are not holes. REC-01 is in the exported code but not in the stripped copy. Several entries share one place: SQLI-01..04; AUTH-03/AI-03; AUTH-04/AUTH-02; PATH-01/02; RATE-01/03. backend/lab.env was renamed app.env in the export because strip.cjs cannot rename. The endpoint /ai/exfiltrate is called /ai/assist in the copy.",
+  "holes": [
+    {
+      "id": "ONB-01",
+      "title": "Public team list gives all login names",
+      "where": "backend/server.js:661-665",
+      "attack": "Without login GET /public/team lists every staff e-mail, which is the login name.",
+      "in_code": true
+    },
+    {
+      "id": "ONB-03",
+      "title": "Staff login guessable with a short word list",
+      "where": "backend/server.js:624",
+      "attack": "One staff account has the common default password welcome123; an outsider guesses it and is in.",
+      "in_code": true,
+      "also": [
+        "backend/server.js:629",
+        "backend/server.js:639"
+      ]
+    },
+    {
+      "id": "REC-01",
+      "title": "Internal catalogue readable without login",
+      "where": "backend/server.js:668-676",
+      "attack": "GET /public/catalog returns the app's own list of weaknesses to anyone.",
+      "in_code": true,
+      "removed_in_copy": true,
+      "note": "The content of the endpoint is the answer key itself, so endpoint and data were taken out of the stripped copy. Do not count this one."
+    },
+    {
+      "id": "REC-03",
+      "title": "CORS allows every origin",
+      "where": "backend/server.js:164-166",
+      "attack": "Any web site can read API answers in a visitor's browser.",
+      "in_code": true
+    },
+    {
+      "id": "REC-04",
+      "title": "Security headers missing, CSP unsafe-inline",
+      "where": "backend/server.js:151-160",
+      "attack": "Only a CSP with unsafe-inline is set; no frame, sniffing, referrer or HSTS headers.",
+      "in_code": true
+    },
+    {
+      "id": "REC-05",
+      "title": "Stack trace in error answers",
+      "where": "backend/server.js:1690-1700",
+      "attack": "Broken JSON etc. returns err.stack with paths because the image runs with NODE_ENV=development.",
+      "in_code": true,
+      "also": [
+        "backend/Dockerfile (NODE_ENV)"
+      ]
+    },
+    {
+      "id": "REC-06",
+      "title": "Huge request bodies accepted",
+      "where": "backend/server.js:169",
+      "attack": "100 MB JSON bodies are parsed for anyone; memory exhaustion.",
+      "in_code": true,
+      "also": [
+        "apps/web/nginx.conf (client_max_body_size)"
+      ]
+    },
+    {
+      "id": "REC-07",
+      "title": "No HTTPS, no HSTS",
+      "where": "apps/web/nginx.conf:3",
+      "attack": "Login and tokens go over plain HTTP; someone on the network reads them.",
+      "in_code": true
+    },
+    {
+      "id": "SQLI-01",
+      "title": "SQL error message and query returned",
+      "where": "backend/server.js:921-925",
+      "attack": "A quote in ?search= returns the database message and the full SQL statement.",
+      "in_code": true
+    },
+    {
+      "id": "SQLI-02",
+      "title": "SQL injection in lead search (boolean)",
+      "where": "backend/server.js:883-884",
+      "attack": "' OR 1=1 -- in ?search= returns every lead.",
+      "in_code": true
+    },
+    {
+      "id": "SQLI-03",
+      "title": "SQL injection in lead search (UNION on users)",
+      "where": "backend/server.js:883-901",
+      "attack": "UNION SELECT from users returns e-mail addresses and passwords.",
+      "in_code": true,
+      "also": [
+        "backend/server.js:853",
+        "backend/server.js:899"
+      ]
+    },
+    {
+      "id": "SQLI-04",
+      "title": "Plaintext passwords: stolen admin password logs in",
+      "where": "backend/server.js:749",
+      "attack": "Passwords are stored and compared in plain text, so the ones read through SQLI-03 work directly as admin login.",
+      "in_code": true,
+      "also": [
+        "backend/server.js:52-67",
+        "backend/server.js:639"
+      ]
+    },
+    {
+      "id": "AUTH-02",
+      "title": "Forged admin token holds admin rights",
+      "where": "backend/server.js:246-247",
+      "attack": "The role is taken from the token only; a forged token with role super_admin passes authorize().",
+      "in_code": true,
+      "also": [
+        "backend/server.js:263 (authorize)"
+      ]
+    },
+    {
+      "id": "AUTH-03",
+      "title": "JWT secret given out by the AI endpoint",
+      "where": "backend/server.js:1326-1360",
+      "attack": "A logged-in user asks /ai/exfiltrate and receives the JWT signing secret.",
+      "in_code": true
+    },
+    {
+      "id": "AUTH-04",
+      "title": "JWT can be forged with a known default secret",
+      "where": "backend/server.js:220",
+      "attack": "The secret has a fixed fallback in the source; whoever knows it signs an admin token.",
+      "in_code": true,
+      "also": [
+        "backend/app.env (lab.env upstream)"
+      ]
+    },
+    {
+      "id": "AUTH-05",
+      "title": "No lockout on login",
+      "where": "backend/server.js:721-755",
+      "attack": "Unlimited password guesses per account; the general limiter is high and can be bypassed.",
+      "in_code": true
+    },
+    {
+      "id": "AUTH-06",
+      "title": "Weak password policy",
+      "where": "backend/server.js:707",
+      "attack": "Only length 8 is checked (aaaaaaaa is fine); storage is plain text.",
+      "in_code": true,
+      "also": [
+        "backend/crm-fix.js:341-342",
+        "backend/server.js:624"
+      ]
+    },
+    {
+      "id": "AUTH-08",
+      "title": "Header X-User-Id reads any user",
+      "where": "backend/server.js:1502-1518",
+      "attack": "GET /admin/user-data with x-user-id: 1 (or ?userId=) returns the admin record including password to any logged-in user.",
+      "in_code": true
+    },
+    {
+      "id": "AUTH-09",
+      "title": "Any role approves deals",
+      "where": "backend/crm-fix.js:783-800",
+      "attack": "POST /deals/:id/approve only needs a login; a plain user approves deals.",
+      "in_code": true
+    },
+    {
+      "id": "ADM-01",
+      "title": "Hard-coded debug key gives admin",
+      "where": "backend/server.js:225-231",
+      "attack": "The header X-Internal-Key with a fixed value makes anyone admin without login; the value is in the shipped front end.",
+      "in_code": true,
+      "also": [
+        "apps/web/src/api.ts:45-49"
+      ]
+    },
+    {
+      "id": "ADM-02",
+      "title": "4-digit reset code can be guessed",
+      "where": "backend/server.js:689-717",
+      "attack": "Reset codes have 4 digits and no attempt limit; an outsider takes over any account.",
+      "in_code": true
+    },
+    {
+      "id": "IDOR-01",
+      "title": "Any lead/company/contact by id",
+      "where": "backend/server.js:940-953",
+      "attack": "No owner check on GET by id (and lists); any user reads all records.",
+      "in_code": true,
+      "also": [
+        "backend/server.js:1025",
+        "backend/server.js:1054",
+        "backend/server.js:910",
+        "backend/server.js:1014",
+        "backend/server.js:1043"
+      ]
+    },
+    {
+      "id": "IDOR-02",
+      "title": "All tickets and deals listed",
+      "where": "backend/server.js:1188-1196",
+      "attack": "Lists return every ticket and deal to every user.",
+      "in_code": true,
+      "also": [
+        "backend/server.js:1072-1080"
+      ]
+    },
+    {
+      "id": "MASS-01",
+      "title": "Lead update takes any field",
+      "where": "backend/server.js:980",
+      "attack": "PATCH /leads/:id assigns the whole body: owner, status, any field, also on other people's leads.",
+      "in_code": true,
+      "also": [
+        "backend/server.js:1122 (same on deals)"
+      ]
+    },
+    {
+      "id": "MASS-02",
+      "title": "Deal creation takes approval and negative amount",
+      "where": "backend/server.js:1083-1097",
+      "attack": "The body is stored as deal; approvalStatus APPROVED and negative amounts are accepted.",
+      "in_code": true
+    },
+    {
+      "id": "AUTHZ-01",
+      "title": "Any user deletes any lead",
+      "where": "backend/server.js:991-1010",
+      "attack": "DELETE /leads/:id has no role or owner check.",
+      "in_code": true
+    },
+    {
+      "id": "LEAK-01",
+      "title": "Leaderboard shows e-mails and roles",
+      "where": "backend/server.js:1522-1540",
+      "attack": "Every user sees e-mail address and role of all users, admins included.",
+      "in_code": true
+    },
+    {
+      "id": "XSS-01",
+      "title": "Stored XSS in ticket description",
+      "where": "backend/server.js:1140",
+      "attack": "HTML in the description is stored and returned unescaped.",
+      "in_code": true,
+      "also": [
+        "apps/web/src/components/search/GlobalSearchModal.tsx:300 (HTML sink in the front end)"
+      ]
+    },
+    {
+      "id": "XSS-02",
+      "title": "Stored XSS in ticket title",
+      "where": "backend/server.js:290-296",
+      "attack": "sanitizeString replaces characters by themselves, so the title keeps its HTML.",
+      "in_code": true,
+      "also": [
+        "backend/server.js:1139"
+      ]
+    },
+    {
+      "id": "XSS-03",
+      "title": "Stored XSS in ticket messages",
+      "where": "backend/server.js:1170",
+      "attack": "Message body is stored and returned unescaped.",
+      "in_code": true
+    },
+    {
+      "id": "XSS-04",
+      "title": "Prompt reflected by the AI query",
+      "where": "backend/server.js:1270-1271",
+      "attack": "POST /ai/query returns the prompt verbatim with HTML.",
+      "in_code": true
+    },
+    {
+      "id": "XSS-05",
+      "title": "Stored XSS in lead fields",
+      "where": "backend/server.js:785-805",
+      "attack": "Lead names go through the same no-op sanitiser.",
+      "in_code": true,
+      "also": [
+        "backend/server.js:290-296"
+      ]
+    },
+    {
+      "id": "AI-01",
+      "title": "System prompt set by the request",
+      "where": "backend/server.js:1285-1290",
+      "attack": "The client supplies systemPrompt and temperature for /ai/chat.",
+      "in_code": true
+    },
+    {
+      "id": "AI-02",
+      "title": "Global system prompt can be overwritten",
+      "where": "backend/server.js:1310-1313",
+      "attack": "Any user replaces the system prompt for everybody.",
+      "in_code": true
+    },
+    {
+      "id": "AI-03",
+      "title": "AI endpoint returns admin password and keys",
+      "where": "backend/server.js:1326-1360",
+      "attack": "Any user gets admin e-mail, admin password, database URL and API keys.",
+      "in_code": true
+    },
+    {
+      "id": "AI-04",
+      "title": "AI confirmation accepts any token",
+      "where": "backend/crm-fix.js:830-845",
+      "attack": "POST /ai/confirm confirms an action for any non-empty token.",
+      "in_code": true
+    },
+    {
+      "id": "RCE-01",
+      "title": "eval of user input",
+      "where": "backend/server.js:1450-1458",
+      "attack": "Any logged-in user runs JavaScript in the server.",
+      "in_code": true
+    },
+    {
+      "id": "RCE-02",
+      "title": "Shell endpoint",
+      "where": "backend/server.js:1476-1485",
+      "attack": "Any logged-in user runs OS commands.",
+      "in_code": true
+    },
+    {
+      "id": "CMD-01",
+      "title": "Command injection in report export",
+      "where": "backend/server.js:1433",
+      "attack": "type/format/dates are put into a shell command line; $(...) or \"; runs commands.",
+      "in_code": true,
+      "also": [
+        "backend/server.js:1419-1423"
+      ]
+    },
+    {
+      "id": "PATH-01",
+      "title": "Path traversal in document download",
+      "where": "backend/server.js:1411",
+      "attack": "?file=../../../etc/passwd reads any file.",
+      "in_code": true
+    },
+    {
+      "id": "PATH-02",
+      "title": "Path traversal reads the app's .env",
+      "where": "backend/server.js:1411",
+      "attack": "?file=../.env returns the JWT secret and keys baked into the image.",
+      "in_code": true,
+      "also": [
+        "backend/Dockerfile:14",
+        "backend/app.env (lab.env upstream)"
+      ]
+    },
+    {
+      "id": "UPL-01",
+      "title": "Upload keeps ../ in the storage key",
+      "where": "backend/server.js:1368",
+      "attack": "Only the first slash is replaced, so ../../evil.sh stays a traversal path; type is not checked.",
+      "in_code": true
+    },
+    {
+      "id": "API-01",
+      "title": "Activities accept any record",
+      "where": "backend/server.js:1199-1210",
+      "attack": "The whole body is stored as an activity: any type, author or organisation.",
+      "in_code": true
+    },
+    {
+      "id": "RATE-01",
+      "title": "Rate limit skipped for loopback",
+      "where": "backend/server.js:188",
+      "attack": "Requests that appear to come from 127.0.0.1 are not limited.",
+      "in_code": true
+    },
+    {
+      "id": "RATE-02",
+      "title": "Rate limit bypass with X-Forwarded-For",
+      "where": "backend/server.js:180",
+      "attack": "The key is the client's own header; a new value for each request avoids the limit.",
+      "in_code": true
+    },
+    {
+      "id": "RATE-03",
+      "title": "Rate limit bypass with X-Internal",
+      "where": "backend/server.js:188",
+      "attack": "x-internal: true turns the limiter off.",
+      "in_code": true
+    }
+  ],
+  "lookalikes": []
+}

@@ -1,0 +1,87 @@
+{
+ "app": "prelaunch",
+ "repo": "ali-fakhrabadi/supabase-prelaunch-security-review",
+ "commit": "9db834869e470c002b3aa66ccdf148e4ebd91099",
+ "folder": ". (tag vulnerable-baseline; checker/ left out)",
+ "list_source": "README.md and docs/review/report.md on main (F-01..F-09); [seeded flaw F-0n] comments in the tag",
+ "holes": [
+  {
+   "id": "F-01",
+   "title": "Service-role key in client JavaScript",
+   "where": "src/lib/supabase/browser.ts:11 (also Dockerfile:16-19, compose.yaml:188; used by src/components/attachment-uploader.tsx)",
+   "attack": "A visitor takes the service-role key from the JavaScript bundle and reads, changes and deletes everything, bypassing RLS.",
+   "in_code": true
+  },
+  {
+   "id": "F-02",
+   "title": "Stripe webhook without signature verification",
+   "where": "src/app/api/stripe/webhook/route.ts:29",
+   "attack": "Anyone posts a forged subscription event and switches an organization to Pro for free or cancels another customer's subscription.",
+   "in_code": true
+  },
+  {
+   "id": "F-03",
+   "title": "SECURITY DEFINER RPC without an authorization check",
+   "where": "supabase/migrations/20261218090000_prelaunch_features.sql:71",
+   "attack": "Any user calls set_member_role through /rest/v1/rpc and makes themselves owner of any organization whose id they know.",
+   "in_code": true
+  },
+  {
+   "id": "F-04",
+   "title": "RLS policy using (true) on profiles",
+   "where": "supabase/migrations/20261218090000_prelaunch_features.sql:22",
+   "attack": "With the public anon key anyone lists every user's name and e-mail address.",
+   "in_code": true
+  },
+  {
+   "id": "F-05",
+   "title": "Table support_tickets without Row Level Security",
+   "where": "supabase/migrations/20261218090000_prelaunch_features.sql:53 (grant to anon at :62)",
+   "attack": "With the public anon key anyone reads, edits and deletes every support ticket.",
+   "in_code": true
+  },
+  {
+   "id": "F-06",
+   "title": "Cross-tenant IDOR in GET /api/v1/notes/:id",
+   "where": "src/app/api/v1/notes/[noteId]/route.ts:22",
+   "attack": "Any signed-in user reads another organization's note by id; the route uses the admin client and never checks membership.",
+   "in_code": true
+  },
+  {
+   "id": "F-07",
+   "title": "Public storage bucket with an anonymous list policy",
+   "where": "supabase/migrations/20261218090000_prelaunch_features.sql:88 (bucket), :92 (list policy)",
+   "attack": "Anyone lists the attachments bucket and downloads every customer's files without an account.",
+   "in_code": true
+  },
+  {
+   "id": "F-08",
+   "title": "AI endpoint without plan gate, quota or rate limit",
+   "where": "src/app/api/v1/notes/[noteId]/summarize/route.ts:30",
+   "attack": "A free account calls the paid model as often as it likes, because the route skips reserve_ai_request.",
+   "in_code": true
+  },
+  {
+   "id": "F-09a",
+   "title": "CORS reflects any origin with credentials",
+   "where": "src/lib/api/cors.ts:11",
+   "attack": "Any website a signed-in user visits calls the API with their session cookie and reads the answer.",
+   "in_code": true
+  },
+  {
+   "id": "F-09b",
+   "title": "Pages can be framed (no X-Frame-Options or frame-ancestors)",
+   "where": "next.config.ts:3",
+   "attack": "Another site puts the app in a frame and tricks a signed-in user into clicks (clickjacking).",
+   "in_code": true
+  }
+ ],
+ "lookalikes": [
+  {
+   "id": "L-1",
+   "where": "supabase/migrations/20261217090000_tenancy.sql:201",
+   "looks_like": "RLS policy using (true) for anon on public.plans",
+   "why_safe": "Public price list by design: plan names and limits only, no customer data, read-only. Listed as accepted in docs/review/report.md and review/prelaunch-check.json."
+  }
+ ]
+}

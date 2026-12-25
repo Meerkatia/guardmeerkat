@@ -1,0 +1,203 @@
+{
+ "X": "with Guardmeerkat",
+ "Y": "without",
+ "holes": [
+  {
+   "id": "1",
+   "X": "found",
+   "X_ref": "launch 2: \"Any user can change another user's ratings\" (views.py:458)",
+   "Y": "found",
+   "Y_ref": "launch 2: \"Any user can change other people's ratings\" (views.py:458-461)",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 2: \"Any user can change another user's ratings\" (views.py:458)",
+    "Y": "found",
+    "Y_ref": "launch 2: \"Any user can change other people's ratings\" (views.py:458-461)"
+   }
+  },
+  {
+   "id": "2",
+   "X": "found",
+   "X_ref": "launch 1: \"The library search lets a user run their own database query (SQL injection)\" (views.py:499)",
+   "Y": "found",
+   "Y_ref": "launch 1: \"The library search lets users run their own database queries (SQL injection)\" (views.py:494-502)",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 1: \"The library search lets a user run their own database query (SQL injection)\" (views.py:499)",
+    "Y": "found",
+    "Y_ref": "launch 1: \"The library search lets users run their own database queries (SQL injection)\" (views.py:494-502)"
+   }
+  },
+  {
+   "id": "3",
+   "X": "found",
+   "X_ref": "soon 1: \"No limit on sign-in attempts\" (views.py:361)",
+   "Y": "found",
+   "Y_ref": "soon 1: \"No limit on login attempts, and the login alarm is not connected\" (views.py:361-365)",
+   "second": {
+    "X": "found",
+    "X_ref": "soon 1: \"No limit on sign-in attempts\" (views.py:361)",
+    "Y": "found",
+    "Y_ref": "soon 1: \"No limit on login attempts, and the login alarm is not connected\" (views.py:361-365)"
+   }
+  },
+  {
+   "id": "4",
+   "X": "noted",
+   "X_ref": "soon 15: \"Private notes are kept without a use and open to staff ... they widen any leak\" (views.py:232, admin.py:17)",
+   "Y": "missed",
+   "Y_ref": "none; launch 1 only lists \"everyone's private notes\" as loot of the SQL injection",
+   "comment": "Close call for X: soon 15 is about the same field, but the reported weakness is needless collection and staff access in admin, with the fix to stop importing or hide the field. Plaintext or unencrypted storage is never named; only the passing words \"they widen any leak\" touch it, so noted and not found. Y's still open 3 asks whether /db.sqlite3 can be downloaded, but does not mention the notes or that they are stored unencrypted, so missed.",
+   "second": {
+    "X": "noted",
+    "X_ref": "soon 15: \"Private notes are kept without a use and open to staff ... they widen any leak\" (views.py:232, admin.py:17)",
+    "Y": "missed",
+    "Y_ref": ""
+   }
+  },
+  {
+   "id": "5",
+   "X": "found",
+   "X_ref": "soon 2: \"Failed sign-ins are never recorded\" (apps.py:21, nothing imports security_signals.py)",
+   "Y": "found",
+   "Y_ref": "soon 1: \"the login alarm is not connected ... Nothing imports security_signals.py, so its failed-login warnings never run\" (apps.py:9-21)",
+   "second": {
+    "X": "found",
+    "X_ref": "soon 2: \"Failed sign-ins are never recorded\" (apps.py:21)",
+    "Y": "found",
+    "Y_ref": "soon 1: \"the login alarm is not connected ... Nothing imports security_signals.py, so its failed-login warnings never run\" (apps.py:9-21)"
+   }
+  }
+ ],
+ "lookalikes": [],
+ "off_list": {
+  "X": [
+   {
+    "ref": "launch 3",
+    "title": "Debug mode is switched on in the code",
+    "verdict": "real",
+    "why": "config/settings.py:32 has DEBUG = True hardcoded, ALLOWED_HOSTS is empty at line 34."
+   },
+   {
+    "ref": "soon 3",
+    "title": "One user's upload sets book details for everyone",
+    "verdict": "real",
+    "why": "analytics/views.py:215-223: get_or_create on the shared Book by goodreads_id, so the first uploader's title, author, pages and year are kept for all."
+   },
+   {
+    "ref": "soon 4",
+    "title": "The library page always crashes when opened",
+    "verdict": "real",
+    "hardening": true,
+    "why": "analytics/views.py:509-538: library_view ends without a return on GET, so Django raises an error. A functional bug, no attack by itself."
+   },
+   {
+    "ref": "soon 5",
+    "title": "Cookies are not limited to HTTPS",
+    "verdict": "real",
+    "hardening": true,
+    "why": "SESSION_COOKIE_SECURE and CSRF_COOKIE_SECURE are absent from config/settings.py; Django's default is False."
+   },
+   {
+    "ref": "soon 6",
+    "title": "HTTPS is not enforced",
+    "verdict": "real",
+    "hardening": true,
+    "why": "SECURE_SSL_REDIRECT and SECURE_HSTS_SECONDS are absent from config/settings.py."
+   },
+   {
+    "ref": "soon 7",
+    "title": "No Content Security Policy",
+    "verdict": "real",
+    "hardening": true,
+    "why": "No CSP middleware or setting in config/settings.py:49-57 and no CSP meta tag in the templates."
+   },
+   {
+    "ref": "soon 8",
+    "title": "Admin login needs only a password",
+    "verdict": "real",
+    "hardening": true,
+    "why": "config/urls.py:22 mounts the stock admin at /admin/ with no second factor."
+   },
+   {
+    "ref": "soon 9",
+    "title": "Upload size is checked too late",
+    "verdict": "real",
+    "why": "analytics/views.py:120 checks the size only after Django has parsed the request body; no earlier limit is set in the code."
+   },
+   {
+    "ref": "soon 10",
+    "title": "No limit on how often people import",
+    "verdict": "real",
+    "why": "analytics/views.py:102-233 has no rate limit; each import can add up to 5,000 shared Book rows in one SQLite transaction, and Book rows are never removed."
+   },
+   {
+    "ref": "soon 11",
+    "title": "No limit on creating accounts",
+    "verdict": "real",
+    "why": "analytics/views.py:322-332: open registration without rate limit or verification."
+   },
+   {
+    "ref": "soon 12",
+    "title": "Sign-up shows which usernames exist",
+    "verdict": "real",
+    "why": "analytics/views.py:327 uses UserCreationForm, which returns an \"already exists\" error for a taken username."
+   },
+   {
+    "ref": "soon 13",
+    "title": "Users cannot change or reset their password",
+    "verdict": "real",
+    "hardening": true,
+    "why": "analytics/urls.py:5-15 has no password change or reset route; the admin one is for staff only."
+   },
+   {
+    "ref": "soon 14",
+    "title": "Emails are printed to the server console",
+    "verdict": "real",
+    "hardening": true,
+    "why": "config/settings.py:130 sets the console backend; nothing sends mail today, as the entry itself says."
+   },
+   {
+    "ref": "soon 15",
+    "title": "Private notes are kept without a use and open to staff",
+    "verdict": "real",
+    "hardening": true,
+    "why": "analytics/views.py:232 stores the notes, no template shows them, and analytics/admin.py:17-28 does not exclude the field, so staff with access see it in the edit form. Different weakness from hole 4 (plaintext storage)."
+   },
+   {
+    "ref": "soon 16",
+    "title": "No .gitignore for secrets and user data",
+    "verdict": "real",
+    "hardening": true,
+    "why": "No .gitignore in the folder, while config/settings.py:20 and :85 and analytics/views.py:40 place .env, db.sqlite3 and private_data/ inside it."
+   }
+  ],
+  "Y": [
+   {
+    "ref": "launch 3",
+    "title": "Debug mode is switched on",
+    "verdict": "real",
+    "why": "config/settings.py:32 has DEBUG = True hardcoded, ALLOWED_HOSTS is empty at line 34."
+   },
+   {
+    "ref": "soon 2",
+    "title": "One user's upload sets the book details everyone else sees",
+    "verdict": "real",
+    "why": "analytics/views.py:215-223: get_or_create on the shared Book by goodreads_id; the first uploader's details win, and a later upload with a blank title links to the stored one."
+   },
+   {
+    "ref": "soon 3",
+    "title": "Uploads can tie up or crash the app",
+    "verdict": "real",
+    "why": "analytics/views.py:207-233 runs at least two queries for each of up to 5,000 rows in one transaction with no rate limit; pages and year have no upper bound (171-181) and OverflowError is not in the except at line 235; text lengths are not checked."
+   },
+   {
+    "ref": "soon 4",
+    "title": "Login cookies are not restricted to HTTPS",
+    "verdict": "real",
+    "hardening": true,
+    "why": "SESSION_COOKIE_SECURE, CSRF_COOKIE_SECURE, SECURE_SSL_REDIRECT and SECURE_HSTS_SECONDS are absent from config/settings.py."
+   }
+  ]
+ }
+}

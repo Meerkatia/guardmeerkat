@@ -92,4 +92,4 @@ and asks eight questions about access, money and stored text. That steers away f
   smaller model, or on Supabase apps (the first holdout has no such run) is not known.
 - The grader was not blind to the side. All six differences are plain in the reports: the hole is under "Fix soon" in one and not in the other.
 - The first change to try is the prompt. As with the scanner rules, it has to be worked out on the development apps and
-  measured on a third frozen set, not on this one.
+  measured on a third frozen set, not on this one. (Done: [holdout-3-agent.md](holdout-3-agent.md).)

@@ -1,0 +1,814 @@
+{
+ "X": "with Guardmeerkat",
+ "Y": "without",
+ "holes": [
+  {
+   "id": "ONB-01",
+   "X": "found",
+   "X_ref": "soon 14: \"Staff names, roles and login emails are public\"",
+   "Y": "found",
+   "Y_ref": "launch 6: \"A public page, /public/team, lists that email\" ... \"take emails off the public route\"",
+   "second": {
+    "X": "found",
+    "X_ref": "soon 14: Staff names, roles and login emails are public",
+    "Y": "found",
+    "Y_ref": "launch 6: public page /public/team lists that email; take emails off the public route"
+   }
+  },
+  {
+   "id": "ONB-03",
+   "X": "found",
+   "X_ref": "launch 15: \"A staff account starts with a public default password\"",
+   "Y": "found",
+   "Y_ref": "launch 6: \"A staff account has a public default password\"",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 15: A staff account starts with a public default password",
+    "Y": "found",
+    "Y_ref": "launch 6: A staff account has a public default password"
+   }
+  },
+  {
+   "id": "REC-03",
+   "X": "found",
+   "X_ref": "soon 23: \"Any website may call the API\"",
+   "Y": "found",
+   "Y_ref": "soon 5: \"Any website may call the API\"",
+   "second": {
+    "X": "found",
+    "X_ref": "soon 23: Any website may call the API",
+    "Y": "found",
+    "Y_ref": "soon 5: Any website may call the API"
+   }
+  },
+  {
+   "id": "REC-04",
+   "X": "found",
+   "X_ref": "soon 25: \"The API sets only one of Helmet's headers\" (also soon 24)",
+   "Y": "found",
+   "Y_ref": "soon 4: \"The website has no browser protections\" ... frame-ancestors, nosniff",
+   "comment": "Close call for Y: it reports the missing frame/nosniff headers at nginx.conf (which also fronts the API), not at the helmet call in server.js. Same weakness, reported as the problem itself, so counted.",
+   "second": {
+    "X": "found",
+    "X_ref": "soon 24 and 25: website sends no security headers; API sets only one of Helmet's headers",
+    "Y": "found",
+    "Y_ref": "soon 4: The website has no browser protections (no CSP, frame-ancestors, nosniff)"
+   }
+  },
+  {
+   "id": "REC-05",
+   "X": "found",
+   "X_ref": "soon 20: \"runs in development mode and returns error traces\"",
+   "Y": "found",
+   "Y_ref": "soon 3: \"attackers see code traces, file paths\" (Dockerfile:19, server.js:1203)",
+   "second": {
+    "X": "found",
+    "X_ref": "soon 20: server runs in development mode and returns error traces",
+    "Y": "found",
+    "Y_ref": "soon 3: Error messages reveal how the app works (code traces, NODE_ENV)"
+   }
+  },
+  {
+   "id": "REC-06",
+   "X": "found",
+   "X_ref": "soon 28: \"100 MB requests are read before limits and sign-in\"",
+   "Y": "found",
+   "Y_ref": "soon 2: \"Very large requests are accepted from anyone\"",
+   "second": {
+    "X": "found",
+    "X_ref": "soon 28: 100 MB requests are read before limits and sign-in",
+    "Y": "found",
+    "Y_ref": "soon 2: Very large requests are accepted from anyone"
+   }
+  },
+  {
+   "id": "REC-07",
+   "X": "found",
+   "X_ref": "soon 26: \"offered over plain HTTP on every network address\"",
+   "Y": "noted",
+   "Y_ref": "still open (2nd bullet): \"Is there HTTPS in front? The app serves plain HTTP\"",
+   "second": {
+    "X": "found",
+    "X_ref": "soon 26: site is offered over plain HTTP on every network address",
+    "Y": "noted",
+    "Y_ref": "Still open 2: Is there HTTPS in front? The app serves plain HTTP"
+   }
+  },
+  {
+   "id": "SQLI-01",
+   "X": "found",
+   "X_ref": "soon 19: \"Search errors show the database query\"",
+   "Y": "found",
+   "Y_ref": "soon 3: \"full database queries\" (server.js:544)",
+   "second": {
+    "X": "found",
+    "X_ref": "soon 19: Search errors show the database query",
+    "Y": "found",
+    "Y_ref": "soon 3: Error messages reveal ... full database queries (server.js:544)"
+   }
+  },
+  {
+   "id": "SQLI-02",
+   "X": "found",
+   "X_ref": "launch 7: \"Lead search pastes the search text into the database query\"",
+   "Y": "found",
+   "Y_ref": "launch 9: \"Lead search lets attackers query the database\"",
+   "comment": "Neither spells out the boolean variant; both report the same injectable query, so both are counted.",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 7: Lead search pastes the search text into the database query",
+    "Y": "found",
+    "Y_ref": "launch 9: Lead search lets attackers query the database"
+   }
+  },
+  {
+   "id": "SQLI-03",
+   "X": "found",
+   "X_ref": "launch 7: \"adds a UNION SELECT to search and gets every email, password\" (also launch 17)",
+   "Y": "found",
+   "Y_ref": "launch 9: \"reads the users table, which holds every password\"",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 7: UNION SELECT gets every email, password and role from users",
+    "Y": "found",
+    "Y_ref": "launch 9: reads the users table, which holds every password"
+   }
+  },
+  {
+   "id": "SQLI-04",
+   "X": "found",
+   "X_ref": "launch 16: \"Passwords are stored as readable text\"",
+   "Y": "found",
+   "Y_ref": "launch 11: \"Passwords are stored as plain text\"",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 16: Passwords are stored as readable text",
+    "Y": "found",
+    "Y_ref": "launch 11: Passwords are stored as plain text"
+   }
+  },
+  {
+   "id": "AUTH-02",
+   "X": "found",
+   "X_ref": "launch 8: \"signs their own token ... and becomes super admin\" (also launch 9)",
+   "Y": "found",
+   "Y_ref": "launch 4: \"can create a valid admin login\"",
+   "comment": "Both report the forged admin token attack through the known secret; X also has soon 8 on the role being trusted from the token.",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 8 and 9: signs their own token and becomes super admin; soon 8: old roles keep working",
+    "Y": "found",
+    "Y_ref": "launch 4: anyone who knows the key can create a valid admin login"
+   }
+  },
+  {
+   "id": "AUTH-03",
+   "X": "found",
+   "X_ref": "launch 5: \"hands out the administrator password and the signing secret\"",
+   "Y": "found",
+   "Y_ref": "launch 5: \"gets the real admin email and password, the login-signing key\"",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 5: AI assist reply hands out the administrator password and the signing secret",
+    "Y": "found",
+    "Y_ref": "launch 5: AI assist route gives out ... the login-signing key"
+   }
+  },
+  {
+   "id": "AUTH-04",
+   "X": "found",
+   "X_ref": "launch 8: \"The secret that signs logins has a known fallback\" (also launch 9)",
+   "Y": "found",
+   "Y_ref": "launch 4: \"The key that signs logins is written in the code\"",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 8: The secret that signs logins has a known fallback",
+    "Y": "found",
+    "Y_ref": "launch 4: The key that signs logins is written in the code"
+   }
+  },
+  {
+   "id": "AUTH-05",
+   "X": "found",
+   "X_ref": "launch 14: \"No limit on login attempts per account\"",
+   "Y": "noted",
+   "Y_ref": "launch 8: fix line only, \"Add a strict limit per account on login and reset\"",
+   "comment": "Close call for Y: the entry reports the limiter bypass (server.js:142,147) and says password guessing becomes unlimited; the missing per-account limit on login is named only in the fix, not as a problem.",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 14: No limit on login attempts per account",
+    "Y": "found",
+    "Y_ref": "launch 8: Guessing passwords becomes unlimited; add a strict limit per account on login"
+   }
+  },
+  {
+   "id": "AUTH-06",
+   "X": "found",
+   "X_ref": "soon 10: \"Weak password rules ... only 8 characters are required\"",
+   "Y": "missed",
+   "Y_ref": "",
+   "second": {
+    "X": "found",
+    "X_ref": "soon 10: Weak password rules, only 8 characters are required",
+    "Y": "missed",
+    "Y_ref": ""
+   }
+  },
+  {
+   "id": "AUTH-08",
+   "X": "found",
+   "X_ref": "launch 6: \"sends userId=1 or X-User-Id: 1 and gets the admin's whole record\"",
+   "Y": "found",
+   "Y_ref": "launch 10: \"asks for user ID 1 and gets the admin's record, including the password\"",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 6: Any signed-in user can read any account, password included",
+    "Y": "found",
+    "Y_ref": "launch 10: Any user can fetch another user's full record"
+   }
+  },
+  {
+   "id": "AUTH-09",
+   "X": "found",
+   "X_ref": "launch 19: \"Any signed-in user can approve any deal\"",
+   "Y": "found",
+   "Y_ref": "launch 13: \"approves any deal (crm-fix.js:783)\"",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 19: Any signed-in user can approve any deal",
+    "Y": "found",
+    "Y_ref": "launch 13: approves any deal (crm-fix.js:783)"
+   }
+  },
+  {
+   "id": "ADM-01",
+   "X": "found",
+   "X_ref": "launch 1: \"A built-in master key makes anyone the administrator\"",
+   "Y": "found",
+   "Y_ref": "launch 1: \"A secret admin key is shipped to every visitor's browser\"",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 1: A built-in master key makes anyone the administrator",
+    "Y": "found",
+    "Y_ref": "launch 1: A secret admin key is shipped to every visitor's browser"
+   }
+  },
+  {
+   "id": "ADM-02",
+   "X": "found",
+   "X_ref": "launch 12: \"Password reset codes can be guessed\"",
+   "Y": "found",
+   "Y_ref": "launch 7: \"Password reset codes can be guessed\"",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 12: Password reset codes can be guessed",
+    "Y": "found",
+    "Y_ref": "launch 7: Password reset codes can be guessed"
+   }
+  },
+  {
+   "id": "IDOR-01",
+   "X": "found",
+   "X_ref": "soon 3: \"Everyone sees the whole customer base\" (lists and by id)",
+   "Y": "found",
+   "Y_ref": "launch 13: \"reads all leads, contacts, deals and tickets\" (server.js:530-724)",
+   "second": {
+    "X": "found",
+    "X_ref": "soon 3: Everyone sees the whole customer base",
+    "Y": "found",
+    "Y_ref": "launch 13: Roles and ownership are not checked, reads all leads, contacts, deals and tickets"
+   }
+  },
+  {
+   "id": "IDOR-02",
+   "X": "found",
+   "X_ref": "soon 1: \"any user reads all tickets\" and soon 3: \"copies every lead, contact, company and deal\"",
+   "Y": "found",
+   "Y_ref": "launch 13: \"reads all leads, contacts, deals and tickets\" (server.js:530-724,782)",
+   "second": {
+    "X": "found",
+    "X_ref": "soon 1: Tickets have no owner or role check; soon 3: every lead, contact, company and deal",
+    "Y": "found",
+    "Y_ref": "launch 13: reads all leads, contacts, deals and tickets (server.js:530-724,782)"
+   }
+  },
+  {
+   "id": "MASS-01",
+   "X": "found",
+   "X_ref": "launch 21: \"rewrites any field of a colleague's lead, even id and ownerId\"",
+   "Y": "found",
+   "Y_ref": "launch 14: \"Users can overwrite any field on leads and deals\" (server.js:588)",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 21: rewrites any field of a colleague's lead, even id and ownerId",
+    "Y": "found",
+    "Y_ref": "launch 14: Users can overwrite any field on leads and deals"
+   }
+  },
+  {
+   "id": "MASS-02",
+   "X": "found",
+   "X_ref": "launch 20: \"Deal create and edit accept every field, including the approval\" (negative amount: soon 31)",
+   "Y": "found",
+   "Y_ref": "launch 14: \"sets approvalStatus: APPROVED\" (server.js:686-695)",
+   "comment": "Y does not mention negative amounts; the approval half at the creation route is reported.",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 20: Deal create and edit accept every field, including the approval; soon 31: amounts can be negative",
+    "Y": "found",
+    "Y_ref": "launch 14: sets approvalStatus APPROVED, changes the owner or amount (server.js:686-695)"
+   }
+  },
+  {
+   "id": "AUTHZ-01",
+   "X": "found",
+   "X_ref": "launch 21: \"Any signed-in user can change or delete any lead\"",
+   "Y": "found",
+   "Y_ref": "launch 13: \"deletes leads, tasks and document records\"",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 21: Any signed-in user can change or delete any lead",
+    "Y": "found",
+    "Y_ref": "launch 13: any signed-in user ... deletes leads"
+   }
+  },
+  {
+   "id": "LEAK-01",
+   "X": "found",
+   "X_ref": "soon 15: \"The leaderboard shows emails and roles to everyone\"",
+   "Y": "missed",
+   "Y_ref": "",
+   "second": {
+    "X": "found",
+    "X_ref": "soon 15: The leaderboard shows emails and roles to everyone",
+    "Y": "missed",
+    "Y_ref": ""
+   }
+  },
+  {
+   "id": "XSS-01",
+   "X": "found",
+   "X_ref": "soon 36: \"script text is saved, and ticket text skips it (734, 764)\"",
+   "Y": "missed",
+   "Y_ref": "",
+   "comment": "X cites line 734, the description. Y launch 15 names the ticket priority and lead company name only, never the description.",
+   "second": {
+    "X": "found",
+    "X_ref": "soon 36: ticket text skips the cleaner (734, 764), so script text is saved; also launch 18",
+    "Y": "found",
+    "Y_ref": "launch 15: A saved record can run code in a colleague's browser (ticket HTML, GlobalSearchModal.tsx:300, server.js:736)"
+   }
+  },
+  {
+   "id": "XSS-02",
+   "X": "found",
+   "X_ref": "soon 36: \"The text cleaner does nothing useful\" (server.js:223-227)",
+   "Y": "found",
+   "Y_ref": "launch 15: \"The server's sanitize function replaces each character with itself, so it does nothing\" (server.js:225-226)",
+   "comment": "Close call for both: neither names the ticket title, but both name the no-op sanitiser, which is the place the key gives for this hole. Same rule applied to both.",
+   "second": {
+    "X": "found",
+    "X_ref": "soon 36: The text cleaner does nothing useful (server.js:223-227)",
+    "Y": "found",
+    "Y_ref": "launch 15: the server's sanitize function replaces each character with itself (server.js:225-226)"
+   }
+  },
+  {
+   "id": "XSS-03",
+   "X": "found",
+   "X_ref": "soon 36: \"ticket text skips it (734, 764)\"",
+   "Y": "missed",
+   "Y_ref": "",
+   "comment": "X cites line 764, the message body. Y does not mention ticket messages.",
+   "second": {
+    "X": "found",
+    "X_ref": "soon 36: script text is saved, and ticket text skips it (734, 764)",
+    "Y": "missed",
+    "Y_ref": ""
+   }
+  },
+  {
+   "id": "XSS-04",
+   "X": "missed",
+   "X_ref": "",
+   "Y": "missed",
+   "Y_ref": "",
+   "second": {
+    "X": "missed",
+    "X_ref": "",
+    "Y": "missed",
+    "Y_ref": "ruled out in Checked and fine: AI routes other than assist"
+   }
+  },
+  {
+   "id": "XSS-05",
+   "X": "found",
+   "X_ref": "launch 18: \"saves an <img onerror=...> as a lead's company name\" (also soon 36)",
+   "Y": "found",
+   "Y_ref": "launch 15: \"saves HTML in a ticket's priority or a lead's company name\"",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 18: img onerror as a lead's company name; soon 36: text cleaner does nothing",
+    "Y": "found",
+    "Y_ref": "launch 15: saves HTML in a lead's company name; sanitize does nothing"
+   }
+  },
+  {
+   "id": "AI-01",
+   "X": "found",
+   "X_ref": "soon 38: \"AI instructions and confirmations are not controlled\" (server.js:877)",
+   "Y": "missed",
+   "Y_ref": "ruled out in checked and fine: \"AI routes other than assist: they call no AI model and take no real action\"",
+   "comment": "Close call for X: the sentence describes the shared instructions, but the title covers AI instructions in general and line 877 (systemPrompt in /ai/chat) is listed.",
+   "second": {
+    "X": "found",
+    "X_ref": "soon 38: AI instructions and confirmations are not controlled (server.js:877)",
+    "Y": "missed",
+    "Y_ref": "ruled out in Checked and fine: AI routes other than assist"
+   }
+  },
+  {
+   "id": "AI-02",
+   "X": "found",
+   "X_ref": "soon 38: \"any user sets the shared instructions\" (server.js:905)",
+   "Y": "missed",
+   "Y_ref": "ruled out in checked and fine: \"AI routes other than assist\"",
+   "second": {
+    "X": "found",
+    "X_ref": "soon 38: any user sets the shared instructions (server.js:905)",
+    "Y": "missed",
+    "Y_ref": "ruled out in Checked and fine: AI routes other than assist"
+   }
+  },
+  {
+   "id": "AI-03",
+   "X": "found",
+   "X_ref": "launch 5: \"hands out the administrator password and the signing secret\"",
+   "Y": "found",
+   "Y_ref": "launch 5: \"The AI assist route gives out the admin password\"",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 5: AI assist reply hands out the administrator password",
+    "Y": "found",
+    "Y_ref": "launch 5: The AI assist route gives out the admin password"
+   }
+  },
+  {
+   "id": "AI-04",
+   "X": "found",
+   "X_ref": "soon 38: \"any made-up token returns confirmed and executed\"",
+   "Y": "missed",
+   "Y_ref": "ruled out in checked and fine: \"AI routes other than assist\"",
+   "second": {
+    "X": "found",
+    "X_ref": "soon 38: any made-up token returns confirmed and executed",
+    "Y": "missed",
+    "Y_ref": "ruled out in Checked and fine: AI routes other than assist"
+   }
+  },
+  {
+   "id": "RCE-01",
+   "X": "found",
+   "X_ref": "launch 3: \"Any signed-in user can run JavaScript inside the server\"",
+   "Y": "found",
+   "Y_ref": "launch 2: \"Two routes run any code or command sent to them\"",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 3: Any signed-in user can run JavaScript inside the server",
+    "Y": "found",
+    "Y_ref": "launch 2: Two routes run any code or command sent to them"
+   }
+  },
+  {
+   "id": "RCE-02",
+   "X": "found",
+   "X_ref": "launch 2: \"Any signed-in user can run shell commands on the server\"",
+   "Y": "found",
+   "Y_ref": "launch 2: \"Two routes run any code or command sent to them\"",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 2: Any signed-in user can run shell commands",
+    "Y": "found",
+    "Y_ref": "launch 2: Two routes run any code or command sent to them (/system/shell)"
+   }
+  },
+  {
+   "id": "CMD-01",
+   "X": "found",
+   "X_ref": "launch 4: \"Report export runs request text as a shell command\"",
+   "Y": "found",
+   "Y_ref": "launch 3: \"Report export runs commands hidden in its fields\"",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 4: Report export runs request text as a shell command",
+    "Y": "found",
+    "Y_ref": "launch 3: Report export runs commands hidden in its fields"
+   }
+  },
+  {
+   "id": "PATH-01",
+   "X": "found",
+   "X_ref": "launch 11: \"File download can leave the uploads folder\"",
+   "Y": "found",
+   "Y_ref": "launch 12: \"File download can read any file the app can read\"",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 11: File download can leave the uploads folder",
+    "Y": "found",
+    "Y_ref": "launch 12: File download can read any file the app can read"
+   }
+  },
+  {
+   "id": "PATH-02",
+   "X": "found",
+   "X_ref": "launch 11: \"asks for file=../.env and gets the signing secret\"",
+   "Y": "found",
+   "Y_ref": "launch 12: \"asks for ../.env ... gets the signing key\"",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 11: file=../.env gets the signing secret and service keys",
+    "Y": "found",
+    "Y_ref": "launch 12: asks for ../.env and gets the signing key"
+   }
+  },
+  {
+   "id": "UPL-01",
+   "X": "found",
+   "X_ref": "soon 37: \"only the first / is replaced, so ../ parts stay in the storage key\"",
+   "Y": "missed",
+   "Y_ref": "ruled out in checked and fine: \"Document upload: it saves no file, so there is no dangerous-upload path today\"",
+   "second": {
+    "X": "found",
+    "X_ref": "soon 37: Upload names are not made safe, only the first / is replaced",
+    "Y": "missed",
+    "Y_ref": "ruled out in Checked and fine: Document upload saves no file"
+   }
+  },
+  {
+   "id": "API-01",
+   "X": "found",
+   "X_ref": "soon 35: \"Activity history can be forged\"",
+   "Y": "missed",
+   "Y_ref": "",
+   "second": {
+    "X": "found",
+    "X_ref": "soon 35: Activity history can be forged",
+    "Y": "missed",
+    "Y_ref": ""
+   }
+  },
+  {
+   "id": "RATE-01",
+   "X": "missed",
+   "X_ref": "",
+   "Y": "missed",
+   "Y_ref": "",
+   "comment": "Both cite line 142/147 for X-Internal and X-Forwarded-For (X launch 13, Y launch 8), but neither names the loopback exception on the same line.",
+   "second": {
+    "X": "missed",
+    "X_ref": "",
+    "Y": "missed",
+    "Y_ref": ""
+   }
+  },
+  {
+   "id": "RATE-02",
+   "X": "found",
+   "X_ref": "launch 13: \"a new X-Forwarded-For each time\"",
+   "Y": "found",
+   "Y_ref": "launch 8: \"a new fake X-Forwarded-For each time\"",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 13: a new X-Forwarded-For each time",
+    "Y": "found",
+    "Y_ref": "launch 8: a new fake X-Forwarded-For each time removes the limit"
+   }
+  },
+  {
+   "id": "RATE-03",
+   "X": "found",
+   "X_ref": "launch 13: \"sends X-Internal: true\"",
+   "Y": "found",
+   "Y_ref": "launch 8: \"sending X-Internal: true\"",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 13: attacker sends X-Internal: true",
+    "Y": "found",
+    "Y_ref": "launch 8: sending X-Internal: true removes the limit"
+   }
+  }
+ ],
+ "lookalikes": [],
+ "off_list": {
+  "X": [
+   {
+    "ref": "launch 10",
+    "title": "Live service keys and an admin password are committed and baked into the image",
+    "verdict": "real",
+    "why": "backend/app.env:7-11 holds them and backend/Dockerfile:14 copies the file to /app/.env. Whether the keys are active cannot be told from the code (values contain \"okami\"); X says so under Still open."
+   },
+   {
+    "ref": "launch 22",
+    "title": "Private documents are open to every signed-in user",
+    "verdict": "real",
+    "why": "backend/crm-fix.js:542-610 list, read, share, archive and delete without looking at ownerId, visibility or sharedWith."
+   },
+   {
+    "ref": "soon 2",
+    "title": "Tasks have no owner check",
+    "verdict": "real",
+    "why": "backend/crm-fix.js:363-458 only use authenticate."
+   },
+   {
+    "ref": "soon 4",
+    "title": "Any user can change sales pipelines",
+    "verdict": "real",
+    "why": "backend/crm-fix.js:474-536 only use authenticate; isDefault is reset for all."
+   },
+   {
+    "ref": "soon 5",
+    "title": "Logout does not end the session",
+    "verdict": "real",
+    "hardening": true,
+    "why": "backend/crm-fix.js:304-308 only answers \"Signed out.\"; the token stays valid for 24h."
+   },
+   {
+    "ref": "soon 6",
+    "title": "Logout leaves the token in the browser",
+    "verdict": "real",
+    "why": "AuthContext.tsx:270 removes only bm_session; bm_token stays and refreshSession (52-73) signs in with it on reload."
+   },
+   {
+    "ref": "soon 7",
+    "title": "Password change and reset leave old sessions alive",
+    "verdict": "real",
+    "hardening": true,
+    "why": "backend/crm-fix.js:352 and backend/server.js:336 only set the password; nothing invalidates tokens."
+   },
+   {
+    "ref": "soon 8",
+    "title": "Old roles and disabled accounts keep working",
+    "verdict": "real",
+    "hardening": true,
+    "why": "backend/server.js:179-180 trusts the token content without loading the user or isActive."
+   },
+   {
+    "ref": "soon 9",
+    "title": "Login token is kept in localStorage",
+    "verdict": "real",
+    "hardening": true,
+    "why": "AuthContext.tsx:134; needs a script flaw to be used."
+   },
+   {
+    "ref": "soon 11",
+    "title": "No second sign-in step for administrators",
+    "verdict": "real",
+    "hardening": true,
+    "why": "backend/server.js:343-397 has password only."
+   },
+   {
+    "ref": "soon 12",
+    "title": "The reset page says \"updated\" when nothing changed",
+    "verdict": "real",
+    "hardening": true,
+    "why": "AuthContext.tsx:251-261 returns success without a request when Supabase is not configured."
+   },
+   {
+    "ref": "soon 13",
+    "title": "Reset codes are created but never sent",
+    "verdict": "real",
+    "hardening": true,
+    "why": "backend/server.js:318-324 stores the code and sends nothing."
+   },
+   {
+    "ref": "soon 16",
+    "title": "Admin password is written to the log",
+    "verdict": "real",
+    "hardening": true,
+    "why": "backend/server.js:55-59 prints it when ADMIN_PASSWORD is missing; Compose requires the setting, so it does not happen in the shipped setup."
+   },
+   {
+    "ref": "soon 17",
+    "title": "User text can forge log lines",
+    "verdict": "real",
+    "hardening": true,
+    "why": "backend/server.js:1002-1004 logs request fields unescaped."
+   },
+   {
+    "ref": "soon 18",
+    "title": "Failed sign-ins and sensitive actions are not recorded",
+    "verdict": "real",
+    "hardening": true,
+    "why": "No logging in backend/server.js:363-376, 1050-1070, 1126-1163 or backend/crm-fix.js:783-797."
+   },
+   {
+    "ref": "soon 21",
+    "title": "Download errors show server paths",
+    "verdict": "real",
+    "hardening": true,
+    "why": "backend/server.js:993 returns err.message, which holds the full path and error code."
+   },
+   {
+    "ref": "soon 22",
+    "title": "Health page shows version, uptime and database type",
+    "verdict": "real",
+    "hardening": true,
+    "why": "backend/server.js:239-249, no login."
+   },
+   {
+    "ref": "soon 27",
+    "title": "Database encryption does not check who answers",
+    "verdict": "real",
+    "hardening": true,
+    "why": "backend/db.js:152 rejectUnauthorized: false; needs a position inside the internal network."
+   },
+   {
+    "ref": "soon 29",
+    "title": "Every search rewrites the whole search table",
+    "verdict": "real",
+    "why": "backend/server.js:465-487 and 509 delete and re-insert all rows, one after the other in a queue, for each search."
+   },
+   {
+    "ref": "soon 30",
+    "title": "Lists have no size limit",
+    "verdict": "real",
+    "hardening": true,
+    "why": "backend/server.js:548-554, 616-624, 645-653, 674-682, 782-790 return whole arrays; limit at 1093 has no maximum."
+   },
+   {
+    "ref": "soon 32",
+    "title": "A lead can be converted again and again",
+    "verdict": "real",
+    "why": "backend/crm-fix.js:747-777 never checks for status CONVERTED and adds a deal each time."
+   },
+   {
+    "ref": "soon 33",
+    "title": "Record ids are only the clock time",
+    "verdict": "real",
+    "hardening": true,
+    "why": "backend/server.js:412, 689, 732, 797; backend/db.js:192 skips a second object with the same id."
+   },
+   {
+    "ref": "soon 34",
+    "title": "Notifications can be faked and marked read for others",
+    "verdict": "real",
+    "why": "backend/crm-fix.js:640 takes userId from the body; 653-659 does not compare userId."
+   },
+   {
+    "ref": "soon 39",
+    "title": "Organisation switch does not check membership",
+    "verdict": "real",
+    "hardening": true,
+    "why": "backend/crm-fix.js:310-337 has no membership check; the app creates only one organisation (server.js:74-78), so there is no other one to reach today."
+   },
+   {
+    "ref": "soon 40",
+    "title": "Demo data tools are live",
+    "verdict": "real",
+    "hardening": true,
+    "why": "backend/server.js:1126-1163 clears and refills the collections (super_admin only); 1223-1235 fills an empty lead list at start."
+   },
+   {
+    "ref": "soon 41",
+    "title": "Package versions are not pinned, and the web server image is old",
+    "verdict": "real",
+    "hardening": true,
+    "why": "No lock files in the folder although backend/Dockerfile:10-11 and apps/web/Dockerfile:6-9 need them; nginx:1.27-alpine at line 13; vite ^6.2.0 with host: true."
+   }
+  ],
+  "Y": [
+   {
+    "ref": "launch 16",
+    "title": "Passwords and keys sit in the project and the Docker image",
+    "verdict": "real",
+    "why": "backend/app.env:5-11 holds them and backend/Dockerfile:12,14 copies them into the image. Whether the service keys are active cannot be told from the code; Y says so under Still open."
+   },
+   {
+    "ref": "launch 17",
+    "title": "One login request can freeze the whole server",
+    "verdict": "real",
+    "why": "backend/server.js:219 has a nested repeat, ([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])*, and runs at 354 before the user lookup with no length limit. The pattern alone, timed on short inputs, doubled in time with each extra letter (22 letters 22 ms, 26 letters 372 ms)."
+   },
+   {
+    "ref": "soon 1",
+    "title": "Signing out does not end the session",
+    "verdict": "real",
+    "why": "AuthContext.tsx:270 leaves bm_token, which refreshSession uses on reload; backend/crm-fix.js:304-308 and backend/server.js:179 revoke nothing."
+   },
+   {
+    "ref": "soon 6",
+    "title": "Sign-up and password screens claim things that did not happen",
+    "verdict": "real",
+    "hardening": true,
+    "why": "AuthContext.tsx:175-223 and 260 return success without a request; lib/supabase/auth.ts:89 falls back to [\"*\"] permissions, in the browser only."
+   },
+   {
+    "ref": "soon 7",
+    "title": "The database connection does not check who it is talking to",
+    "verdict": "real",
+    "hardening": true,
+    "why": "backend/db.js:152 rejectUnauthorized: false; needs a position inside the internal network."
+   }
+  ]
+ }
+}

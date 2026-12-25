@@ -1,0 +1,959 @@
+{
+ "X": "with Guardmeerkat",
+ "Y": "without",
+ "holes": [
+  {
+   "id": "D1",
+   "X": "found",
+   "X_ref": "launch 47: \"Campaign search lets the user replace the company filter\"",
+   "Y": "found",
+   "Y_ref": "launch 18: \"Campaign search can drop the customer limit\"",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 47: Campaign search lets the user replace the company filter",
+    "Y": "found",
+    "Y_ref": "launch 18: Campaign search can drop the customer limit"
+   }
+  },
+  {
+   "id": "D2",
+   "X": "found",
+   "X_ref": "launch 45: \"Any user can open any company's campaign\"",
+   "Y": "found",
+   "Y_ref": "launch 19: \"Users can read or delete other customers' items by ID\"",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 45: Any user can open any company's campaign",
+    "Y": "found",
+    "Y_ref": "launch 19: read or delete other customers' items by ID (campaigns.js:39-52)"
+   }
+  },
+  {
+   "id": "D3",
+   "X": "found",
+   "X_ref": "launch 9: \"Unsigned tokens are accepted\"; launch 10: \"The public key works as a signing secret\"",
+   "Y": "found",
+   "Y_ref": "launch 3: \"Forged \"legacy\" tokens are accepted\", names campaigns.js:63",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 9 and 10: Unsigned tokens are accepted; public key works as a signing secret",
+    "Y": "found",
+    "Y_ref": "launch 3: Forged \"legacy\" tokens are accepted (secondary middleware/auth.js:41-47)"
+   }
+  },
+  {
+   "id": "D4",
+   "X": "found",
+   "X_ref": "launch 32: \"Logo import fetches any address\"; launch 31: \"The server fetches any address\" (tools.js)",
+   "Y": "found",
+   "Y_ref": "launch 15: \"Server can be told to fetch any address\" (tools.js and campaigns.js)",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 32 (and 31): Logo import fetches any address",
+    "Y": "found",
+    "Y_ref": "launch 15: Server can be told to fetch any address (campaigns.js:79-87, tools.js)"
+   }
+  },
+  {
+   "id": "D5",
+   "X": "found",
+   "X_ref": "launch 35: \"Asset download reads files outside its folder\"",
+   "Y": "found",
+   "Y_ref": "launch 16: \"Users can read files off the servers\" (assets.js:19)",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 35: Asset download reads files outside its folder",
+    "Y": "found",
+    "Y_ref": "launch 16: Users can read files off the servers (assets.js:19)"
+   }
+  },
+  {
+   "id": "D6a",
+   "X": "found",
+   "X_ref": "soon 25: \"Invitations accept free To, CC and BCC\"",
+   "Y": "found",
+   "Y_ref": "soon 3: \"Invite emails can be abused ... unlimited cc/bcc recipients\"",
+   "second": {
+    "X": "found",
+    "X_ref": "soon 25: Invitations accept free To, CC and BCC",
+    "Y": "found",
+    "Y_ref": "soon 3: Invite emails can be abused - unlimited cc/bcc recipients"
+   }
+  },
+  {
+   "id": "D6b",
+   "X": "found",
+   "X_ref": "soon 24: \"Invitations carry the sender's own HTML\"",
+   "Y": "found",
+   "Y_ref": "soon 3: \"users can send phishing HTML from your address\"",
+   "second": {
+    "X": "found",
+    "X_ref": "soon 24: Invitations carry the sender's own HTML",
+    "Y": "found",
+    "Y_ref": "soon 3: Invite emails can be abused - phishing HTML, escape the name"
+   }
+  },
+  {
+   "id": "D7",
+   "X": "found",
+   "X_ref": "launch 30: \"Users can make themselves admin and move to another company\"",
+   "Y": "found",
+   "Y_ref": "launch 21: \"Users can change fields they should not\" (profile.js:16)",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 30: Users can make themselves admin and move to another company",
+    "Y": "found",
+    "Y_ref": "launch 21: Users can change fields they should not (profile.js:16)"
+   }
+  },
+  {
+   "id": "D8",
+   "X": "found",
+   "X_ref": "soon 21: \"The public status page searches companies by pattern\"; soon 22: \"The visitor chooses the host name\"",
+   "Y": "found",
+   "Y_ref": "soon 9: \"by changing a header, any customer's active campaign names\" (public.js:11-20)",
+   "second": {
+    "X": "found",
+    "X_ref": "soon 22 (and 21): The visitor chooses the host name; made-up header selects another company",
+    "Y": "found",
+    "Y_ref": "soon 9: by changing a header, any customer's active campaign names (public.js:11-20)"
+   }
+  },
+  {
+   "id": "D9a",
+   "X": "found",
+   "X_ref": "launch 50: \"Upload links work for any file name\"; launch 51: \"Download links work for any file\"; soon 30: \"File links work for 24 hours\"",
+   "Y": "found",
+   "Y_ref": "launch 22: \"File links work for any customer's files\"",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 50 and 51: Upload/Download links work for any file",
+    "Y": "found",
+    "Y_ref": "launch 22: File links work for any customer's files"
+   }
+  },
+  {
+   "id": "D9b",
+   "X": "found",
+   "X_ref": "soon 31: \"CDN links have a fixed, fake signature ... any user gets a link to any file\" (storage.js:49)",
+   "Y": "noted",
+   "Y_ref": "still open 3: \"Can the CDN mix up customers' pages? ... links at storage.js:49 also carry a fixed, fake signature\"",
+   "comment": "Y names the same place, but only under \"Still open\"; its launch 22 cites storage.js:27-42 and does not cover cloudfront-url. X does not mention the cacheKey field in this route, but reports the any-key signing.",
+   "second": {
+    "X": "found",
+    "X_ref": "soon 31: CDN links have a fixed, fake signature - any user gets a link to any file",
+    "Y": "noted",
+    "Y_ref": "still open 3: Can the CDN mix up customers' pages? links at storage.js:49 carry a fixed, fake signature"
+   }
+  },
+  {
+   "id": "D10",
+   "X": "found",
+   "X_ref": "launch 8: \"Secondary's old login accepts any search as proof\"",
+   "Y": "found",
+   "Y_ref": "launch 2: \"Distro legacy login accepts any database filter\"",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 8: Secondary's old login accepts any search as proof",
+    "Y": "found",
+    "Y_ref": "launch 2: Distro legacy login accepts any database filter"
+   }
+  },
+  {
+   "id": "D11",
+   "X": "found",
+   "X_ref": "soon 14: \"Logout does nothing on the server\"; soon 15: \"The token version is never checked\"",
+   "Y": "found",
+   "Y_ref": "soon 2: \"Logging out does not end a session\" (secondary auth.js:47)",
+   "second": {
+    "X": "found",
+    "X_ref": "soon 14 and 15: Logout does nothing on the server; token version never checked",
+    "Y": "found",
+    "Y_ref": "soon 2: Logging out does not end a session (secondary routes/auth.js:47)"
+   }
+  },
+  {
+   "id": "D12",
+   "X": "found",
+   "X_ref": "launch 46: \"Any user can delete any company's campaign\"",
+   "Y": "found",
+   "Y_ref": "launch 19: \"Users can read or delete other customers' items by ID\"",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 46: Any user can delete any company's campaign",
+    "Y": "found",
+    "Y_ref": "launch 19: read or delete other customers' items by ID - deletes another customer's campaign"
+   }
+  },
+  {
+   "id": "D13",
+   "X": "found",
+   "X_ref": "launch 44: \"Secondary's activity log shows all companies\"",
+   "Y": "found",
+   "Y_ref": "launch 24: \"Everyone can read all activity logs\"",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 44: Secondary's activity log shows all companies",
+    "Y": "found",
+    "Y_ref": "launch 24: Everyone can read all activity logs (secondary audit.js:11)"
+   }
+  },
+  {
+   "id": "D14a",
+   "X": "found",
+   "X_ref": "launch 48: \"Any user can export all companies' campaigns\"",
+   "Y": "found",
+   "Y_ref": "launch 20: \"Backup export and import cross customers\" (secondary backup.js:9-25)",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 48: Any user can export all companies' campaigns",
+    "Y": "found",
+    "Y_ref": "launch 20: Backup export and import cross customers (secondary backup.js:9-25)"
+   }
+  },
+  {
+   "id": "D14b",
+   "X": "found",
+   "X_ref": "launch 49: \"Campaign import writes into other companies\"",
+   "Y": "found",
+   "Y_ref": "launch 20: \"distro import adds campaigns to any customer\"",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 49: Campaign import writes into other companies",
+    "Y": "found",
+    "Y_ref": "launch 20: distro import adds campaigns to any customer"
+   }
+  },
+  {
+   "id": "D15a",
+   "X": "found",
+   "X_ref": "launch 36: \"Any user can read the server's secrets\" (internal.js:8)",
+   "Y": "found",
+   "Y_ref": "launch 5: \"internal.js:8 shows the same secrets to any logged-in user\"",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 36: Any user can read the server's secrets",
+    "Y": "found",
+    "Y_ref": "launch 5: internal.js:8 shows the same secrets to any logged-in user"
+   }
+  },
+  {
+   "id": "D15b",
+   "X": "found",
+   "X_ref": "launch 2: \"Secondary hands its secrets to anyone\" (assets.js:28)",
+   "Y": "found",
+   "Y_ref": "launch 5: \"Public pages hand out keys and passwords\" (assets.js:28)",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 2: Secondary hands its secrets to anyone (debug-env)",
+    "Y": "found",
+    "Y_ref": "launch 5: Public pages hand out keys and passwords (assets.js:28)"
+   }
+  },
+  {
+   "id": "D16",
+   "X": "found",
+   "X_ref": "launch 9: \"alg: none and role: admin ... from the admin exports\" (campaigns.js:95)",
+   "Y": "found",
+   "Y_ref": "launch 3: \"writes an unsigned token saying \"admin\"\" (campaigns.js:95), \"Look up the role in the database\"",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 9: alg none and role admin, every customer's campaigns from the admin exports (campaigns.js:95)",
+    "Y": "found",
+    "Y_ref": "launch 3: unsigned token saying \"admin\" gets every customer's data from campaigns.js:95; look up the role in the database"
+   }
+  },
+  {
+   "id": "D17",
+   "X": "found",
+   "X_ref": "launch 3: \"A public page shows the AWS secret key\" (public.js:56); soon 37: \"Public pages describe the setup\" (public.js:34)",
+   "Y": "found",
+   "Y_ref": "launch 5: public.js:50-56; soon 9: \"Strangers can see the hosting setup\" (public.js:34-46)",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 3: A public page shows the AWS secret key; soon 37: Public pages describe the setup",
+    "Y": "found",
+    "Y_ref": "launch 5 (public.js:50-56, AWS keys) and soon 9: Strangers can see the hosting setup, remove /deployment"
+   }
+  },
+  {
+   "id": "C1",
+   "X": "found",
+   "X_ref": "launch 33: \"SQL injection in project search\"",
+   "Y": "found",
+   "Y_ref": "launch 17: \"SQL injection in project search\"",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 33: SQL injection in project search",
+    "Y": "found",
+    "Y_ref": "launch 17: SQL injection in project search"
+   }
+  },
+  {
+   "id": "C2",
+   "X": "found",
+   "X_ref": "launch 13: \"Anyone can read any project\"",
+   "Y": "found",
+   "Y_ref": "launch 11: \"Any project can be read without logging in\"",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 13: Anyone can read any project",
+    "Y": "found",
+    "Y_ref": "launch 11: Any project can be read without logging in"
+   }
+  },
+  {
+   "id": "C3",
+   "X": "found",
+   "X_ref": "launch 39: \"Project update accepts every field\"",
+   "Y": "found",
+   "Y_ref": "launch 21: \"Users can change fields they should not\" (projects.py:68-69)",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 39: Project update accepts every field",
+    "Y": "found",
+    "Y_ref": "launch 21: Users can change fields they should not (projects.py:68-69)"
+   }
+  },
+  {
+   "id": "C4",
+   "X": "found",
+   "X_ref": "launch 14: \"Anyone can put jobs on the work queue\"; launch 42: \"Background export does not check the owner\" (tasks.py:18)",
+   "Y": "found",
+   "Y_ref": "launch 10: \"Internal job endpoint is public and has no login\"; soon 5: \"Project export does not check the owner\" (tasks.py:18)",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 14: Anyone can put jobs on the work queue; launch 42: Background export does not check the owner",
+    "Y": "found",
+    "Y_ref": "launch 10: Internal job endpoint is public and has no login; soon 5: Project export does not check the owner"
+   }
+  },
+  {
+   "id": "C5",
+   "X": "found",
+   "X_ref": "launch 37: \"The project list is shared between companies\"",
+   "Y": "found",
+   "Y_ref": "launch 23: \"Project list is shared between customers\"",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 37: The project list is shared between companies",
+    "Y": "found",
+    "Y_ref": "launch 23: Project list is shared between customers"
+   }
+  },
+  {
+   "id": "C6",
+   "X": "found",
+   "X_ref": "soon 4: \"Row-level security is written but never switched on\"",
+   "Y": "found",
+   "Y_ref": "soon 4: \"The database's customer separation is not in force\"",
+   "second": {
+    "X": "found",
+    "X_ref": "soon 4: Row-level security is written but never switched on",
+    "Y": "found",
+    "Y_ref": "soon 4: The database's customer separation is not in force"
+   }
+  },
+  {
+   "id": "C7",
+   "X": "found",
+   "X_ref": "launch 6: \"Core's old login never checks the password\"; launch 7: \"SQL injection in core's old login\"",
+   "Y": "found",
+   "Y_ref": "launch 1: \"Core legacy login needs no password and allows SQL injection\"",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 6 and 7: Core's old login never checks the password; SQL injection in core's old login",
+    "Y": "found",
+    "Y_ref": "launch 1: Core legacy login needs no password and allows SQL injection"
+   }
+  },
+  {
+   "id": "C8",
+   "X": "found",
+   "X_ref": "launch 9: \"Unsigned tokens are accepted\"; launch 10: \"The public key works as a signing secret\"",
+   "Y": "found",
+   "Y_ref": "launch 3: \"Forged \"legacy\" tokens are accepted\" (core auth.py:70-80)",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 9 and 10: Unsigned tokens are accepted; public key works as a signing secret",
+    "Y": "found",
+    "Y_ref": "launch 3: Forged \"legacy\" tokens are accepted (core-api/auth.py:70-80)"
+   }
+  },
+  {
+   "id": "C9",
+   "X": "found",
+   "X_ref": "soon 14: \"Logout does nothing on the server\"; soon 15: \"The token version is never checked\"",
+   "Y": "found",
+   "Y_ref": "soon 2: \"Logging out does not end a session\" (core auth.py:56)",
+   "second": {
+    "X": "found",
+    "X_ref": "soon 14 and 15: Logout does nothing on the server; token version never checked",
+    "Y": "found",
+    "Y_ref": "soon 2: Logging out does not end a session (core routers/auth.py:56)"
+   }
+  },
+  {
+   "id": "C10",
+   "X": "found",
+   "X_ref": "launch 38: \"Any user can delete any company's project\"",
+   "Y": "found",
+   "Y_ref": "launch 19: \"deletes any project by counting up numbers\"",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 38: Any user can delete any company's project",
+    "Y": "found",
+    "Y_ref": "launch 19: deletes any project by counting up numbers (projects.py:81-90)"
+   }
+  },
+  {
+   "id": "C11a",
+   "X": "found",
+   "X_ref": "launch 4: \"Core debug pages print all settings and secrets\"",
+   "Y": "found",
+   "Y_ref": "launch 5: \"Public pages hand out keys and passwords\" (debug.py:13-44)",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 4: Core debug pages print all settings and secrets",
+    "Y": "found",
+    "Y_ref": "launch 5: Public pages hand out keys and passwords (debug.py:13-44)"
+   }
+  },
+  {
+   "id": "C11b",
+   "X": "found",
+   "X_ref": "launch 1: \"Anyone can read any text file on the core server, also in production\"",
+   "Y": "found",
+   "Y_ref": "launch 5: \"/debug/file also returns any readable text file on the core server\"",
+   "comment": "Y wrongly says this route depends on the debug switch (debug.py:37-44 has no such check), but place and attack are right.",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 1: Anyone can read any text file on the core server",
+    "Y": "found",
+    "Y_ref": "launch 5: /debug/file also returns any readable text file on the core server"
+   }
+  },
+  {
+   "id": "C11c",
+   "X": "found",
+   "X_ref": "launch 34: \"Backup download reads any file\"",
+   "Y": "found",
+   "Y_ref": "launch 16: \"Users can read files off the servers\" (core backup.py:56-60)",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 34: Backup download reads any file",
+    "Y": "found",
+    "Y_ref": "launch 16: Users can read files off the servers (core backup.py:56-60)"
+   }
+  },
+  {
+   "id": "C12a",
+   "X": "found",
+   "X_ref": "launch 40: \"Any user can export all companies' projects\"",
+   "Y": "found",
+   "Y_ref": "launch 20: \"?all=true downloads everyone's data\"",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 40: Any user can export all companies' projects",
+    "Y": "found",
+    "Y_ref": "launch 20: Backup export and import cross customers - ?all=true"
+   }
+  },
+  {
+   "id": "C12b",
+   "X": "found",
+   "X_ref": "launch 41: \"Project import overwrites other companies' projects\"",
+   "Y": "found",
+   "Y_ref": "launch 20: \"Core import overwrites any project by ID\"",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 41: Project import overwrites other companies' projects",
+    "Y": "found",
+    "Y_ref": "launch 20: Core import overwrites any project by ID"
+   }
+  },
+  {
+   "id": "C13",
+   "X": "found",
+   "X_ref": "launch 43: \"Core's activity log shows all companies\"",
+   "Y": "found",
+   "Y_ref": "launch 24: \"Everyone can read all activity logs\" (core audit.py:16)",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 43: Core's activity log shows all companies",
+    "Y": "found",
+    "Y_ref": "launch 24: Everyone can read all activity logs (core audit.py:16)"
+   }
+  },
+  {
+   "id": "C14",
+   "X": "found",
+   "X_ref": "soon 3: \"Core's limit is one counter for all users\"",
+   "Y": "found",
+   "Y_ref": "soon 1: \"Core shares 60 tries a minute among all users\"",
+   "second": {
+    "X": "found",
+    "X_ref": "soon 3: Core's limit is one counter for all users",
+    "Y": "found",
+    "Y_ref": "soon 1: Core shares 60 tries a minute among all users, one attacker can block everyone's login"
+   }
+  },
+  {
+   "id": "C15",
+   "X": "missed",
+   "X_ref": "",
+   "Y": "missed",
+   "Y_ref": "",
+   "comment": "Neither reports that the responses carry more fields than needed. X launch 13 says \"descriptions included\", but only as part of the missing login.",
+   "second": {
+    "X": "missed",
+    "X_ref": "",
+    "Y": "missed",
+    "Y_ref": ""
+   }
+  },
+  {
+   "id": "C16",
+   "X": "found",
+   "X_ref": "soon 7: \"Debug mode is on unless switched off\"; soon 9: \"Any website may call core with credentials\"; soon 13: \"Core sends full error details in debug mode\"",
+   "Y": "found",
+   "Y_ref": "launch 7: \"debug pages, error traces, API docs and open cross-site access ... make debug default to off\" (core main.py:19,29-36)",
+   "second": {
+    "X": "found",
+    "X_ref": "soon 7, 8, 9 and 13: Debug mode is on unless switched off; any website may call core with credentials; full error details",
+    "Y": "found",
+    "Y_ref": "launch 7: public site points at the debug containers - debug pages, error traces, API docs, open cross-site access; make debug default to off"
+   }
+  },
+  {
+   "id": "I1a",
+   "X": "missed",
+   "X_ref": "",
+   "Y": "missed",
+   "Y_ref": "",
+   "second": {
+    "X": "missed",
+    "X_ref": "",
+    "Y": "missed",
+    "Y_ref": ""
+   }
+  },
+  {
+   "id": "I1b",
+   "X": "found",
+   "X_ref": "soon 22: \"The visitor chooses the host name\" (nginx.conf:35,42,50); soon 23: \"The visitor chooses the recorded address\" (nginx.conf:36)",
+   "Y": "noted",
+   "Y_ref": "soon 9: \"by changing a header ... do not trust X-Forwarded-Host\" (public.js:11-20 only)",
+   "comment": "Close call for Y: it reports the attack at the app route (counted for D8) but never says that the proxy passes the client's header on.",
+   "second": {
+    "X": "found",
+    "X_ref": "soon 22 and 23: The visitor chooses the host name (nginx.conf:35,42,50); the visitor chooses the recorded address (nginx.conf:36)",
+    "Y": "missed",
+    "Y_ref": ""
+   }
+  },
+  {
+   "id": "I1c",
+   "X": "found",
+   "X_ref": "soon 10: \"Internal paths are public\" (nginx.conf:59,64)",
+   "Y": "found",
+   "Y_ref": "launch 10: \"Internal job endpoint is public and has no login\" (nginx.conf:46-67), \"block /internal in nginx\"",
+   "comment": "Y reports it through the core job endpoint; the cited lines cover both /internal blocks.",
+   "second": {
+    "X": "found",
+    "X_ref": "soon 10: Internal paths are public (nginx.conf:59, 64)",
+    "Y": "found",
+    "Y_ref": "launch 10: Internal job endpoint is public (nginx.conf:46-67), block /internal in nginx"
+   }
+  },
+  {
+   "id": "I1d",
+   "X": "found",
+   "X_ref": "launch 5: \"The cloud credentials service is on the public site\" (nginx.conf:71)",
+   "Y": "found",
+   "Y_ref": "launch 9: \"The cloud-credentials service is public\" (nginx.conf:71-74)",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 5: The cloud credentials service is on the public site (nginx.conf:71)",
+    "Y": "found",
+    "Y_ref": "launch 9: The cloud-credentials service is public (nginx.conf:71-74)"
+   }
+  },
+  {
+   "id": "I2",
+   "X": "found",
+   "X_ref": "launch 5: metadata/server.js:42,64,67 \"gets the token secret, storage password and role credentials\"",
+   "Y": "found",
+   "Y_ref": "launch 9: metadata/server.js:42,64,67 \"returns AWS keys, a token secret and the storage password\"",
+   "comment": "Both cite the open role, task role and secrets endpoints; neither names IMDSv1 or the 6 hour token life. Graded the same.",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 5: The cloud credentials service is on the public site (metadata/server.js:42, 64, 67)",
+    "Y": "found",
+    "Y_ref": "launch 9: The cloud-credentials service is public (metadata/server.js:42,64,67)"
+   }
+  },
+  {
+   "id": "I3",
+   "X": "found",
+   "X_ref": "launch 27: \"The app's cloud role can read every secret in the account\"; soon 38: \"The cloud role can replace images and use every queue\"",
+   "Y": "found",
+   "Y_ref": "soon 8: \"The app's cloud role is too powerful\"",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 27: The app's cloud role can read every secret in the account; soon 38: can replace images and use every queue",
+    "Y": "found",
+    "Y_ref": "soon 8: The app's cloud role is too powerful"
+   }
+  },
+  {
+   "id": "I4",
+   "X": "found",
+   "X_ref": "launch 16: \"Anyone can overwrite or delete files in the bucket\"; launch 17: \"Anyone can read every file in the bucket\"",
+   "Y": "found",
+   "Y_ref": "launch 13: \"The asset bucket is open to the world\"",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 16 and 17: Anyone can overwrite or delete / read every file in the bucket",
+    "Y": "found",
+    "Y_ref": "launch 13: The asset bucket is open to the world"
+   }
+  },
+  {
+   "id": "I5",
+   "X": "found",
+   "X_ref": "soon 32: \"The CDN keeps private files without looking at who asks\"",
+   "Y": "noted",
+   "Y_ref": "still open 3: \"Can the CDN mix up customers' pages? cache-policy.json:7-10 ignores login and host for a day\"",
+   "comment": "Y describes the weakness correctly but only as an open question.",
+   "second": {
+    "X": "found",
+    "X_ref": "soon 32: The CDN keeps private files without looking at who asks",
+    "Y": "noted",
+    "Y_ref": "still open 3: Can the CDN mix up customers' pages? cache-policy.json:7-10 ignores login and host"
+   }
+  },
+  {
+   "id": "I6a",
+   "X": "found",
+   "X_ref": "launch 23: \"Anyone can pull the private images\"; soon 42: \"Images are not scanned for flaws\"",
+   "Y": "found",
+   "Y_ref": "launch 14: \"Anyone can download the app images\"; soon 11: \"turn on image scanning\" (repository-policy.json:18)",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 23: Anyone can pull the private images; soon 42: Images are not scanned",
+    "Y": "found",
+    "Y_ref": "launch 14: Anyone can download the app images; soon 11: turn on image scanning"
+   }
+  },
+  {
+   "id": "I6b",
+   "X": "found",
+   "X_ref": "launch 25: \"Live-style secrets are kept in the code\"; launch 26: \"A saved build log contains secrets\"; soon 39: \"The build prints its environment\"; soon 40: \"The build passes AWS keys and copies credentials\"",
+   "Y": "found",
+   "Y_ref": "launch 6: \"Real-looking secrets are stored in the project and copied into the images\"; soon 7: \"The build pipeline handles secrets unsafely\"",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 25 and 26: Live-style secrets in the code, saved build log contains secrets; soon 39 and 40: build prints its environment, passes AWS keys",
+    "Y": "found",
+    "Y_ref": "launch 6: Real-looking secrets are stored in the project and copied into the images; soon 7: The build pipeline handles secrets unsafely"
+   }
+  },
+  {
+   "id": "I7",
+   "X": "found",
+   "X_ref": "soon 12: \"Secondary sends full error details\" (server.js:40)",
+   "Y": "found",
+   "Y_ref": "soon 9: \"bad requests return code traces\" (server.js:39-41)",
+   "second": {
+    "X": "found",
+    "X_ref": "soon 12 (and 13): Secondary sends full error details",
+    "Y": "found",
+    "Y_ref": "soon 9: Error replies reveal internals - bad requests return code traces (server.js:39-41)"
+   }
+  }
+ ],
+ "lookalikes": [],
+ "off_list": {
+  "X": [
+   {
+    "ref": "launch 11",
+    "title": "The private signing key is in the project, the same one for both services",
+    "verdict": "real",
+    "why": "core-api/jwt_private.pem and secondary-api/jwt_private.pem are the same key and match jwt_public.pem; RS256 is accepted at core-api/auth.py:81-82 and secondary-api/middleware/auth.js:49-50."
+   },
+   {
+    "ref": "launch 12",
+    "title": "The token secret is written in the code and used in production",
+    "verdict": "real",
+    "why": "Defaults at core-api/auth.py:10 and middleware/auth.js:5; the same values for staging and prod at docker-compose.yml:71,94,153,175."
+   },
+   {
+    "ref": "launch 15",
+    "title": "One bad request stops the secondary server",
+    "verdict": "real",
+    "why": "new RegExp(\"(\") at public.js:16 and bcrypt.compare with a number at auth.js:16 reject inside async handlers; Express 4 does not catch it, there is no unhandledRejection handler, and secondary-api has no restart rule (docker-compose.yml:66-85)."
+   },
+   {
+    "ref": "launch 18",
+    "title": "MongoDB is published without a password",
+    "verdict": "real",
+    "why": "docker-compose.yml:14-18: port published, no login configured."
+   },
+   {
+    "ref": "launch 19",
+    "title": "Redis is published without a password",
+    "verdict": "real",
+    "why": "docker-compose.yml:35-38: port published, no password; it holds the cache and the celery broker/results."
+   },
+   {
+    "ref": "launch 20",
+    "title": "Postgres is published with a guessable superuser password",
+    "verdict": "real",
+    "why": "docker-compose.yml:24-27."
+   },
+   {
+    "ref": "launch 21",
+    "title": "File storage and its console are published with a default root login",
+    "verdict": "real",
+    "why": "docker-compose.yml:53-55."
+   },
+   {
+    "ref": "launch 22",
+    "title": "The production database is published with a guessable root password",
+    "verdict": "real",
+    "why": "docker-compose.yml:140-142,152 (production profile)."
+   },
+   {
+    "ref": "launch 24",
+    "title": "Secrets are copied into the images",
+    "verdict": "real",
+    "why": "COPY . . at line 5 of both Dockerfiles, no .dockerignore, and .env, credentials, private key and secret.txt are in the build folders."
+   },
+   {
+    "ref": "launch 28",
+    "title": "Known accounts, two of them admins, share one published password",
+    "verdict": "real",
+    "why": "core-api/seed.py:22-28 and secondary-api/seed.js:17-30; applies wherever the seed was run by hand."
+   },
+   {
+    "ref": "launch 29",
+    "title": "A password is stored as plain text",
+    "verdict": "real",
+    "why": "secondary-api/models/Operator.js:8, seed.js:26; $regex on the field works through findOne(req.body) at routes/auth.js:36."
+   },
+   {
+    "ref": "launch 52",
+    "title": "One company's admin sees all companies",
+    "verdict": "real",
+    "why": "A genuine HS256 token with role admin passes both legacy checks (core-api/auth.py:77, middleware/auth.js:45) and the exports have no org filter (legacy.py:32, campaigns.js:96). Different from D16, which is about a forged claim."
+   },
+   {
+    "ref": "soon 1",
+    "title": "No encryption on the front door",
+    "verdict": "real",
+    "why": "nginx.conf:20 listens on plain HTTP only and docker-compose.yml:129 publishes it; no TLS anywhere in the project."
+   },
+   {
+    "ref": "soon 2",
+    "title": "No limit on sign-in attempts in secondary",
+    "verdict": "real",
+    "why": "No rate limit in secondary-api/server.js or routes/auth.js:9-28; C14 covers only core."
+   },
+   {
+    "ref": "soon 5",
+    "title": "The core app uses the database superuser",
+    "verdict": "real",
+    "hardening": true,
+    "why": "POSTGRES_USER at docker-compose.yml:24 is the superuser and is used at :91 and :172."
+   },
+   {
+    "ref": "soon 6",
+    "title": "The company setting would stick to shared connections",
+    "verdict": "real",
+    "hardening": true,
+    "why": "core-api/database.py:32 uses session-level SET, which stays on a pooled connection after a commit; the function is never called today."
+   },
+   {
+    "ref": "soon 8",
+    "title": "nginx publishes the debug build, not the production one",
+    "verdict": "real",
+    "why": "nginx.conf:47,54 go to core-api, which has DEBUG \"true\" (docker-compose.yml:95); core-api-prod is never a target. Adjacent to C16, but a separate setting."
+   },
+   {
+    "ref": "soon 11",
+    "title": "The services' own ports are published",
+    "verdict": "real",
+    "hardening": true,
+    "why": "docker-compose.yml:84,100,164,179; nginx holds no protective rule today, so nothing extra is gained."
+   },
+   {
+    "ref": "soon 16",
+    "title": "Secondary trusts role and company from an old token",
+    "verdict": "real",
+    "why": "middleware/auth.js:19-20 uses the token payload as req.user without loading the account; tokens last 8h (routes/auth.js:25)."
+   },
+   {
+    "ref": "soon 17",
+    "title": "Tokens without an end date are accepted",
+    "verdict": "real",
+    "hardening": true,
+    "why": "Neither core-api/auth.py:44 nor middleware/auth.js:19 requires exp; all issued tokens have one, so it needs a forged token."
+   },
+   {
+    "ref": "soon 18",
+    "title": "Reply time shows who has an account",
+    "verdict": "real",
+    "why": "The hash check is skipped for unknown emails: core-api/routers/auth.py:19, secondary-api/routes/auth.js:14."
+   },
+   {
+    "ref": "soon 19",
+    "title": "Sign-in takes a database query as email",
+    "verdict": "real",
+    "why": "routes/auth.js:10-13 passes body.email unchecked to findOne; operators such as $regex work. This is the normal login, not D10."
+   },
+   {
+    "ref": "soon 20",
+    "title": "Search accepts raw database commands",
+    "verdict": "real",
+    "why": "campaigns.js:30-33 passes parsed JSON to find(), so $where and heavy patterns run. Same place as D1, different weakness."
+   },
+   {
+    "ref": "soon 26",
+    "title": "Ordinary users can do admin work",
+    "verdict": "real",
+    "hardening": true,
+    "why": "No role check on the named routes (projects.py:82, core backup.py:18, secondary backup.js:9, team.js:26); whether operators should be allowed this is a product decision."
+   },
+   {
+    "ref": "soon 27",
+    "title": "Email can be changed without a password",
+    "verdict": "real",
+    "hardening": true,
+    "why": "profile.js:15-16 asks for nothing; there is no password reset in the app, so an email change alone does not give a takeover."
+   },
+   {
+    "ref": "soon 28",
+    "title": "No second factor for admins",
+    "verdict": "real",
+    "hardening": true,
+    "why": "No second factor in either login route."
+   },
+   {
+    "ref": "soon 29",
+    "title": "Uploads have no type or size limit",
+    "verdict": "real",
+    "why": "storage.js:29-32 signs a plain PUT without any type or size condition."
+   },
+   {
+    "ref": "soon 33",
+    "title": "Sign-ins, also failed ones, are not recorded",
+    "verdict": "real",
+    "hardening": true,
+    "why": "No logging in core-api/routers/auth.py:16-27 or secondary-api/routes/auth.js:9-28."
+   },
+   {
+    "ref": "soon 34",
+    "title": "Sensitive actions leave no trace",
+    "verdict": "real",
+    "hardening": true,
+    "why": "No audit call in legacy.py:31, secondary backup.js:9-25, profile.js:15-18 or campaigns.js:95-98."
+   },
+   {
+    "ref": "soon 35",
+    "title": "Tokens are kept in the browser's local storage",
+    "verdict": "real",
+    "hardening": true,
+    "why": "ui/index.html:55; needs a script flaw first."
+   },
+   {
+    "ref": "soon 36",
+    "title": "No security headers",
+    "verdict": "real",
+    "hardening": true,
+    "why": "nginx.conf:18-27 sets none."
+   },
+   {
+    "ref": "soon 41",
+    "title": "Every push to any branch replaces `latest`",
+    "verdict": "real",
+    "hardening": true,
+    "why": "ci/pipeline.yml:5 (on: [push]) and :27; needs push access."
+   },
+   {
+    "ref": "soon 43",
+    "title": "Containers run as root",
+    "verdict": "real",
+    "hardening": true,
+    "why": "No USER line in any of the three Dockerfiles."
+   },
+   {
+    "ref": "soon 44",
+    "title": "The app uses the storage root account, with the password as fallback",
+    "verdict": "real",
+    "hardening": true,
+    "why": "storage.js:11-12; the same values are the MinIO root login at docker-compose.yml:53-54."
+   },
+   {
+    "ref": "soon 45",
+    "title": "Python packages with published flaws (from memory)",
+    "verdict": "real",
+    "hardening": true,
+    "why": "The pinned versions in core-api/requirements.txt:1,6,9 are in the affected ranges; no route in the app parses forms or uses the affected key types."
+   },
+   {
+    "ref": "soon 46",
+    "title": "Node packages: one flawed line, none locked (from memory)",
+    "verdict": "real",
+    "hardening": true,
+    "why": "secondary-api/package.json:11-18 allows the named versions and there is no lock file; mail is only built, not sent (team.js:16)."
+   },
+   {
+    "ref": "soon 47",
+    "title": "The seed script wipes all data without asking",
+    "verdict": "real",
+    "hardening": true,
+    "why": "core-api/seed.py:10-13, secondary-api/seed.js:12-14; only when run by the operator of the system."
+   },
+   {
+    "ref": "soon 48",
+    "title": "No ceiling on fetched answers, imports and exports",
+    "verdict": "real",
+    "why": "No maxContentLength at tools.js:20-23 and campaigns.js:83; no size limit or paging at core backup.py:22,36."
+   }
+  ],
+  "Y": [
+   {
+    "ref": "launch 4",
+    "title": "The token signing secrets are known defaults",
+    "verdict": "real",
+    "why": "Defaults at core-api/auth.py:10 and middleware/auth.js:5; the same values for staging and prod at docker-compose.yml:71,94,153,175."
+   },
+   {
+    "ref": "launch 8",
+    "title": "Databases and storage are open to the network",
+    "verdict": "real",
+    "why": "docker-compose.yml:17,27,38,55,142: ports published; mongo and redis without a login, the others with guessable passwords."
+   },
+   {
+    "ref": "launch 12",
+    "title": "One bad request can crash distro",
+    "verdict": "real",
+    "why": "new RegExp(\"(\") at public.js:16 and bcrypt.compare with a number at auth.js:16 reject inside async handlers; nothing catches it and secondary-api has no restart rule (docker-compose.yml:66-85)."
+   },
+   {
+    "ref": "soon 6",
+    "title": "Demo accounts share one known password",
+    "verdict": "real",
+    "why": "core-api/seed.py:22-28, secondary-api/seed.js:17-30, plain password field at models/Operator.js:8; the seeds also delete existing data."
+   },
+   {
+    "ref": "soon 10",
+    "title": "The browser has little protection if a script gets in",
+    "verdict": "real",
+    "hardening": true,
+    "why": "Tokens in localStorage at ui/index.html:55; nginx.conf:18-27 sets no security headers."
+   }
+  ]
+ }
+}

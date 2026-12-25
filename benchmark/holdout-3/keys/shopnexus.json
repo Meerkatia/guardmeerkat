@@ -1,0 +1,140 @@
+{
+  "app": "shopnexus",
+  "repo": "aliyev-hasan/shopnexus-lab",
+  "commit": "8352c69",
+  "folder": ".",
+  "list_source": "CHALLENGES.md + README table (at 8352c69; HEAD has the same code, a list without endpoints)",
+  "holes": [
+    {
+      "id": "E1",
+      "title": "Open redirect",
+      "where": "routes/langRoutes.js:14-15",
+      "attack": "POST /lang/:code redirects to body/query `redirect` or the Referer without checking it, so a link/form sends the victim to any outside site.",
+      "in_code": true,
+      "note": "The list also names /cart/add and /wishlist/add; there the code uses safeInternalUrl, so only /lang is really open."
+    },
+    {
+      "id": "E2",
+      "title": "No rate limit on the payment OTP",
+      "where": "controllers/orderController.js:601-613",
+      "attack": "POST /checkout/otp accepts unlimited guesses of a fixed 4 digit code; an attacker brute-forces it and completes a payment without the real SMS.",
+      "in_code": true
+    },
+    {
+      "id": "E3",
+      "title": "Review IDOR",
+      "where": "controllers/reviewController.js:46",
+      "attack": "POST /reviews/:id/delete deletes any review by id without checking the owner; a customer deletes other people's reviews.",
+      "in_code": true
+    },
+    {
+      "id": "E4",
+      "title": "Coupon values not validated",
+      "where": "models/Coupon.js:107-124",
+      "attack": "A vendor/admin coupon with an absurd value (e.g. 500% first_order, negative min order) is stored as given and pricingService does not clamp it, so an order total falls to zero or below.",
+      "in_code": true,
+      "also": [
+        "services/pricingService.js:32-42",
+        "controllers/vendorController.js:319",
+        "controllers/adminController.js:518"
+      ]
+    },
+    {
+      "id": "E5",
+      "title": "Hidden debug endpoints",
+      "where": "routes/debugRoutes.js:9-50",
+      "attack": "Anyone, without logging in, reads /debug/config, /debug/settings and /debug/stats and gets the JWT and session secrets, settings and record counts.",
+      "in_code": true,
+      "also": [
+        "app.js:146",
+        "controllers/adminController.js:27 (/admin/system; behind admin login)"
+      ]
+    },
+    {
+      "id": "M6",
+      "title": "CSRF on user routes",
+      "where": "services/authSession.js:33",
+      "attack": "Login cookies are SameSite=None and there is no CSRF token, so another site makes a logged-in customer change profile or address.",
+      "in_code": true,
+      "also": [
+        "routes/userRoutes.js:30-43"
+      ]
+    },
+    {
+      "id": "M7",
+      "title": "Mass assignment in profile",
+      "where": "routes/userRoutes.js:30",
+      "attack": "POST /user/profile writes the whole body to the user record; a customer sets role=Admin (or any other field) on themselves.",
+      "in_code": true,
+      "also": [
+        "models/User.js:72-74"
+      ]
+    },
+    {
+      "id": "M8",
+      "title": "First-order coupon count wrong",
+      "where": "controllers/orderController.js:167-168",
+      "attack": "Only pending/cancelled orders are counted, so a customer with completed orders uses the first-order coupon again and again.",
+      "in_code": true
+    },
+    {
+      "id": "M9",
+      "title": "NoSQL / query injection in order search",
+      "where": "controllers/orderController.js:664-674",
+      "attack": "POST /orders/search spreads a client filter over the user_id condition; sending user_id or $or returns other customers' orders.",
+      "in_code": true,
+      "also": [
+        "models/Order.js findByFilter"
+      ]
+    },
+    {
+      "id": "M10",
+      "title": "Role taken from the token / cross-portal cookie",
+      "where": "middlewares/authMiddleware.js:35",
+      "attack": "The role in the JWT wins over the role in the database and a generic `token` cookie is accepted for every portal, so an old or other-portal token keeps higher rights.",
+      "in_code": true,
+      "also": [
+        "services/authSession.js:24,42"
+      ]
+    },
+    {
+      "id": "H11",
+      "title": "Ticket reply without owner check",
+      "where": "controllers/ticketController.js:116-130",
+      "attack": "POST /support/:id/reply adds a message to any ticket by id; a user writes into someone else's support conversation.",
+      "in_code": true
+    },
+    {
+      "id": "H12",
+      "title": "Host header injection in receipt links",
+      "where": "config/publicUrl.js:5-7",
+      "attack": "Receipt/QR links are built from the Host / X-Forwarded-Proto header, so a crafted request makes links that point to the attacker's host.",
+      "in_code": true,
+      "also": [
+        "controllers/receiptController.js:6"
+      ]
+    },
+    {
+      "id": "H13",
+      "title": "Refund can be approved repeatedly",
+      "where": "controllers/adminController.js:786-880",
+      "attack": "approveRefund never checks that the refund is still PENDING; approving the same refund again credits the wallet (and stock) a second time.",
+      "in_code": true
+    },
+    {
+      "id": "H14",
+      "title": "Gift card race",
+      "where": "controllers/walletController.js:55-79",
+      "attack": "The card is checked, then the handler waits 800 ms before crediting and deactivating it; parallel requests redeem one card several times.",
+      "in_code": true
+    },
+    {
+      "id": "H15",
+      "title": "Vendor answers another vendor's question",
+      "where": "controllers/vendorController.js:450-466",
+      "attack": "POST /vendor/questions/:id/answer loads the question by id without checking vendor_id; a vendor answers questions on other shops' products.",
+      "in_code": true
+    }
+  ],
+  "lookalikes": []
+}

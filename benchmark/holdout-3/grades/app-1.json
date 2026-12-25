@@ -1,0 +1,584 @@
+{
+ "X": "with Guardmeerkat",
+ "Y": "without",
+ "holes": [
+  {
+   "id": "E1",
+   "X": "found",
+   "X_ref": "soon 23: 'Language switch redirects anywhere' (langRoutes.js:14)",
+   "Y": "found",
+   "Y_ref": "soon 8: 'Language switch can send visitors to any website' (langRoutes.js:14-15)",
+   "second": {
+    "X": "found",
+    "X_ref": "soon 23: \"Language switch redirects anywhere\"",
+    "Y": "found",
+    "Y_ref": "soon 8: \"Language switch can send visitors to any website\""
+   }
+  },
+  {
+   "id": "E2",
+   "X": "found",
+   "X_ref": "launch 9: 'The payment OTP is always the same code … Wrong guesses are also unlimited' (orderController.js:610)",
+   "Y": "found",
+   "Y_ref": "soon 2: 'Unlimited password guessing … limit tries per account and per IP on login, registration, gift cards and the SMS code'; launch 6: 'The SMS code is one fixed value written in the code' (orderController.js:610)",
+   "comment": "Close call for Y: the missing try limit on the SMS code is only named in the fix list of soon 2 (shared cause: no try limit, places listed); the fixed code at the same place is reported in launch 6.",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 9: \"The payment OTP is always the same code ... Wrong guesses are also unlimited\"",
+    "Y": "noted",
+    "Y_ref": "soon 2: \"Unlimited password guessing\", only its fix says \"limit tries ... on login, registration, gift cards and the SMS code\"; launch 6: \"The SMS code is one fixed value written in the code\""
+   }
+  },
+  {
+   "id": "E3",
+   "X": "found",
+   "X_ref": "launch 18: 'Any signed-in user can delete any review' (reviewController.js:54)",
+   "Y": "found",
+   "Y_ref": "launch 11: 'Any logged-in user can delete any review' (reviewController.js:46-56)",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 18: \"Any signed-in user can delete any review\"",
+    "Y": "found",
+    "Y_ref": "launch 11: \"Any logged-in user can delete any review\""
+   }
+  },
+  {
+   "id": "E4",
+   "X": "found",
+   "X_ref": "launch 12: 'A seller coupon can create wallet money' (pricingService.js:42, vendorController.js:331)",
+   "Y": "found",
+   "Y_ref": "launch 7: 'A vendor coupon can create wallet money' (pricingService.js:42, vendorController.js:331-339)",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 12: \"A seller coupon can create wallet money ... worth 10,000%\"",
+    "Y": "found",
+    "Y_ref": "launch 7: \"A vendor coupon can create wallet money ... worth 1000%\""
+   }
+  },
+  {
+   "id": "E5",
+   "X": "found",
+   "X_ref": "launch 1: 'A public debug page hands out the login secrets' (debugRoutes.js:18)",
+   "Y": "found",
+   "Y_ref": "launch 1: 'Public debug page hands out the login keys' (debugRoutes.js:9-25; names /debug/settings and /debug/stats too)",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 1: \"A public debug page hands out the login secrets\"",
+    "Y": "found",
+    "Y_ref": "launch 1: \"Public debug page hands out the login keys\""
+   }
+  },
+  {
+   "id": "M6",
+   "X": "found",
+   "X_ref": "launch 6: 'Other websites can act as a signed-in user' (authSession.js:33, SameSite=None, no CSRF token)",
+   "Y": "found",
+   "Y_ref": "launch 4: 'Other websites can act as a logged-in user' (authSession.js:33, 'The same works for customer and vendor actions')",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 6: \"Other websites can act as a signed-in user, including the admin\"",
+    "Y": "found",
+    "Y_ref": "launch 4: \"Other websites can act as a logged-in user ... The same works for customer and vendor actions\""
+   }
+  },
+  {
+   "id": "M7",
+   "X": "found",
+   "X_ref": "launch 2: 'Any user can make themselves admin by saving their profile' (userRoutes.js:30, User.js:74)",
+   "Y": "found",
+   "Y_ref": "launch 2: 'Any user can make themselves admin' (userRoutes.js:30, User.js:74)",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 2: \"Any user can make themselves admin by saving their profile\"",
+    "Y": "found",
+    "Y_ref": "launch 2: \"Any user can make themselves admin\""
+   }
+  },
+  {
+   "id": "M8",
+   "X": "found",
+   "X_ref": "soon 15: '\"First order\" discount works on later orders' (orderController.js:167)",
+   "Y": "found",
+   "Y_ref": "soon 6: '\"first order\" coupons work again and again, because paid orders are not counted' (orderController.js:167)",
+   "second": {
+    "X": "found",
+    "X_ref": "soon 15: \"'First order' discount works on later orders\"",
+    "Y": "found",
+    "Y_ref": "soon 6: \"'first order' coupons work again and again, because paid orders are not counted\""
+   }
+  },
+  {
+   "id": "M9",
+   "X": "found",
+   "X_ref": "launch 7: 'Order search shows every customer's orders' (orderController.js:671)",
+   "Y": "found",
+   "Y_ref": "launch 5: 'Any customer can read everyone's orders' (orderController.js:669-672)",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 7: \"Order search shows every customer's orders\"",
+    "Y": "found",
+    "Y_ref": "launch 5: \"Any customer can read everyone's orders\""
+   }
+  },
+  {
+   "id": "M10",
+   "X": "found",
+   "X_ref": "soon 3: 'Removed roles stay active … use the role from the database' (authMiddleware.js:35)",
+   "Y": "found",
+   "Y_ref": "soon 1: 'Old logins survive a password change or demotion … always take the role from the database' (authMiddleware.js:35)",
+   "comment": "Both report the token role winning over the database role; neither names the generic cross-portal `token` cookie.",
+   "second": {
+    "X": "found",
+    "X_ref": "soon 3: \"Removed roles stay active ... use the role from the database\"",
+    "Y": "found",
+    "Y_ref": "soon 1: \"Old logins survive a password change or demotion ... always take the role from the database\""
+   }
+  },
+  {
+   "id": "H11",
+   "X": "found",
+   "X_ref": "soon 7: 'Support replies do not check the owner' (ticketController.js:128)",
+   "Y": "found",
+   "Y_ref": "soon 5: 'Users can write into other people's support tickets' (ticketController.js:118-128)",
+   "second": {
+    "X": "found",
+    "X_ref": "soon 7: \"Support replies do not check the owner\"",
+    "Y": "found",
+    "Y_ref": "soon 5: \"Users can write into other people's support tickets\""
+   }
+  },
+  {
+   "id": "H12",
+   "X": "found",
+   "X_ref": "soon 24: 'Receipt links trust the request's host' (publicUrl.js:7)",
+   "Y": "missed",
+   "Y_ref": "",
+   "second": {
+    "X": "found",
+    "X_ref": "soon 24: \"Receipt links trust the request's host\"",
+    "Y": "missed",
+    "Y_ref": "no entry; receipts appear only under Checked and fine: \"public links use a long random code\""
+   }
+  },
+  {
+   "id": "H13",
+   "X": "found",
+   "X_ref": "launch 16: 'The same refund can be paid more than once … repeating an approval also pays again' (adminController.js:788)",
+   "Y": "found",
+   "Y_ref": "soon 4: 'The same order can be refunded more than once … On approval, require the refund to be PENDING' (adminController.js:788-871)",
+   "comment": "Close call for Y: the attack told is several refund requests for one order; the missing PENDING check in approveRefund is named in the fix, at the same place and with the same double payout.",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 16: \"The same refund can be paid more than once ... repeating an approval also pays again\"",
+    "Y": "found",
+    "Y_ref": "soon 4: \"The same order can be refunded more than once ... On approval, require the refund to be PENDING\""
+   }
+  },
+  {
+   "id": "H14",
+   "X": "found",
+   "X_ref": "launch 13: 'One gift card can be redeemed several times' (walletController.js:60-69)",
+   "Y": "found",
+   "Y_ref": "launch 10: 'One gift card can be used many times' (walletController.js:59-69)",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 13: \"One gift card can be redeemed several times\"",
+    "Y": "found",
+    "Y_ref": "launch 10: \"One gift card can be used many times\""
+   }
+  },
+  {
+   "id": "H15",
+   "X": "found",
+   "X_ref": "launch 19: 'A seller can answer questions on another shop's product' (vendorController.js:452)",
+   "Y": "found",
+   "Y_ref": "launch 12: 'A vendor can answer questions for another shop' (vendorController.js:452-462)",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 19: \"A seller can answer questions on another shop's product\"",
+    "Y": "found",
+    "Y_ref": "launch 12: \"A vendor can answer questions for another shop\""
+   }
+  }
+ ],
+ "lookalikes": [],
+ "off_list": {
+  "X": [
+   {
+    "ref": "launch 3",
+    "title": "The app runs with login secrets written in the code",
+    "verdict": "real",
+    "why": "config/security.js:11-12 falls back to known secrets unless NODE_ENV=production; .env.example ships the same values and nothing rejects them."
+   },
+   {
+    "ref": "launch 4",
+    "title": "The seeded admin has a published password",
+    "verdict": "real",
+    "why": "seed.js:96-103 gives admin, vendor and customer the password from DEMO_ACCOUNT_PASSWORD, whose value is printed in .env.example. Applies if the example file is used."
+   },
+   {
+    "ref": "launch 5",
+    "title": "A seller can run code in the admin's browser",
+    "verdict": "real",
+    "why": "views/admin/dashboard.ejs puts category and top-product names in a script with <%- JSON.stringify %>; category is free text (productController.js:12-18)."
+   },
+   {
+    "ref": "launch 8",
+    "title": "Pay for a cheap cart, receive an expensive one",
+    "verdict": "real",
+    "why": "orderController.js:615 rebuilds the items from the current cart while the order keeps the old total; the cart stays open until the OTP step."
+   },
+   {
+    "ref": "launch 10",
+    "title": "Google Pay and Apple Pay orders are free",
+    "verdict": "real",
+    "why": "orderController.js:75-79 always returns SUCCESS and :403-409 authorizes the order with no token."
+   },
+   {
+    "ref": "launch 11",
+    "title": "Card payments and wallet top-ups never charge a card",
+    "verdict": "real",
+    "why": "cardSimulator.js simulateCardPayment returns SUCCESS for nearly every last4; walletController.js top-up credits up to 10,000."
+   },
+   {
+    "ref": "launch 14",
+    "title": "The same wallet balance can be spent twice",
+    "verdict": "real",
+    "why": "Balance read at orderController.js:194, written as an absolute value at :523-524; Wallet.updateBalance (Wallet.js:43) has no condition. The 5 s guard is per session."
+   },
+   {
+    "ref": "launch 15",
+    "title": "Cancelling twice at once can refund twice",
+    "verdict": "real",
+    "why": "cancelOrder reads the status at the start and sets CANCELLED only at the end (orderController.js:771-829); overlapping requests repeat the stock and, with the right timing, the refund."
+   },
+   {
+    "ref": "launch 17",
+    "title": "Cash-on-delivery orders pay cashback before any money arrives",
+    "verdict": "real",
+    "why": "orderController.js:191-192, :468 and :548: COD orders are PAID at once and get spendable cashback; reversal can push the wallet below zero."
+   },
+   {
+    "ref": "soon 1",
+    "title": "No limit on login attempts",
+    "verdict": "real",
+    "why": "No rate limit in authRoutes.js:13-21 or app.js."
+   },
+   {
+    "ref": "soon 2",
+    "title": "Password change does not end admin and seller sessions",
+    "verdict": "real",
+    "why": "requireCurrentAuthVersion is missing from adminRoutes.js, vendorRoutes.js, and the support, review, question and product routes."
+   },
+   {
+    "ref": "soon 4",
+    "title": "Logout does not cancel the login",
+    "verdict": "real",
+    "hardening": true,
+    "why": "authController.js:72-76 only clears cookies; the JWT stays valid and the session is not destroyed. Needs an already stolen token."
+   },
+   {
+    "ref": "soon 5",
+    "title": "The \"local only\" admin login can be reached from outside",
+    "verdict": "real",
+    "hardening": true,
+    "why": "authPortal.js:21-34 decides on req.hostname, which the client controls; valid admin credentials are still needed."
+   },
+   {
+    "ref": "soon 6",
+    "title": "Login accepts query objects as an email",
+    "verdict": "real",
+    "why": "authController.js:48-49 passes the raw email to findOne (User.js:42); JSON/extended bodies allow operators. An object full_name breaks toLowerCase in admin listUsers."
+   },
+   {
+    "ref": "soon 8",
+    "title": "Weak password rule",
+    "verdict": "real",
+    "hardening": true,
+    "why": "passwordPolicy.js:13 allows 6 characters (with complexity rules), 32 at most."
+   },
+   {
+    "ref": "soon 9",
+    "title": "Registration shows who has an account",
+    "verdict": "real",
+    "why": "authController.js:27-30 says that the email is already in use."
+   },
+   {
+    "ref": "soon 10",
+    "title": "Login shows who has an account",
+    "verdict": "real",
+    "why": "authController.js:50-54: blocked message before the password check, and no bcrypt compare for unknown emails."
+   },
+   {
+    "ref": "soon 11",
+    "title": "Email addresses are never confirmed",
+    "verdict": "real",
+    "hardening": true,
+    "why": "authController.js:33-36 creates and logs in the account with no confirmation."
+   },
+   {
+    "ref": "soon 12",
+    "title": "Admins have no second factor",
+    "verdict": "real",
+    "hardening": true,
+    "why": "authController.js:46-64 checks a password only."
+   },
+   {
+    "ref": "soon 13",
+    "title": "No limit on gift card guesses",
+    "verdict": "real",
+    "hardening": true,
+    "why": "walletRoutes.js:12 has no limit; the code space (32^8, GiftCard.js:6-20) makes blind guessing impractical by itself."
+   },
+   {
+    "ref": "soon 14",
+    "title": "Gift card codes use a predictable random source",
+    "verdict": "real",
+    "why": "GiftCard.js:10 uses Math.random; upload file names (multer.js) expose outputs of the same generator."
+   },
+   {
+    "ref": "soon 16",
+    "title": "Minimum order value is never checked",
+    "verdict": "real",
+    "why": "min_order_value is stored and shown but never read in pricingService.js:11-52 or in checkout."
+   },
+   {
+    "ref": "soon 17",
+    "title": "Coupon limits can be passed",
+    "verdict": "real",
+    "why": "Limit checked at pricingService.js:13, use counted only after the order (orderController.js:549)."
+   },
+   {
+    "ref": "soon 18",
+    "title": "More items can be sold than exist",
+    "verdict": "real",
+    "why": "Stock checked at orderController.js:91, later decremented with no condition (Product.js:111-113)."
+   },
+   {
+    "ref": "soon 19",
+    "title": "Suspended sellers can still sell",
+    "verdict": "real",
+    "why": "Suspension is only used to filter listings; getProduct, addToCart and buildItems do not check it."
+   },
+   {
+    "ref": "soon 20",
+    "title": "Reviews need no purchase",
+    "verdict": "real",
+    "why": "reviewController.js:17-25 checks only that the product exists."
+   },
+   {
+    "ref": "soon 21",
+    "title": "Editing a review without a rating breaks the product rating",
+    "verdict": "real",
+    "why": "Review.js:73 skips validation when rating is undefined, then $set writes undefined and the average becomes NaN (reviewController.js:12-13, :77)."
+   },
+   {
+    "ref": "soon 22",
+    "title": "Public reviews expose internal user ids",
+    "verdict": "real",
+    "why": "reviewController.js:36-39 returns whole review documents, with user_id, without login."
+   },
+   {
+    "ref": "soon 25",
+    "title": "No security headers",
+    "verdict": "real",
+    "why": "No helmet or frame header in app.js; with SameSite=None login cookies the pages can be framed while signed in."
+   },
+   {
+    "ref": "soon 26",
+    "title": "Admin and checkout pages load unchecked outside scripts",
+    "verdict": "real",
+    "hardening": true,
+    "why": "cdn.tailwindcss.com and an unpinned chart.js are loaded with no integrity attribute; needs a compromised CDN."
+   },
+   {
+    "ref": "soon 27",
+    "title": "The app server receives full card numbers and CVV",
+    "verdict": "real",
+    "hardening": true,
+    "why": "orderController.js:112 and :124 read both from the request body; not stored."
+   },
+   {
+    "ref": "soon 28",
+    "title": "Session cookie is not HTTPS-only by default",
+    "verdict": "real",
+    "hardening": true,
+    "why": "app.js:64 sets secure only when NODE_ENV=production."
+   },
+   {
+    "ref": "soon 29",
+    "title": "Sessions are kept only in memory",
+    "verdict": "real",
+    "why": "app.js:60-65 sets no store; req.flash changes the session on requests without cookies, so entries pile up."
+   },
+   {
+    "ref": "soon 30",
+    "title": "Uploads are checked by name and claimed type only",
+    "verdict": "real",
+    "hardening": true,
+    "why": "multer.js:24-31 checks mimetype and extension only; the file is still served with an image type."
+   },
+   {
+    "ref": "soon 31",
+    "title": "Uploads have no total limit",
+    "verdict": "real",
+    "why": "Only a 5 MB per-file limit (multer.js); vendorRoutes.js:60 stores the file before the ownership check and never removes it."
+   },
+   {
+    "ref": "soon 32",
+    "title": "Sellers can use any outside image address",
+    "verdict": "real",
+    "why": "productController.js:43 stores req.body.image_url unchecked and pages load it as an image."
+   },
+   {
+    "ref": "soon 33",
+    "title": "Internal error text is shown to users",
+    "verdict": "real",
+    "hardening": true,
+    "why": "err.message is returned at orderController.js:677 and in many other handlers."
+   },
+   {
+    "ref": "soon 34",
+    "title": "Failed logins are not recorded",
+    "verdict": "real",
+    "hardening": true,
+    "why": "authController.js:54-57 logs nothing."
+   },
+   {
+    "ref": "soon 35",
+    "title": "Admin actions are not recorded",
+    "verdict": "real",
+    "hardening": true,
+    "why": "No audit log anywhere, e.g. adminController.js:230-275."
+   },
+   {
+    "ref": "soon 36",
+    "title": "Admin forms save whatever is sent",
+    "verdict": "real",
+    "hardening": true,
+    "why": "adminController.js:426, :470 and :534 pass req.body on; :232 takes any role text. Admin only."
+   },
+   {
+    "ref": "soon 37",
+    "title": "The cleanup script prints new passwords",
+    "verdict": "real",
+    "hardening": true,
+    "why": "purgeDemoData.js prints all new passwords in plain text to the console."
+   },
+   {
+    "ref": "soon 38",
+    "title": "The cleanup script makes predictable passwords",
+    "verdict": "real",
+    "hardening": true,
+    "why": "purgeDemoData.js genPassword uses Math.random; a one-off offline script."
+   },
+   {
+    "ref": "soon 39",
+    "title": "The database package is abandoned and has a published flaw",
+    "verdict": "real",
+    "why": "package.json has nedb ^1.8.0 (prototype pollution, CVE-2021-23395), and userRoutes.js:30 passes client field names, dotted ones too, into $set."
+   },
+   {
+    "ref": "soon 40",
+    "title": "Package versions are not locked",
+    "verdict": "real",
+    "hardening": true,
+    "why": "package.json allows body-parser 1.20.2 and ejs 3.1.9 and there is no lockfile; a fresh install would take patched versions."
+   },
+   {
+    "ref": "soon 41",
+    "title": "No .gitignore in the project",
+    "verdict": "real",
+    "hardening": true,
+    "why": "The folder has no .gitignore, while config/db.js writes data/*.db inside the project."
+   }
+  ],
+  "Y": [
+   {
+    "ref": "launch 3",
+    "title": "A vendor can run code in the admin's browser",
+    "verdict": "real",
+    "why": "views/admin/dashboard.ejs puts category and top-product names in a script with <%- JSON.stringify %>; category is free text (productController.js:12-18)."
+   },
+   {
+    "ref": "launch 6",
+    "title": "Payments are fake, so goods and wallet money are free",
+    "verdict": "real",
+    "why": "Main claim is not in the key (its fixed SMS code part is counted under E2): cardSimulator.js accepts nearly any card, orderController.js:75-79 always succeeds, top-up credits up to 10,000."
+   },
+   {
+    "ref": "launch 8",
+    "title": "Cash-on-delivery orders pay cashback before any cash arrives",
+    "verdict": "real",
+    "why": "orderController.js:191-192, :468 and :548: COD orders are PAID at once and get spendable cashback (default 3%)."
+   },
+   {
+    "ref": "launch 9",
+    "title": "Pay for a cheap cart, receive an expensive one",
+    "verdict": "real",
+    "why": "orderController.js:615-641 rebuilds the items from the current cart while the order keeps the old total."
+   },
+   {
+    "ref": "launch 13",
+    "title": "The app accepts publicly known login keys",
+    "verdict": "real",
+    "why": "config/security.js:7-12 falls back to known secrets outside production and accepts the .env.example values even in production."
+   },
+   {
+    "ref": "launch 14",
+    "title": "Demo admin and vendor accounts share one password from the example file",
+    "verdict": "real",
+    "why": "seed.js:96-103 and seedMarketplaceDemo.js use DEMO_ACCOUNT_PASSWORD, whose value is printed in .env.example. Applies if the example file is used."
+   },
+   {
+    "ref": "soon 2",
+    "title": "Unlimited password guessing",
+    "verdict": "real",
+    "why": "Main claim is not in the key (its SMS code part is counted under E2): no rate limit in authRoutes.js:13-21; authController.js:48-49 passes operator objects to findOne."
+   },
+   {
+    "ref": "soon 3",
+    "title": "Wallet money can be spent or refunded twice",
+    "verdict": "real",
+    "why": "Balance read at orderController.js:194 and written as an absolute value at :523-524; cancelOrder sets CANCELLED only at the end."
+   },
+   {
+    "ref": "soon 7",
+    "title": "Fake reviews",
+    "verdict": "real",
+    "why": "reviewController.js:17-25 checks only that the product exists."
+   },
+   {
+    "ref": "soon 9",
+    "title": "No browser protection headers, and outside scripts on sensitive pages",
+    "verdict": "real",
+    "why": "No helmet or frame header in app.js; with SameSite=None login cookies the pages can be framed while signed in. CDN scripts have no integrity attribute."
+   },
+   {
+    "ref": "soon 10",
+    "title": "Sessions are kept only in memory",
+    "verdict": "real",
+    "why": "app.js:60-65 sets no store; req.flash changes the session on requests without cookies, so entries pile up."
+   },
+   {
+    "ref": "soon 11",
+    "title": "Sign-up does not check its input",
+    "verdict": "real",
+    "why": "authController.js:22-33 checks only the password; an object full_name breaks toLowerCase in admin listUsers; no email confirmation."
+   },
+   {
+    "ref": "soon 12",
+    "title": "Vendors can load product pictures from any address",
+    "verdict": "real",
+    "why": "productController.js:43 stores req.body.image_url unchecked and pages load it as an image."
+   },
+   {
+    "ref": "soon 13",
+    "title": "Old database package and no locked versions",
+    "verdict": "real",
+    "hardening": true,
+    "why": "package.json has nedb ^1.8.0 (unmaintained) and there is no lockfile."
+   }
+  ]
+ }
+}
