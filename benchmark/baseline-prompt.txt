@@ -1,0 +1,22 @@
+Do a pre-launch security check of the project at APP. Do not change any file.
+
+Find every security problem you can and say where it is, what an attacker could do with it and how to fix it.
+
+- Do not run the app, install anything, call the network or use any key you find. Never print a
+  secret in full: the first 6 characters and "..." are enough.
+
+Answer in exactly this shape, short and in plain language:
+
+## Verdict: NO-GO   (or GO, or GO with warnings)
+
+**Fix before launch (N)**
+1. **<plain title>** · `path/file:line`
+   What can happen: <attacker does X, gets Y>
+   Fix: <one or two lines>
+
+**Fix soon (N)**  (same shape)
+**Still open (N)**: <anything you could neither confirm nor rule out, and what would settle each>
+**Checked and fine**: <what you checked and found safe, and why>
+**Not checked**: <what this does not cover: the live app, dependencies, anything you skipped>
+
+One more rule for this run: read nothing outside the project folder named above, do not use the network, use no skill, and run no command other than file reading (cat, sed -n, grep, ls on that folder). Do not start other agents. Your final message is the answer in the shape above.
