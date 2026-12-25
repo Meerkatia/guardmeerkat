@@ -389,6 +389,35 @@ tests: a Stripe webhook whose file never says "stripe" (only its path does), and
 imported under another name into a `'use client'` file. Re-running the 400-repository sample
 changed no verdict and added no lead for either rule.
 
+## Run 9 (2026-12-25): routes of ordinary servers, on 1,192 random repositories
+
+PF029 to PF035 read the routes of Express, Next.js, FastAPI and plain Node servers. They were written
+from the development apps in [holdout-2.md](holdout-2.md), then tried on public repositories drawn at
+random: GitHub searches on five random creation days between June and December 2026, repositories up to
+15 MB, names that say "vulnerable" or "security" left out, in five groups (Express in TypeScript and in
+JavaScript, FastAPI, Next.js with Prisma, Supabase). Four samples, no repository twice.
+
+For samples 2 to 4 the scanner was frozen first. Every lead of medium or higher from the new rules was then
+read in the code, one entry per repository and rule:
+
+| Sample | Repos | Read | Real | Depends | Wrong | GO became CHECK | New NO-GO |
+|---|---|---|---|---|---|---|---|
+| 1 (rules were tuned on it) | 300 | | | | | | 0 |
+| 2 | 292 | about 50 | about half | about 12 | about 14 | 29 | 0 |
+| 3 | 300 | 43 | 21 | 8 | 14 | 20 | 0 |
+| 4 | 300 | 42 | 18 | 14 | 10 | 24 | 0 |
+
+- **About one new lead in four is wrong** (10 of 42 on the last untouched sample; 14 of 43 on the one
+  before). "Depends" means the code does what the lead says and it may be meant that way: a staff-only
+  tool, an anonymous game. That is why these leads are never a NO-GO by themselves: they ask for a look.
+- After each sample the causes of its wrong leads were fixed, with tests: requests handed on to another
+  function, FastAPI type aliases and dependencies that look the row up for its owner, `(req as X).userId`,
+  role lists passed as the last argument, docstrings read as code. The rules as shipped are therefore
+  slightly better than the row for sample 4, by an amount nobody measured.
+- On all 1,192 with the shipped rules: 59 repositories move from GO to CHECK, no verdict moves to NO-GO.
+- One reader, the code only, nothing was run. Repositories with open holes are not named here.
+- The drawing script and lists are not published, because the lists would point at those holes.
+
 ## Also run on the author's own projects
 
 7 private projects, 14 leads, 0 real problems after reading the code. Those 14 false alarms
