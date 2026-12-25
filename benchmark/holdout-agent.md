@@ -90,7 +90,8 @@ are hardening rather than holes, marked (h).
 
 - **One run per app, one model** (the session's, Claude Opus 5.6). Another run or model will differ.
 - **No comparison with an agent that has no Guardmeerkat.** This says what the two find together, not
-  how much of it is owed to Guardmeerkat.
+  how much of it is owed to Guardmeerkat. On the second set, where that was measured, the agent alone
+  found more ([holdout-2-baseline.md](holdout-2-baseline.md)).
 - **What the agents opened could not be checked.** The plan was to read their transcripts; they were
   not available afterwards. They were told to stay in the app folder, used 5 or 6 tool calls each,
   and every place they cite is inside it. That is not proof.

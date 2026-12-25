@@ -78,7 +78,7 @@ once on those. The two parts are kept apart: only the first is what was promised
 
 **8 of 73 (11%), up from 4 (5%).** The new rules doubled a small number. On apps that write their own
 backend the scanner alone still misses nine holes out of ten, so a GO there means very little by itself.
-An agent using Guardmeerkat found 66 of the 73 in a later run: [holdout-2-agent.md](holdout-2-agent.md).
+An agent using Guardmeerkat found 66 of the 73 in a later run ([holdout-2-agent.md](holdout-2-agent.md)), and the same agent without it 72 ([holdout-2-baseline.md](holdout-2-baseline.md)).
 
 **False alarms.** ticketdesk lists 29 look-alikes (16 and 13): none drew a lead. The two repaired apps
 drew no lead either. One lead that both versions give is wrong: PF011 at `app/main.py:145` of

@@ -117,8 +117,8 @@ open CORS and the published database port in the Python one. In the JavaScript o
 ### Limits
 
 - **One run per app, one model** (Claude Opus 5.6). Another run or model will differ.
-- **No comparison with an agent that has no Guardmeerkat.** The scanner had pointed at 7 of the 66; the rest
-  come from the agent's own reading. How much the prompt and the map add to that is not known.
+- **The same agent without Guardmeerkat did better**, 72 of 73, in a run done afterwards: [holdout-2-baseline.md](holdout-2-baseline.md).
+  The scanner had pointed at 7 of the 66; the rest come from the agent's own reading.
 - **What the agents opened could not be checked**, as in the first pass: no transcripts were left. They were told to stay
   in the app folder, and every place they cite is inside it. That is not proof.
 - **One detail differs from the method:** each agent was told to read its prompt from a file outside the app folder, instead of
