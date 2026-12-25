@@ -978,5 +978,216 @@ class SkillscanNoiseTests(unittest.TestCase):
         self.assertEqual(worst, [], json.dumps(worst, indent=1))
 
 
+class ServerRoutes(unittest.TestCase):
+    """PF029 to PF035: what the routes of an Express, Next.js, FastAPI or plain Node server show."""
+
+    BASE = {"package.json": json.dumps({"dependencies": {"express": "4"}}),
+            "src/app.js": "const express = require('express');\nconst app = express();\napp.use(require('helmet')({ contentSecurityPolicy: false }));\n"
+                          "app.use(express.json());\napp.use('/api/auth', require('./auth.routes'));\napp.use('/api/orders', require('./orders.routes'));\napp.listen(3000);\n",
+            "src/auth.routes.js": "const router = require('express').Router();\nrouter.post('/register', async (req, res) => { res.json(await User.create({ email: req.body.email })); });\n"
+                                  "router.post('/login', async (req, res) => { res.json(await login(req.body.email)); });\nmodule.exports = router;\n",
+            "src/models.js": "const schema = new Schema({ email: String, role: String });\n"}
+
+    def scan(self, files, base=True):
+        with tempfile.TemporaryDirectory() as d:
+            root = os.path.join(d, "app")
+            for rel, text in {**(self.BASE if base else {}), **files}.items():
+                write(root, rel, text)
+            return [f for f in run(root)[1]["findings"] if f["rule"] in ("PF011", "PF026") or f["rule"] >= "PF029"]
+
+    def rules(self, files, base=True):
+        return sorted({f["rule"] for f in self.scan(files, base) if f["severity"] != "low"})
+
+    def orders(self, line, handler, guard="authenticate"):
+        return {"src/orders.routes.js": "const router = require('express').Router();\nconst ctrl = require('./orders.controller');\nconst { authenticate, requireRole } = require('./auth');\n"
+                                        + line.replace("GUARD", guard) + "\nmodule.exports = router;\n",
+                "src/orders.controller.js": handler}
+
+    READ = "exports.getOrder = async (req, res) => {\n  const order = await Order.findById(req.params.id);\n  res.json(order);\n};\n"
+
+    def test_row_by_id_with_sign_in_only(self):
+        found = self.scan(self.orders("router.get('/:id', GUARD, ctrl.getOrder);", self.READ))
+        self.assertEqual([(f["rule"], f["severity"], f["file"], f["line"]) for f in found], [("PF029", "high", "src/orders.routes.js", 4)])
+        self.assertEqual(found[0]["evidence"], "GET /api/orders/:id")
+
+    def test_row_by_id_is_fine_when_something_decides(self):
+        line = "router.get('/:id', GUARD, ctrl.getOrder);"
+        for name, files in {
+            "owner in the query": self.orders(line, self.READ.replace("findById(req.params.id)", "findOne({ _id: req.params.id, user: req.user.id })")),
+            "caller handed to a service": self.orders(line, "const svc = require('./orders.service');\nexports.getOrder = async (req, res) => {\n  res.json(await svc.get(req.params.id, req.userId));\n};\n"),
+            "role guard": self.orders(line, self.READ, "authenticate, requireRole('admin')"),
+            "role given as an argument": self.orders(line, self.READ, "auth('admin')"),
+            "a guard we do not know": self.orders(line, self.READ, "authenticate, somenteBibliotecario"),
+        }.items():
+            with self.subTest(name):
+                self.assertEqual(self.rules(files), [])
+
+    def test_no_sign_in_at_all(self):
+        delete = "exports.getOrder = async (req, res) => {\n  await Order.findByIdAndDelete(req.params.id);\n  res.status(204).end();\n};\n"
+        self.assertEqual(self.rules(self.orders("router.delete('/:id', ctrl.getOrder);", delete)), ["PF031"])
+        self.assertEqual(self.rules(self.orders("router.use(authenticate);\nrouter.delete('/:id', requireRole('admin'), ctrl.getOrder);", delete)), [])
+        # a public form and a link that carries its own secret are meant to be open
+        self.assertEqual(self.rules(self.orders("router.post('/contact/:id', ctrl.getOrder);", delete)), [])
+        self.assertEqual(self.rules(self.orders("router.post('/forms/:id/submissions', ctrl.getOrder);", delete)), [])
+        self.assertEqual(self.rules(self.orders("router.get('/:id', ctrl.getOrder);", self.READ.replace("findById(req.params.id)", "findOne({ _id: req.params.id, token: req.query.token })"))), [])
+
+    def test_admin_route_and_user_list(self):
+        every = "exports.list = async (req, res) => {\n  res.json(await User.find());\n};\n"
+        self.assertEqual(self.rules(self.orders("router.get('/admin/export', GUARD, ctrl.list);", every)), ["PF030"])
+        self.assertEqual(self.rules(self.orders("router.get('/admin/export', GUARD, ctrl.list);", every, "authenticate, requireRole('admin')")), [])
+        self.assertEqual(self.rules(self.orders("router.get('/admin/export', GUARD, ctrl.list);", every.replace("res.json", "if (req.user.role !== 'admin') return res.sendStatus(403);\n  res.json"))), [])
+
+    def test_a_list_of_roles_or_a_service_key_is_a_check(self):
+        base = {"package.json": json.dumps({"dependencies": {"next": "15"}}), "app/register/page.tsx": "", "app/api/login/route.ts": "export async function POST(req: Request) {\n  return Response.json({})\n}\n"}
+        route = "export async function GET(req: Request) {\n  return withAuth(async () => {\n    return Response.json(await prisma.user.findMany())\n  }TAIL)\n}\n"
+        self.assertEqual(self.rules({**base, "app/api/admin/users/route.ts": route.replace("TAIL", "")}, base=False), ["PF030"])
+        self.assertEqual(self.rules({**base, "app/api/admin/users/route.ts": route.replace("TAIL", ", ADMIN_PORTAL_ROLES")}, base=False), [])
+        self.assertEqual(self.rules({**base, "app/api/admin/users/route.ts": route.replace("TAIL", "").replace("  return withAuth", "  if (!matches(req.headers.get('x-shop-admin-key'))) return new Response(null, { status: 401 })\n  return withAuth")}, base=False), [])
+
+    def test_whole_body_saved(self):
+        save = "exports.save = async (req, res) => {\n  const user = await User.findById(req.user.id);\n  Object.assign(user, req.body);\n  await user.save();\n  res.json(user);\n};\n"
+        found = self.scan(self.orders("router.patch('/users/me', GUARD, ctrl.save);", save))
+        self.assertEqual([(f["rule"], f["severity"], f["file"], f["line"]) for f in found], [("PF032", "high", "src/orders.controller.js", 3)])
+        picked = save.replace("Object.assign(user, req.body)", "const { name } = req.body;\n  Object.assign(user, { name })")
+        self.assertEqual(self.rules(self.orders("router.patch('/users/me', GUARD, ctrl.save);", picked)), [])
+        self.assertEqual(self.rules(self.orders("router.patch('/users/me', GUARD, ctrl.save);", save.replace("  Object", "  delete req.body.role;\n  Object"))), [])
+
+    def test_request_reaches_shell_file_network_and_sql(self):
+        go = lambda body: self.orders("router.get('/x', GUARD, ctrl.go);", "exports.go = async (req, res) => {\n  " + body + "\n};\n")
+        shell = rv(")}tsoh.yreuq.qer{$ 1 c- gnip`(cexe")
+        self.assertEqual(self.rules(go(shell + ";")), ["PF033"])
+        self.assertEqual(self.rules(go(rv(";)]tsoh.yreuq.qer ,'1' ,'c-'[ ,'gnip'(eliFcexe"))), [])
+        self.assertEqual(self.rules(go("res.sendFile(path.join(UPLOADS, req.query.file));")), ["PF034"])
+        self.assertEqual(self.rules(go("res.sendFile(path.join(UPLOADS, path.basename(req.query.file)));")), [])
+        self.assertEqual(self.rules(go("const { url } = req.query;\n  const r = await fetch(url);\n  res.send(await r.text());")), ["PF035"])
+        self.assertEqual(self.rules(go("const { url } = req.query;\n  if (!ALLOWED_HOSTS.has(new URL(url).hostname)) return res.sendStatus(400);\n  const r = await fetch(url);\n  res.send(await r.text());")), [])
+        self.assertEqual(self.rules(go("await db.query('DELETE FROM carts WHERE id = ' + req.query.id);")), ["PF011"])
+        self.assertEqual(self.rules(go("await tx.$queryRaw<Row[]>`SELECT * FROM carts WHERE id = ${req.query.id}`;")), [])
+
+    def test_order_amount_from_the_request(self):
+        pay = "exports.pay = async (req, res) => {\n  const { productId, total } = req.body;\n  await Order.create({ productId, total, user: req.user.id });\n  res.end();\n};\n"
+        self.assertEqual(self.rules(self.orders("router.post('/', GUARD, ctrl.pay);", pay)), ["PF026"])
+        self.assertEqual(self.rules(self.orders("router.post('/', GUARD, ctrl.pay);", pay.replace("  await Order", "  if (total !== (await price(productId))) return res.sendStatus(400);\n  await Order"))), [])
+        self.assertEqual(self.rules(self.orders("router.post('/', GUARD, ctrl.pay);", pay.replace("  await Order", "  if (quote.total !== Number(total)) return res.sendStatus(400);\n  await Order"))), [])
+
+    def test_fastapi(self):
+        base = {"requirements.txt": "fastapi\n",
+                "app/auth.py": "from fastapi import APIRouter\nrouter = APIRouter(prefix='/auth')\n\n@router.post('/register')\ndef register(data: UserIn, db: Session = Depends(get_db)):\n    db.add(User(email=data.email))\n",
+                "app/main.py": "from fastapi import FastAPI\nfrom app import auth, invoices\napp = FastAPI()\napp.include_router(auth.router)\napp.include_router(invoices.router, prefix='/api')\n"}
+        api = ("from fastapi import APIRouter, Depends\nrouter = APIRouter(prefix='/invoices')\n\n@router.get('/{invoice_id}')\n"
+               "def read(invoice_id: int, db: Session = Depends(get_db), user: User = Depends(get_current_user)):\n    return db.query(Invoice).filter(Invoice.id == invoice_id).first()\n")
+        found = self.scan({**base, "app/invoices.py": api}, base=False)
+        self.assertEqual([(f["rule"], f["severity"], f["evidence"]) for f in found], [("PF029", "high", "GET /api/invoices/:invoice_id")])
+        self.assertEqual(self.rules({**base, "app/invoices.py": api.replace("invoice_id).first", "invoice_id, Invoice.owner_id == user.id).first")}, base=False), [])
+        self.assertEqual(self.rules({**base, "app/invoices.py": api.replace("user: User = Depends(get_current_user)", "principal: CurrentPrincipal").replace("return ", "check(principal, invoice_id)\n    return ")}, base=False), [])
+        self.assertEqual(self.rules({**base, "app/invoices.py": api.replace("get_current_user", "require_operator").replace("user: User", "_")}, base=False), [])
+
+    def test_fastapi_dependencies_are_followed(self):
+        base = {"requirements.txt": "fastapi\n",
+                "app/auth.py": "from fastapi import APIRouter\nrouter = APIRouter(prefix='/auth')\n\n@router.post('/register')\ndef register(data: UserIn, db: Session = Depends(get_db)):\n    db.add(User(email=data.email))\n",
+                "app/deps.py": "from fastapi import Depends\nPessoa = Annotated[User, Depends(get_current_user)]\n\ndef get_own_note(note_id: int, user_id: int = Depends(get_current_user_id)):\n    return find(note_id, user_id)\n"}
+        api = ("from fastapi import APIRouter, Depends\nrouter = APIRouter(prefix='/invoices')\n\n@router.delete('/{invoice_id}')\n"
+               "def drop(invoice_id: int, WHO, db: Session = Depends(get_db)):\n    db.delete(find(invoice_id))\n")
+        ask = lambda who, a="", b="": self.rules({**base, "app/invoices.py": api.replace("WHO, ", who).replace(a, b) if a else api.replace("WHO, ", who)}, base=False)
+        self.assertEqual(ask(""), ["PF031"])
+        self.assertEqual(ask("pessoa: Pessoa, "), ["PF029"])                                         # a type alias is still a sign-in
+        self.assertEqual(ask("pessoa: Pessoa, ", "find(invoice_id)", "find(invoice_id, pessoa.id)"), [])
+        self.assertEqual(ask("note: Note = Depends(get_own_note), ", "find(invoice_id)", "note"), [])  # the dependency looked the row up for its owner
+        # the check stands on the router, behind another dependency
+        self.assertEqual(ask("", "prefix='/invoices'", "prefix='/invoices', dependencies=[Depends(limit(10)), Depends(require_admin)]"), [])
+        # an example in a docstring is not a route
+        self.assertEqual(self.rules({**base, "app/invoices.py": 'def get_db():\n    """\n' + api.replace("WHO, ", "") + '    """\n    yield 1\n'}, base=False), [])
+
+    def test_the_caller_can_have_many_names(self):
+        line = "router.get('/:id', GUARD, ctrl.getOrder);"
+        for name, new in {
+            "typed request": "const userId = (req as AuthedRequest).userId;\n  const order = await load(req.params.id, userId);",
+            "set by middleware": "const order = await load(req.params.id, req.workspace.id);",
+            "assigned without const": "let userData;\n  userData = await getUserDataFromRequest(req);\n  const order = await load(req.params.id, userData.id);",
+            "the caller's own token goes along": "const order = await fetch(API + req.params.id, { headers: { Authorization: req.headers.authorization } });\n  await Order.find();",
+            "decided one call further": "const order = await loadFor(req, res);",
+        }.items():
+            with self.subTest(name):
+                files = self.orders(line, self.READ.replace("const order = await Order.findById(req.params.id);", new))
+                files["src/orders.controller.ts"] = files.pop("src/orders.controller.js")
+                self.assertEqual(self.rules(files), [])
+
+    def test_next_route_handler(self):
+        base = {"package.json": json.dumps({"dependencies": {"next": "15"}}), "app/register/page.tsx": "export default function P() { return null }\n",
+                "app/api/login/route.ts": "export async function POST(req: Request) {\n  return Response.json({})\n}\n"}
+        route = ("export async function GET(req: Request, { params }) {\n  const session = await getServerSession()\n  if (!session) return new Response(null, { status: 401 })\n"
+                 "  const row = await prisma.invoice.findUnique({ where: { id: params.id } })\n  return Response.json(row)\n}\n")
+        self.assertEqual(self.rules({**base, "app/api/invoices/[id]/route.ts": route}, base=False), ["PF029"])
+        self.assertEqual(self.rules({**base, "app/api/invoices/[id]/route.ts": route.replace("id: params.id", "id: params.id, userId: session.user.id")}, base=False), [])
+
+    def test_a_user_scoped_supabase_client_is_left_to_the_policies(self):
+        act = ("'use server'\nimport { createClient } from '@/lib/supabase/server'\nexport async function deleteOrder(orderId: string) {\n  const supabase = await createClient()\n"
+               "  const { data: { user } } = await supabase.auth.getUser()\n  if (!user) throw new Error('no')\n  await supabase.from('orders').delete().eq('id', orderId)\n}\n")
+        self.assertEqual(self.rules({"package.json": "{}", "app/register/page.tsx": "", "app/actions.ts": act}, base=False), [])
+
+    def test_the_map_lists_every_route_with_what_stands_in_front(self):
+        MAP = os.path.join(HERE, "..", "skills", "guardmeerkat", "scripts", "reviewmap.py")
+        plain = ("import http from 'node:http';\nasync function handle(req, res, path) {\n  if (req.method === 'POST' && path === '/api/login') {\n    return login(req);\n  }\n"
+                 "  const user = requireUser(req, res);\n  if (!user) return;\n  const hit = /^\\/api\\/invoices\\/(\\d+)$/.exec(path);\n  if (req.method === 'GET' && hit) {\n"
+                 "    const row = db.get(hit[1]);\n    return json(res, row);\n  }\n}\nhttp.createServer(handle).listen(3000);\n")
+        with tempfile.TemporaryDirectory() as d:
+            root = os.path.join(d, "app")
+            for rel, text in {**self.BASE, **self.orders("router.get('/:id', GUARD, ctrl.getOrder);", self.READ), "tools/mini.js": plain, "server/index.js": plain}.items():
+                write(root, rel, text)
+            text = subprocess.run([sys.executable, "-I", MAP, root], capture_output=True, text=True).stdout
+        self.assertIn("GET /api/orders/:id -> src/orders.controller.js:1", text)
+        self.assertIn("GET /api/invoices/:id\n", text)
+        self.assertIn("handler never uses the caller: GET /api/orders/:id", text)
+        self.assertIn("POST /api/login [no sign-in check seen]", text)
+
+
+class SupabaseSettings(unittest.TestCase):
+    TABLE = "create table public.profiles (id uuid primary key, email text);\nalter table public.profiles enable row level security;\n"
+
+    def scan(self, sql="", config=None):
+        with tempfile.TemporaryDirectory() as d:
+            root = os.path.join(d, "app")
+            write(root, "package.json", json.dumps({"dependencies": {"@supabase/supabase-js": "2"}}))
+            write(root, "supabase/migrations/1.sql", self.TABLE + sql)
+            if config:
+                write(root, "supabase/config.toml", config)
+            return [(f["rule"], f["severity"], f["title"]) for f in run(root)[1]["findings"]]
+
+    def test_a_condition_that_is_always_true(self):
+        for cond in ("id is not null or id is null", "(id is null or id is not null)", "1 = 1", "'a' = 'a'", "id = id", "auth.uid() = id or true"):
+            with self.subTest(cond):
+                self.assertIn(("PF005", "critical", "RLS policy lets anyone update every row of `profiles`"),
+                              self.scan(f"create policy p on public.profiles for update using ({cond});\n"))
+        for cond in ("auth.uid() = id", "auth.uid() = id or id is null", "id is not null and auth.uid() = id"):
+            with self.subTest(cond):
+                self.assertNotIn("critical", {s for _, s, _ in self.scan(f"create policy p on public.profiles for update using ({cond});\n")})
+
+    def test_storage_policy_that_only_names_the_bucket(self):
+        pol = "create policy p on storage.objects for {} using (bucket_id = 'project-files'{});\n"
+        self.assertIn(("PF022", "high", "Anyone, signed in or not, can read, replace and delete files in storage bucket `project-files`"), self.scan(pol.format("all", "")))
+        self.assertIn(("PF022", "medium", "Any signed-in user can delete files in storage bucket `project-files`"), self.scan(pol.format("delete to authenticated", "")))
+        for tail in (" and (storage.foldername(name))[1] = auth.uid()::text", " and public.is_admin()", " and owner = auth.uid()"):
+            self.assertEqual([x for x in self.scan(pol.format("all to authenticated", tail)) if x[0] == "PF022"], [], tail)
+
+    def test_definer_function_without_arguments(self):
+        fn = ("create function public.stats() returns table (user_id uuid, email text, total numeric) language sql security definer {}\nas $$ select id, email, 1 from public.profiles {} $$;\n")
+        got = self.scan(fn.format("", ""))
+        self.assertIn("PF028", {r for r, _, _ in got})
+        self.assertIn(("PF036", "low", "`security definer` function without a fixed `search_path`"), got)
+        self.assertEqual({r for r, _, _ in self.scan(fn.format("set search_path = ''", "where auth.uid() = id"))} & {"PF028", "PF036"}, set())
+
+    def test_weak_sign_in_settings_are_a_note(self):
+        cfg = "[auth]\nenable_signup = {}\nminimum_password_length = {}\n[auth.email]\nenable_confirmations = {}\n[auth.sms]\nenable_confirmations = false\n"
+        self.assertEqual([s for r, s, _ in self.scan(config=cfg.format("true", 6, "false")) if r == "PF037"], ["low"])
+        for a in (("true", 10, "true"), ("false", 6, "false"), ("true", 6, "true")):
+            self.assertNotIn("PF037", {r for r, _, _ in self.scan(config=cfg.format(*a))})
+
+    def test_an_ai_key_without_a_provider_name(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = os.path.join(d, "app")
+            write(root, "src/ai.js", "const key = import.meta.env.VITE_AI_API_KEY\nconst on = import.meta.env.VITE_AI_ENABLED\nconst mail = import.meta.env.VITE_MAIL_API_KEY\n")
+            self.assertEqual([(f["rule"], f["line"]) for f in run(root)[1]["findings"]], [("PF002", 1)])
+
+
 if __name__ == "__main__":
     unittest.main()

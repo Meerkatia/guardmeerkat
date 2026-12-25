@@ -103,12 +103,14 @@ curl -fsSL https://raw.githubusercontent.com/Meerkatia/guardmeerkat/main/skills/
 |---|---|
 | 비밀 키 | 코드나 커밋된 `.env`에 들어 있는 API 키 (Stripe, OpenAI, Anthropic, AWS, GitHub, Supabase service role 등) |
 | 공개 변수 | `NEXT_PUBLIC_` / `VITE_` / `EXPO_PUBLIC_` 뒤에 둔 비밀 값 (이 접두사는 곧 공개입니다) |
-| 데이터베이스 | Row Level Security가 꺼진 Supabase 테이블, `using (true)` 정책 |
-| 스토리지 | RLS를 건너뛰는 Supabase 뷰, 개인 파일이 담긴 공개 스토리지 버킷, 누구나 호출할 수 있는 엣지 함수 |
-| 소유권 | 서비스 롤 키로 요청에 담긴 id의 행을 가져오면서 소유자를 확인하지 않는 서버 코드 |
-| 관리자 권한 | 서비스 롤 키를 쓰면서 호출자를 확인하지 않는 관리자 API, 누구에게나 행 전체를 돌려주는 `security definer` 함수 |
+| 데이터베이스 | Row Level Security가 꺼진 Supabase 테이블, `using (true)` 정책, 다르게 적었을 뿐 항상 참인 조건 |
+| 스토리지 | RLS를 건너뛰는 Supabase 뷰, 개인 파일이 담긴 공개 스토리지 버킷, 누구나 파일을 바꾸거나 지울 수 있는 스토리지 정책, 누구나 호출할 수 있는 엣지 함수 |
+| 소유권 | 서비스 롤 키로 요청에 담긴 id의 행을 가져오면서 소유자를 확인하지 않는 서버 코드. Express, Fastify, Next.js, FastAPI, Node 서버에서 로그인만 하면 아무 행이나 내주거나 로그인 없이 답하는 경로 |
+| 관리자 권한 | 서비스 롤 키를 쓰면서 호출자를 확인하지 않는 관리자 API, 역할을 보지 않는 관리자 경로와 전체 사용자 목록, 누구에게나 행 전체를 돌려주는 `security definer` 함수 |
+| 요청 데이터 | 요청 본문을 통째로 저장하는 코드(`role`까지 포함), 요청 값이 셸 명령, 파일 경로, 외부 요청, SQL 문장에 그대로 들어가는 코드 |
 | 가격 | 결제 금액을 브라우저에서 받는 체크아웃 코드 |
 | 인증 정책 | "로그인만 했는지"만 확인하는 정책, `user_metadata`를 믿는 정책, 사용자가 자기 `role`을 바꿀 수 있는 프로필 테이블 |
+| Supabase 설정 | 짧은 비밀번호와 꺼진 이메일 확인, `search_path`가 없는 `security definer` 함수 (참고 수준) |
 | Firebase | 열려 있거나, 테스트 모드이거나, 로그인만 하면 누구나 쓸 수 있는 Firebase 규칙 |
 | 결제 | 서명을 검증하지 않는 Stripe 웹훅 |
 | AI 사용량 | 브라우저에 노출된 LLM 키, 인증과 호출 제한이 없는 AI 엔드포인트 (요금 폭탄) |

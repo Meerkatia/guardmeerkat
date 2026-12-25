@@ -149,11 +149,13 @@ The mistakes that actually get AI-built apps breached in their first week:
 |---|---|---|
 | Keys | API keys hardcoded or committed in `.env` (Stripe, OpenAI, Anthropic, AWS, GitHub, Supabase service role, …) | PF001, PF003 |
 | Public variables | Secrets behind `NEXT_PUBLIC_` / `VITE_` / `EXPO_PUBLIC_`, which are public by definition | PF002 |
-| Database | Supabase tables without Row Level Security, policies that say `using (true)` or only check "is signed in", policies that trust `user_metadata`, and profile rows where users can edit their own `role` | PF004, PF005 |
-| Storage | Supabase views that skip RLS, public storage buckets holding private files, edge functions anyone can call | PF022–PF024 |
-| Ownership | Server code that fetches a row by an id from the request with the service role key and never checks the owner | PF025 |
-| Admin access | Admin API routes that use the service role key and never look at who is calling; `security definer` functions that hand back whole rows to any caller | PF027, PF028 |
+| Database | Supabase tables without Row Level Security, policies that say `using (true)` or only check "is signed in", conditions that are always true however they are written, policies that trust `user_metadata`, and profile rows where users can edit their own `role` | PF004, PF005 |
+| Storage | Supabase views that skip RLS, public storage buckets holding private files, storage policies that let anyone replace or delete files, edge functions anyone can call | PF022–PF024 |
+| Ownership | Server code that fetches a row by an id from the request with the service role key and never checks the owner; on Express, Fastify, Next.js, FastAPI and plain Node servers, routes that hand any signed-in user any row, or answer with no sign-in at all | PF025, PF029, PF031 |
+| Admin access | Admin API routes that use the service role key and never look at who is calling; admin routes and user lists with no role check; `security definer` functions that hand back whole rows to any caller | PF027, PF028, PF030 |
+| Request data | The whole request body saved as the row (`role` included), and request values that reach a shell command, a file path, an outgoing request or SQL text | PF011, PF032–PF035 |
 | Pricing | Checkout code that takes the price from the browser | PF026 |
+| Supabase settings | Short passwords with no email confirmation, `security definer` functions without `search_path` (notes) | PF036, PF037 |
 | Firebase | Firebase rules left open, in test mode, or writable by any signed-in user | PF006 |
 | Payments | Stripe webhooks that never verify the signature | PF007 |
 | AI usage | LLM keys in the browser, and AI endpoints with no auth or rate limit (surprise bills) | PF008, PF013 |
