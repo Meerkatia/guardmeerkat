@@ -3,7 +3,7 @@
   "displayName": "Guardmeerkat",
   "description": "Your AI built an app. Is it safe to ship? Check for exposed secrets, misconfigurations and risky AI skills before launch. Needs the guardmeerkat program.",
   "icon": "./.claude-plugin/icon.png",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "author": {
     "name": "Meerkatia",
     "url": "https://github.com/Meerkatia"
