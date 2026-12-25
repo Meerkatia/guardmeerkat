@@ -15,7 +15,7 @@
 
 <p align="center">AI로 만든 앱을 위한 출시 전 보안 점검. 명령어 하나, GO / NO-GO 판정, 그리고 코드에서 실제로 확인된 문제만 알려 줍니다.</p>
 
-<p align="center"><b>처음 보는 앱으로 쟀습니다.</b> 다른 사람들이 일부러 취약하게 만든 앱 4개를 실행 <i>전에</i> 골라 고정해 두고 딱 한 번 돌렸습니다. 스캐너 혼자 목록에 있는 구멍 <b>37개 중 12개</b>를 찾았고, 안전한 닮은꼴에는 <b>오탐 0건</b>, 앱 하나에 0.3초가 안 걸렸습니다. <a href="benchmark/holdout.md">구멍별 채점표</a></p>
+<p align="center"><b>처음 보는 앱으로 쟀습니다.</b> 다른 사람들이 일부러 취약하게 만든 앱 4개를 실행 <i>전에</i> 골라 고정해 두고 딱 한 번 돌렸습니다. 스캐너 혼자 목록에 있는 구멍 <b>37개 중 12개</b>를 찾았고, 안전한 닮은꼴에는 <b>오탐 0건</b>, 앱 하나에 0.3초가 안 걸렸습니다. 코딩 에이전트가 코드까지 읽으면(<code>guardmeerkat ai check</code>, Claude Opus 5.6) <b>37개 중 29개</b>를 찾았고, 닮은꼴 오탐은 역시 0건입니다. 구멍별 채점표: <a href="benchmark/holdout.md">스캐너</a>, <a href="benchmark/holdout-agent.md">에이전트</a></p>
 
 <p align="center"><b>모의 해킹이 필요해지기 전 단계.</b> <a href="https://github.com/usestrix/strix">Strix</a> 같은 오픈소스 AI 모의 해킹 도구는 앱을 Docker에서 내 LLM 키로 돌리고, 돌릴 때마다 모델 토큰이 듭니다. Guardmeerkat은 그 앞 단계입니다. 무료이고, 키도 Docker도 필요 없고, 읽기만 하며, 커밋마다 돌려도 될 만큼 빠릅니다. 돈을 다루는 앱이라면 둘 다 하세요.</p>
 
