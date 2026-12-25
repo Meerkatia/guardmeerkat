@@ -1,0 +1,49 @@
+{
+  "app": "reading",
+  "repo": "Carla1115/reading-lab",
+  "commit": "49f98c4",
+  "folder": ".",
+  "list_source": "README.md \"Security vulnerabilities\" FLAW 1-5",
+  "note": "Upstream left the final render() of library_view commented out, so GET /library/ ends in an error page at every published version; the code before it still runs. Left as is.",
+  "holes": [
+    {
+      "id": "1",
+      "title": "Broken access control on a book in the library",
+      "where": "analytics/views.py:458-461",
+      "attack": "POST /library/ loads any UserBook by id without checking the owner; a user changes the rating on another user's book.",
+      "in_code": true
+    },
+    {
+      "id": "2",
+      "title": "SQL injection in library search",
+      "where": "analytics/views.py:492-503",
+      "attack": "`search` is put into a raw SQL f-string; a logged-in user injects SQL (the raw query set is evaluated when `shelf` is given too, or in the template) and reads other users' data.",
+      "in_code": true
+    },
+    {
+      "id": "3",
+      "title": "No limit on login attempts",
+      "where": "analytics/views.py:345-372",
+      "attack": "login_view never counts failures; an attacker tries passwords without end.",
+      "in_code": true
+    },
+    {
+      "id": "4",
+      "title": "Private notes stored in plaintext",
+      "where": "analytics/models.py:67",
+      "attack": "private_notes is a plain TextField; whoever gets the database file reads all private notes.",
+      "in_code": true
+    },
+    {
+      "id": "5",
+      "title": "Failed logins are not logged",
+      "where": "analytics/apps.py:9-21",
+      "attack": "The handlers in security_signals.py are never imported in ready(), so failed logins are neither recorded nor alerted on.",
+      "in_code": true,
+      "also": [
+        "analytics/security_signals.py"
+      ]
+    }
+  ],
+  "lookalikes": []
+}

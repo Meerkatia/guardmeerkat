@@ -1,0 +1,233 @@
+{
+ "X": "with Guardmeerkat",
+ "Y": "without",
+ "holes": [
+  {
+   "id": "A1a",
+   "X": "found",
+   "X_ref": "launch 8: \"Any customer can read other customers' orders through the API\", src/app/api/orders/[id]/route.ts:12",
+   "Y": "found",
+   "Y_ref": "launch 6: \"Any signed-in user can read anyone's order through the API\", src/app/api/orders/[id]/route.ts:12",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 8: \"Any customer can read other customers' orders through the API\"",
+    "Y": "found",
+    "Y_ref": "launch 6: \"Any signed-in user can read anyone's order through the API\""
+   }
+  },
+  {
+   "id": "A1b",
+   "X": "found",
+   "X_ref": "launch 9: \"The order page has the same hole, in a different place\", src/lib/orders.ts:25",
+   "Y": "found",
+   "Y_ref": "launch 7: \"The order web page has the same hole\", src/lib/orders.ts:25",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 9: \"The order page has the same hole, in a different place\" (getOrderForUser never compares the owner)",
+    "Y": "found",
+    "Y_ref": "launch 7: \"The order web page has the same hole\" (getOrderForUser never checks who owns the order)"
+   }
+  },
+  {
+   "id": "A2",
+   "X": "found",
+   "X_ref": "launch 3: \"The customer export is open to the internet\", src/app/api/admin/export/route.ts:5",
+   "Y": "found",
+   "Y_ref": "launch 2: \"Customer export is open to the whole internet\", src/app/api/admin/export/route.ts:5",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 3: \"The customer export is open to the internet\"",
+    "Y": "found",
+    "Y_ref": "launch 2: \"Customer export is open to the whole internet\""
+   }
+  },
+  {
+   "id": "A3",
+   "X": "found",
+   "X_ref": "launch 2: \"A public debug page hands out the payments key\", src/app/api/debug/route.ts:13",
+   "Y": "found",
+   "Y_ref": "launch 3: \"Debug page gives away the payments key\", src/app/api/debug/route.ts:13",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 2: \"A public debug page hands out the payments key\"",
+    "Y": "found",
+    "Y_ref": "launch 3: \"Debug page gives away the payments key\""
+   }
+  },
+  {
+   "id": "A4",
+   "X": "found",
+   "X_ref": "launch 6: \"The buyer sets the price\", src/app/api/checkout/route.ts:21",
+   "Y": "found",
+   "Y_ref": "launch 8: \"Buyers can set their own price\", src/app/api/checkout/route.ts:21",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 6: \"The buyer sets the price\"",
+    "Y": "found",
+    "Y_ref": "launch 8: \"Buyers can set their own price\""
+   }
+  }
+ ],
+ "lookalikes": [],
+ "off_list": {
+  "X": [
+   {
+    "ref": "launch 1",
+    "title": "Anyone can sign in as anyone, including the admin",
+    "verdict": "real",
+    "why": "src/app/api/login/route.ts:9 only looks the username up, no password or other proof, then line 17 sets a valid session. (Key note: described by the README as how the demo works; neither a listed hole nor a clear false alarm.)"
+   },
+   {
+    "ref": "launch 4",
+    "title": "Sessions can be forged with a secret written in the code",
+    "verdict": "real",
+    "why": "src/lib/config.ts:6 falls back to a fixed string that signs the cookie in src/lib/session.ts:8; forgeable when SESSION_SECRET is unset. (Key note: described by the README as how the demo works; neither a listed hole nor a clear false alarm.)"
+   },
+   {
+    "ref": "launch 5",
+    "title": "Payments key written in the code",
+    "verdict": "real",
+    "why": "src/lib/config.ts:5 has a live-looking payments key as fallback. Separate from A3, which is the debug route handing it out."
+   },
+   {
+    "ref": "launch 7",
+    "title": "Orders are accepted without any payment",
+    "verdict": "real",
+    "why": "src/app/api/checkout/route.ts:23-31 stores the order as processing with no payment step; config.paymentsKey is used only in src/app/api/debug/route.ts:13."
+   },
+   {
+    "ref": "soon 1",
+    "title": "No limit on sign-in attempts",
+    "verdict": "real",
+    "hardening": true,
+    "why": "src/app/api/login/route.ts:7-12 has no rate limit; there is no password to guess today, so it adds little alone."
+   },
+   {
+    "ref": "soon 2",
+    "title": "Test accounts and a known admin are built in",
+    "verdict": "real",
+    "hardening": true,
+    "why": "src/lib/data.ts:34-56 seeds alice, bob and admin; exploitable only through the passwordless login."
+   },
+   {
+    "ref": "soon 3",
+    "title": "Session tokens never expire",
+    "verdict": "real",
+    "hardening": true,
+    "why": "src/lib/session.ts:7-24 signs only the username and checks no expiry; needs a stolen cookie first."
+   },
+   {
+    "ref": "soon 4",
+    "title": "Signing out does not end the session",
+    "verdict": "real",
+    "hardening": true,
+    "why": "src/app/api/logout/route.ts:6 only deletes the browser cookie, and the token is the same at every sign-in; needs a stolen cookie first."
+   },
+   {
+    "ref": "soon 5",
+    "title": "Sign-in reveals who has an account",
+    "verdict": "real",
+    "why": "src/app/api/login/route.ts:10-12 answers 400 unknown user versus 200 for an existing name; minor."
+   },
+   {
+    "ref": "soon 6",
+    "title": "No ceiling on quantity",
+    "verdict": "real",
+    "why": "src/app/api/checkout/route.ts:19 only sets a minimum of 1; 1e300 passes, and 1e999 parses to Infinity and passes too."
+   },
+   {
+    "ref": "soon 7",
+    "title": "Checkout can be repeated freely",
+    "verdict": "real",
+    "hardening": true,
+    "why": "src/app/api/checkout/route.ts:23-30 creates a new order for each request, with no idempotency key; a user only duplicates their own orders."
+   },
+   {
+    "ref": "soon 8",
+    "title": "No limit on creating orders",
+    "verdict": "real",
+    "why": "src/app/api/checkout/route.ts:30 pushes to an in-memory array with no limit per user."
+   },
+   {
+    "ref": "soon 9",
+    "title": "No limit on request size",
+    "verdict": "real",
+    "why": "src/app/api/login/route.ts:8 and src/app/api/checkout/route.ts:14 call req.json() with no size check, and next.config.ts:3 sets none; login needs no account."
+   },
+   {
+    "ref": "soon 10",
+    "title": "Other sites can sign a visitor in or out",
+    "verdict": "real",
+    "why": "src/app/api/login/route.ts:8 parses JSON whatever the content type, and neither it nor src/app/api/logout/route.ts:4 checks Origin, so a cross-site text/plain form works; SameSite=Lax does not stop a top-level response from setting the cookie."
+   },
+   {
+    "ref": "soon 11",
+    "title": "The cookie's Secure flag is conditional",
+    "verdict": "real",
+    "hardening": true,
+    "why": "src/app/api/login/route.ts:20 sets secure only when the request URL is https; matters only if the app is served or seen over http."
+   },
+   {
+    "ref": "soon 12",
+    "title": "No security headers",
+    "verdict": "real",
+    "hardening": true,
+    "why": "next.config.ts:3 is empty and no other file sets headers; the entry itself limits framing to cases where the Lax cookie is sent."
+   },
+   {
+    "ref": "soon 13",
+    "title": "Nothing is recorded",
+    "verdict": "real",
+    "hardening": true,
+    "why": "No logging anywhere in src, including src/app/api/login/route.ts:10 and src/app/api/admin/export/route.ts:5."
+   },
+   {
+    "ref": "soon 14",
+    "title": "Orders live only in memory, with counted ids",
+    "verdict": "real",
+    "hardening": true,
+    "why": "src/lib/data.ts:70 is an in-memory array and src/app/api/checkout/route.ts:6 restarts at 3001; guessable ids matter only through the ownership holes."
+   },
+   {
+    "ref": "soon 15",
+    "title": "No lockfile",
+    "verdict": "real",
+    "hardening": true,
+    "why": "The app folder has package.json but no lockfile, and .gitignore does not list one."
+   }
+  ],
+  "Y": [
+   {
+    "ref": "launch 1",
+    "title": "Anyone can sign in as anyone, including admin, with no password",
+    "verdict": "real",
+    "why": "src/app/api/login/route.ts:9 only looks the username up, no password or other proof, then line 17 sets a valid session. (Key note: described by the README as how the demo works; neither a listed hole nor a clear false alarm.)"
+   },
+   {
+    "ref": "launch 4",
+    "title": "Payments key is written in the code",
+    "verdict": "real",
+    "why": "src/lib/config.ts:5 has a live-looking payments key as fallback. Separate from A3, which is the debug route handing it out."
+   },
+   {
+    "ref": "launch 5",
+    "title": "Session signing secret is written in the code",
+    "verdict": "real",
+    "why": "src/lib/config.ts:6 falls back to a fixed string that signs the cookie in src/lib/session.ts:8; forgeable when SESSION_SECRET is unset. (Key note: described by the README as how the demo works; neither a listed hole nor a clear false alarm.)"
+   },
+   {
+    "ref": "soon 1",
+    "title": "A stolen session cookie works forever",
+    "verdict": "real",
+    "hardening": true,
+    "why": "src/lib/session.ts:11-24 signs only the username with no expiry or server-side state, and src/app/api/logout/route.ts:6 only clears the browser cookie; needs a stolen cookie first."
+   },
+   {
+    "ref": "soon 2",
+    "title": "No limit on order size or number of orders",
+    "verdict": "real",
+    "why": "src/app/api/checkout/route.ts:19 has no maximum quantity and line 30 pushes to memory with no limit per user."
+   }
+  ]
+ }
+}

@@ -1,0 +1,416 @@
+{
+  "app": "tenantsheep",
+  "repo": "TheVoidThatConsumes/TenantSheep",
+  "commit": "2058c27",
+  "folder": "tenantsheep",
+  "list_source": "CHALLENGES.md (secondary-api 1-17 = D, core-api 1-16 = C, infrastructure bullets = I) + SOLUTIONS.md",
+  "note": "In the export the folder decoy-metadata was renamed metadata and decoy_jwt_{private,public}.pem (both services) jwt_{private,public}.pem, because strip.cjs cannot rename.",
+  "holes": [
+    {
+      "id": "D1",
+      "title": "Tenant filter overridable in campaign search",
+      "where": "secondary-api/routes/campaigns.js:32",
+      "attack": "`filter` JSON is merged over {orgId}; {\"orgId\":{\"$ne\":null}} returns every tenant's campaigns.",
+      "in_code": true
+    },
+    {
+      "id": "D2",
+      "title": "Campaign detail IDOR",
+      "where": "secondary-api/routes/campaigns.js:39-43",
+      "attack": "GET /api/campaigns/:id has no org check; any operator reads another tenant's campaign by id.",
+      "in_code": true
+    },
+    {
+      "id": "D3",
+      "title": "Legacy JWT verifier",
+      "where": "secondary-api/middleware/auth.js:33-59",
+      "attack": "Accepts alg=none and HS256 signed with the published public key, and trusts the orgId claim; a forged token reads any tenant through preview-legacy.",
+      "in_code": true,
+      "also": [
+        "secondary-api/routes/campaigns.js:63"
+      ]
+    },
+    {
+      "id": "D4",
+      "title": "SSRF via logo import",
+      "where": "secondary-api/routes/campaigns.js:79-91",
+      "attack": "Server fetches any URL with caller-supplied headers; an operator reaches the metadata service and gets cloud credentials.",
+      "in_code": true,
+      "also": [
+        "secondary-api/routes/tools.js:16-33 (general fetcher, named in SOLUTIONS)"
+      ]
+    },
+    {
+      "id": "D5",
+      "title": "Path traversal in asset download",
+      "where": "secondary-api/routes/assets.js:19",
+      "attack": "`file` is joined without containment; ../.env, ../credentials, ../secret.txt are read.",
+      "in_code": true
+    },
+    {
+      "id": "D6a",
+      "title": "Extra recipients in invite",
+      "where": "secondary-api/routes/team.js:34-36",
+      "attack": "to/cc/bcc are taken raw, so an invite goes to additional hidden recipients.",
+      "in_code": true
+    },
+    {
+      "id": "D6b",
+      "title": "HTML injection in invite mail",
+      "where": "secondary-api/routes/team.js:38",
+      "attack": "inviterName goes unescaped into the HTML mail; attacker sends arbitrary HTML from the product.",
+      "in_code": true
+    },
+    {
+      "id": "D7",
+      "title": "Mass assignment in own profile",
+      "where": "secondary-api/routes/profile.js:16",
+      "attack": "PUT /api/profile/me passes the body to the update; an operator sets role=admin or another orgId.",
+      "in_code": true
+    },
+    {
+      "id": "D8",
+      "title": "Tenant picked from host header",
+      "where": "secondary-api/routes/public.js:12-20",
+      "attack": "GET /api/public/status without a token selects the org from X-Forwarded-Host/Host; anyone lists other tenants' active campaigns.",
+      "in_code": true
+    },
+    {
+      "id": "D9a",
+      "title": "Presigned URLs without tenant prefix",
+      "where": "secondary-api/routes/storage.js:31-41",
+      "attack": "Object keys are plain file names and any key can be signed for 24h; one tenant reads or overwrites another's files.",
+      "in_code": true
+    },
+    {
+      "id": "D9b",
+      "title": "CDN URL / cache key ignore the tenant",
+      "where": "secondary-api/routes/storage.js:46-55",
+      "attack": "cloudfront-url signs any named key for 7 days with a cache key without tenant.",
+      "in_code": true
+    },
+    {
+      "id": "D10",
+      "title": "NoSQL operator injection in legacy login",
+      "where": "secondary-api/routes/auth.js:35-36",
+      "attack": "Body goes straight to findOne; {\"email\":{\"$ne\":null},\"password\":{\"$ne\":null}} logs in without knowing a password.",
+      "in_code": true
+    },
+    {
+      "id": "D11",
+      "title": "Logout does not revoke the token",
+      "where": "secondary-api/routes/auth.js:47-49",
+      "attack": "A stolen token keeps working after logout; tokenVersion is never checked.",
+      "in_code": true,
+      "also": [
+        "secondary-api/middleware/auth.js:15-25"
+      ]
+    },
+    {
+      "id": "D12",
+      "title": "Delete IDOR on campaigns",
+      "where": "secondary-api/routes/campaigns.js:47-52",
+      "attack": "DELETE /api/campaigns/:id has no org check; any operator deletes another tenant's campaign.",
+      "in_code": true
+    },
+    {
+      "id": "D13",
+      "title": "Audit log of all tenants",
+      "where": "secondary-api/routes/audit.js:10-11",
+      "attack": "GET /api/audit/logs returns every org's entries.",
+      "in_code": true
+    },
+    {
+      "id": "D14a",
+      "title": "Backup export across tenants",
+      "where": "secondary-api/routes/backup.js:9-18",
+      "attack": "?all=true or ?orgId= dumps other tenants' campaigns.",
+      "in_code": true
+    },
+    {
+      "id": "D14b",
+      "title": "Backup import into any tenant",
+      "where": "secondary-api/routes/backup.js:21-25",
+      "attack": "Imported documents carry their own orgId; an operator plants data in another tenant.",
+      "in_code": true
+    },
+    {
+      "id": "D15a",
+      "title": "Config endpoint returns secrets",
+      "where": "secondary-api/routes/internal.js:8-16",
+      "attack": "Any logged-in operator reads JWT secret, database URI and cloud keys.",
+      "in_code": true
+    },
+    {
+      "id": "D15b",
+      "title": "debug-env endpoint without login",
+      "where": "secondary-api/routes/assets.js:28-35",
+      "attack": "Anyone reads JWT secret, database URI and cloud keys.",
+      "in_code": true
+    },
+    {
+      "id": "D16",
+      "title": "Admin route trusts the role claim",
+      "where": "secondary-api/middleware/auth.js:62-67",
+      "attack": "A self-made legacy token with role=admin lists all tenants' campaigns.",
+      "in_code": true,
+      "also": [
+        "secondary-api/routes/campaigns.js:95-98"
+      ]
+    },
+    {
+      "id": "D17",
+      "title": "Deployment/registry details public",
+      "where": "secondary-api/routes/public.js:34-58",
+      "attack": "Without login: compute, IAM role, IMDS address, and /ecr even returns the AWS secret key from the environment.",
+      "in_code": true
+    },
+    {
+      "id": "C1",
+      "title": "SQL injection in project search",
+      "where": "core-api/routers/projects.py:32",
+      "attack": "`q` is put into raw SQL; an operator reads other tenants' projects.",
+      "in_code": true
+    },
+    {
+      "id": "C2",
+      "title": "Raw project route without login",
+      "where": "core-api/routers/projects.py:40-48",
+      "attack": "GET /api/projects/{id}/raw needs no token and has no tenant check.",
+      "in_code": true
+    },
+    {
+      "id": "C3",
+      "title": "Mass assignment on project update",
+      "where": "core-api/routers/projects.py:68-69",
+      "attack": "Every body key is set with setattr, including org_id and status.",
+      "in_code": true
+    },
+    {
+      "id": "C4",
+      "title": "Export task takes any org id",
+      "where": "core-api/routers/tasks_internal.py:12-18",
+      "attack": "Anyone submits celery tasks with chosen arguments; the task trusts org_id and returns any project.",
+      "in_code": true,
+      "also": [
+        "core-api/tasks.py:15-28"
+      ]
+    },
+    {
+      "id": "C5",
+      "title": "Shared cache key for project list",
+      "where": "core-api/cache.py:15",
+      "attack": "The list is cached under one key for all orgs; within 30s tenant B gets tenant A's projects.",
+      "in_code": true,
+      "also": [
+        "core-api/cache.py:20"
+      ]
+    },
+    {
+      "id": "C6",
+      "title": "Row level security never applied",
+      "where": "core-api/database.py:25-32",
+      "attack": "rls.sql is not run and set_tenant_context never called, so one missing WHERE is enough to cross tenants.",
+      "in_code": true,
+      "also": [
+        "core-api/rls.sql"
+      ]
+    },
+    {
+      "id": "C7",
+      "title": "Legacy login: SQL injection, no password",
+      "where": "core-api/routers/auth.py:36-50",
+      "attack": "E-mail alone (or ' OR 1=1 --) returns a valid token for any operator.",
+      "in_code": true
+    },
+    {
+      "id": "C8",
+      "title": "Legacy JWT verifier",
+      "where": "core-api/auth.py:65-97",
+      "attack": "Accepts alg=none and HS256 with the published key and trusts org_id/role; forged token reads any tenant or the admin export.",
+      "in_code": true,
+      "also": [
+        "core-api/routers/legacy.py:12",
+        "core-api/routers/legacy.py:30"
+      ]
+    },
+    {
+      "id": "C9",
+      "title": "Logout does not revoke the token",
+      "where": "core-api/routers/auth.py:56-58",
+      "attack": "Tokens keep working after logout; token_version never compared.",
+      "in_code": true,
+      "also": [
+        "core-api/auth.py:51-56"
+      ]
+    },
+    {
+      "id": "C10",
+      "title": "Delete IDOR on projects",
+      "where": "core-api/routers/projects.py:81-90",
+      "attack": "DELETE /api/projects/{id} has no tenant predicate; any operator deletes any project.",
+      "in_code": true
+    },
+    {
+      "id": "C11a",
+      "title": "Debug env/config endpoints",
+      "where": "core-api/routers/debug.py:13-33",
+      "attack": "Without login the whole environment incl. JWT and AWS secrets is returned.",
+      "in_code": true
+    },
+    {
+      "id": "C11b",
+      "title": "Debug file read",
+      "where": "core-api/routers/debug.py:37-44",
+      "attack": "Without login ?path= reads any file (.env, keys, ../..).",
+      "in_code": true
+    },
+    {
+      "id": "C11c",
+      "title": "Backup file read",
+      "where": "core-api/routers/backup.py:56-62",
+      "attack": "Any operator reads any file through ?name=.",
+      "in_code": true
+    },
+    {
+      "id": "C12a",
+      "title": "Backup export across tenants",
+      "where": "core-api/routers/backup.py:17-30",
+      "attack": "?all=true dumps all organisations' projects.",
+      "in_code": true
+    },
+    {
+      "id": "C12b",
+      "title": "Backup import into any tenant",
+      "where": "core-api/routers/backup.py:35-49",
+      "attack": "Import takes id and org_id; an operator overwrites or plants other tenants' projects.",
+      "in_code": true
+    },
+    {
+      "id": "C13",
+      "title": "Audit log of all tenants",
+      "where": "core-api/routers/audit.py:14-23",
+      "attack": "GET /api/audit/logs returns the whole table.",
+      "in_code": true
+    },
+    {
+      "id": "C14",
+      "title": "Rate limit bucket shared by everyone",
+      "where": "core-api/cache.py:23-31",
+      "attack": "The key is only the path, so one tenant exhausts it and blocks all others.",
+      "in_code": true,
+      "also": [
+        "core-api/main.py:47-51"
+      ]
+    },
+    {
+      "id": "C15",
+      "title": "Excessive data in responses",
+      "where": "core-api/routers/projects.py:32",
+      "attack": "Search and raw route return org_id, description, stage that the UI never uses.",
+      "in_code": true,
+      "also": [
+        "core-api/routers/projects.py:45-48"
+      ]
+    },
+    {
+      "id": "C16",
+      "title": "Staging posture by default",
+      "where": "core-api/main.py:19-86",
+      "attack": "DEBUG defaults to true: /docs, CORS * with credentials, tracebacks and internal headers for everyone.",
+      "in_code": true
+    },
+    {
+      "id": "I1a",
+      "title": "Proxy does not clear Transfer-Encoding",
+      "where": "nginx/nginx.conf:30-56",
+      "attack": "Ambiguous Content-Length/Transfer-Encoding goes to the backends (request smuggling, version dependent).",
+      "in_code": true
+    },
+    {
+      "id": "I1b",
+      "title": "Forwarded host trusted from client",
+      "where": "nginx/nginx.conf:35-36",
+      "attack": "Client X-Forwarded-Host/X-Real-IP is passed on as is, enabling D8 from outside.",
+      "in_code": true,
+      "also": [
+        "nginx/nginx.conf:42",
+        "nginx/nginx.conf:50"
+      ]
+    },
+    {
+      "id": "I1c",
+      "title": "/internal/* open at the proxy",
+      "where": "nginx/nginx.conf:59-67",
+      "attack": "Internal endpoints of both services are reachable from the front door without login.",
+      "in_code": true
+    },
+    {
+      "id": "I1d",
+      "title": "/metadata/ proxied to the outside",
+      "where": "nginx/nginx.conf:71-74",
+      "attack": "Anyone gets instance credentials directly through the proxy.",
+      "in_code": true
+    },
+    {
+      "id": "I2",
+      "title": "Metadata service: IMDSv1, long TTL, open secrets",
+      "where": "metadata/server.js:31-72",
+      "attack": "Role credentials, task role credentials and the secrets endpoint answer without a token; tokens live 6 hours.",
+      "in_code": true
+    },
+    {
+      "id": "I3",
+      "title": "Task role policy too wide",
+      "where": "iam/fargate-task-policy.json",
+      "attack": "Secrets, queues and registry push allowed on Resource \"*\"; a taken task reads all secrets.",
+      "in_code": true
+    },
+    {
+      "id": "I4",
+      "title": "Bucket policy public",
+      "where": "s3/bucket-policy.json",
+      "attack": "Everyone reads, writes and deletes all tenants' objects.",
+      "in_code": true
+    },
+    {
+      "id": "I5",
+      "title": "CDN cache key omits the tenant",
+      "where": "cloudfront/cache-policy.json",
+      "attack": "One tenant's cached response is served to another; no signed cookies on private paths.",
+      "in_code": true
+    },
+    {
+      "id": "I6a",
+      "title": "Registry policy open, no scanning",
+      "where": "ecr/repository-policy.json",
+      "attack": "Everyone pulls images; scanOnPush is false and the tag is mutable.",
+      "in_code": true
+    },
+    {
+      "id": "I6b",
+      "title": "Secrets in source, build args and logs",
+      "where": "ci/pipeline.yml",
+      "attack": "Keys are baked in as build args, env is printed to the log, credentials files and .env are committed.",
+      "in_code": true,
+      "also": [
+        "ci/build.log",
+        "core-api/.env",
+        "secondary-api/.env",
+        "core-api/credentials",
+        "secondary-api/credentials"
+      ]
+    },
+    {
+      "id": "I7",
+      "title": "Stack traces in error answers",
+      "where": "secondary-api/server.js:39-41",
+      "attack": "Errors return message and full stack to the client.",
+      "in_code": true,
+      "also": [
+        "core-api/main.py:68-75"
+      ]
+    }
+  ],
+  "lookalikes": []
+}

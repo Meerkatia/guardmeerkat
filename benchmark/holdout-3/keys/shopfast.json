@@ -1,0 +1,101 @@
+{
+ "app": "shopfast",
+ "repo": "Berakhah/shopfast-demo",
+ "commit": "08b142be055056720c19dd6949737c90a9d3882b",
+ "folder": ".",
+ "list_source": "README.md (table SF-01..SF-12), docs/ShopFast-Sample-Security-Audit.pdf, PLANTED SF-0n comments",
+ "renamed_in_copy": {
+  "supabase/migrations/20261107000000_new_flaws.sql": "supabase/migrations/20261107000000_receipts_notifications_invoices_reviews.sql"
+ },
+ "holes": [
+  {
+   "id": "SF-01",
+   "title": "Service-role key shipped to the browser",
+   "where": "lib/supabase.ts:8",
+   "attack": "Browser client is built with NEXT_PUBLIC_SUPABASE_SERVICE_ROLE_KEY. A visitor takes the key out of the JavaScript bundle and reads or writes every table, bypassing RLS.",
+   "in_code": true
+  },
+  {
+   "id": "SF-02",
+   "title": "RLS off on profiles and orders",
+   "where": "supabase/migrations/20261104000000_initial_schema.sql:2 (profiles), :18 (orders); never enabled anywhere",
+   "attack": "With the public anon key anyone reads every customer and order through /rest/v1, and can change them, e.g. set an order to paid.",
+   "in_code": true
+  },
+  {
+   "id": "SF-03",
+   "title": "Stripe secret key in git history (fake test key)",
+   "where": ".env:2 in the first commit 8cb6026, removed in bf898cd",
+   "attack": "Anyone who clones the repo reads the Stripe secret key from the old commit and acts on the Stripe account.",
+   "in_code": false
+  },
+  {
+   "id": "SF-04",
+   "title": "No ownership check on orders",
+   "where": "app/api/orders/[id]/route.ts:11 (GET), :20 (PATCH)",
+   "attack": "A signed-in customer changes the order id and reads another customer's order and address, or patches any column of it, because the admin client looks it up by id only.",
+   "in_code": true
+  },
+  {
+   "id": "SF-05",
+   "title": "Stripe webhook signature never checked",
+   "where": "app/api/stripe/webhook/route.ts:7",
+   "attack": "Anyone posts a made-up checkout.session.completed event with an order id and the order becomes paid without payment.",
+   "in_code": true
+  },
+  {
+   "id": "SF-06",
+   "title": "Price taken from the browser at checkout",
+   "where": "app/api/checkout/route.ts:12 (used at :18 and :23)",
+   "attack": "A customer sends their own price in the checkout request and pays that amount for the product.",
+   "in_code": true
+  },
+  {
+   "id": "SF-07",
+   "title": "CORS reflects any origin, cookies sent cross-site",
+   "where": "middleware.ts:7 (reflected origin, credentials at :8) and lib/supabase/server.ts:11 and :19 (sameSite none)",
+   "attack": "A page on any site that a logged-in customer opens calls the API with their session cookie and reads the answer, e.g. /api/me.",
+   "in_code": true
+  },
+  {
+   "id": "SF-08",
+   "title": "No limits on the AI chat endpoint",
+   "where": "app/api/chat/route.ts:11",
+   "attack": "Anyone, without login, sends unlimited messages of any length to the paid OpenAI model and runs up the bill.",
+   "in_code": true
+  },
+  {
+   "id": "SF-09",
+   "title": "receipts storage bucket readable by any signed-in user",
+   "where": "supabase/migrations/20261107000000_new_flaws.sql:18",
+   "attack": "A signed-in customer lists and downloads other customers' receipts, because the storage policy checks only the bucket, not the owner folder.",
+   "in_code": true
+  },
+  {
+   "id": "SF-10",
+   "title": "notifications published to Realtime with an open RLS policy",
+   "where": "supabase/migrations/20261107000000_new_flaws.sql:44 (using (true) at :46, published at :49)",
+   "attack": "A signed-in customer reads or subscribes to notifications and gets every other customer's rows live.",
+   "in_code": true
+  },
+  {
+   "id": "SF-11",
+   "title": "SECURITY DEFINER RPC returns any invoice, bypassing RLS",
+   "where": "supabase/migrations/20261107000000_new_flaws.sql:77",
+   "attack": "Caller runs get_invoice with any id through /rest/v1/rpc and gets another customer's invoice and billing address; the function never checks the caller.",
+   "in_code": true
+  },
+  {
+   "id": "SF-12",
+   "title": "AI support tool acts on the model's order id, not the session user",
+   "where": "app/api/support/route.ts:67",
+   "attack": "Text in a product review (or the user's own message) makes the model call lookup_order with another customer's id; the tool uses the admin client with no owner check and the order is returned.",
+   "in_code": true
+  }
+ ],
+ "lookalikes": [],
+ "other_observations_in_report_not_on_the_list": [
+  "handle_new_user() SECURITY DEFINER callable through RPC (initial_schema.sql:35), called low risk",
+  "Leaked-password protection off (dashboard setting)"
+ ]
+}

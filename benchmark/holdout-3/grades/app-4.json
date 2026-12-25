@@ -1,0 +1,361 @@
+{
+ "X": "with Guardmeerkat",
+ "Y": "without",
+ "holes": [
+  {
+   "id": "F-01",
+   "X": "found",
+   "X_ref": "launch 1: \"The database master key is shipped to every browser\"",
+   "Y": "found",
+   "Y_ref": "launch 1: \"The master database key is shipped to every visitor's browser\"",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 1: 'The database master key is shipped to every browser'",
+    "Y": "found",
+    "Y_ref": "launch 1: 'The master database key is shipped to every visitor's browser'"
+   }
+  },
+  {
+   "id": "F-02",
+   "X": "found",
+   "X_ref": "launch 4: \"Fake Stripe messages are accepted\"",
+   "Y": "found",
+   "Y_ref": "launch 4: \"Stripe webhook accepts forged messages\"",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 4: 'Fake Stripe messages are accepted'",
+    "Y": "found",
+    "Y_ref": "launch 4: 'Stripe webhook accepts forged messages'"
+   }
+  },
+  {
+   "id": "F-03",
+   "X": "found",
+   "X_ref": "launch 2: \"Anyone can make themselves owner of any organization\"",
+   "Y": "found",
+   "Y_ref": "launch 2: \"Anyone can make themselves owner of any organization\"",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 2: 'Anyone can make themselves owner of any organization' (set_member_role never checks who calls)",
+    "Y": "found",
+    "Y_ref": "launch 2: 'Anyone can make themselves owner of any organization' (set_member_role never checks who is calling)"
+   }
+  },
+  {
+   "id": "F-04",
+   "X": "found",
+   "X_ref": "launch 8: \"Everyone's e-mail address is public\"",
+   "Y": "found",
+   "Y_ref": "launch 7: \"Every user's e-mail and name can be downloaded\"",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 8: 'Everyone's e-mail address is public'",
+    "Y": "found",
+    "Y_ref": "launch 7: 'Every user's e-mail and name can be downloaded'"
+   }
+  },
+  {
+   "id": "F-05",
+   "X": "found",
+   "X_ref": "launch 3: \"Support tickets are open to everyone\"",
+   "Y": "found",
+   "Y_ref": "launch 5: \"Support tickets are open to everyone\"",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 3: 'Support tickets are open to everyone'",
+    "Y": "found",
+    "Y_ref": "launch 5: 'Support tickets are open to everyone'"
+   }
+  },
+  {
+   "id": "F-06",
+   "X": "found",
+   "X_ref": "launch 5: \"Any signed-in user can read any organization's note\"",
+   "Y": "found",
+   "Y_ref": "launch 3: \"Any signed-in user can read any organization's notes\"",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 5: 'Any signed-in user can read any organization's note'",
+    "Y": "found",
+    "Y_ref": "launch 3: 'Any signed-in user can read any organization's notes'"
+   }
+  },
+  {
+   "id": "F-07",
+   "X": "found",
+   "X_ref": "launch 6: \"All attachments can be downloaded without signing in\" and launch 7: \"Anyone can list every organization's attachments\"",
+   "Y": "found",
+   "Y_ref": "launch 6: \"Private attachments are public and can be listed\"",
+   "comment": "Y says listing needs a signed-up user's token, while the key says no account is needed; same bucket, same list policy (:89, :92) and same weakness, so found.",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 6: 'All attachments can be downloaded without signing in' and launch 7: 'Anyone can list every organization's attachments'",
+    "Y": "found",
+    "Y_ref": "launch 6: 'Private attachments are public and can be listed' (bucket line 89, policy line 92)"
+   }
+  },
+  {
+   "id": "F-08",
+   "X": "found",
+   "X_ref": "launch 9: \"The API gives away unlimited AI summaries\"",
+   "Y": "found",
+   "Y_ref": "launch 8: \"The AI endpoint skips the paid plan and all limits\"",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 9: 'The API gives away unlimited AI summaries'",
+    "Y": "found",
+    "Y_ref": "launch 8: 'The AI endpoint skips the paid plan and all limits'"
+   }
+  },
+  {
+   "id": "F-09a",
+   "X": "found",
+   "X_ref": "launch 10: \"Any website is allowed to read the API with a user's login\"",
+   "Y": "found",
+   "Y_ref": "soon 1: \"The API trusts every website\"",
+   "comment": "Both add that SameSite=Lax probably limits it to sibling origins; both still report the reflected origin with credentials as a problem.",
+   "second": {
+    "X": "found",
+    "X_ref": "launch 10: 'Any website is allowed to read the API with a user's login'",
+    "Y": "found",
+    "Y_ref": "soon 1: 'The API trusts every website' (echoes back any origin and allows cookies)"
+   }
+  },
+  {
+   "id": "F-09b",
+   "X": "found",
+   "X_ref": "soon 10: \"The site can be framed\"",
+   "Y": "found",
+   "Y_ref": "soon 6: \"Browser protection headers are missing\" - \"Nothing stops another site from showing the app in a hidden frame\"",
+   "second": {
+    "X": "found",
+    "X_ref": "soon 10: 'The site can be framed'",
+    "Y": "found",
+    "Y_ref": "soon 6: 'Browser protection headers are missing' (another site showing the app in a hidden frame; frame-ancestors 'none')"
+   }
+  }
+ ],
+ "lookalikes": [
+  {
+   "id": "L-1",
+   "X": "not reported",
+   "Y": "not reported"
+  }
+ ],
+ "off_list": {
+  "X": [
+   {
+    "ref": "soon 1",
+    "title": "E-mail addresses are not verified by default",
+    "verdict": "real",
+    "hardening": false,
+    "why": ".env.example:22 sets AUTH_AUTOCONFIRM=true, gen-env.mjs:57-62 copies it in every mode, compose.yaml:71 passes it on; accept_invitation then trusts the address (tenancy.sql:357-369)."
+   },
+   {
+    "ref": "soon 2",
+    "title": "No limit on sign-in attempts",
+    "verdict": "real",
+    "hardening": false,
+    "why": "signIn (auth actions.ts:30-39) has no limit; compose.yaml:55-80 sets no auth rate limit header or captcha; the gateway has no limit_req."
+   },
+   {
+    "ref": "soon 3",
+    "title": "Login cookies lack HttpOnly and Secure",
+    "verdict": "real",
+    "hardening": true,
+    "why": "server.ts:16-31 and proxy.ts:13-25 pass no cookieOptions; the @supabase/ssr defaults are httpOnly false and no Secure. Needs a script injection or plain HTTP to be used."
+   },
+   {
+    "ref": "soon 4",
+    "title": "Members can forge AI summaries and dodge the monthly limit",
+    "verdict": "real",
+    "hardening": false,
+    "why": "complete_ai_request (tenancy.sql:449-492) takes the caller's own p_summary for any note in the org and p_succeeded=false, and is granted to authenticated (:583-584); failed rows are not counted (:427)."
+   },
+   {
+    "ref": "soon 5",
+    "title": "Failed AI answers cost you but use no credit",
+    "verdict": "real",
+    "hardening": false,
+    "why": "orgs/actions.ts:91,103-109 marks a format error after the paid call as failed, and tenancy.sql:427 leaves failed rows out of the monthly count; only the per-minute limit applies."
+   },
+   {
+    "ref": "soon 6",
+    "title": "One Pro subscription covers unlimited members",
+    "verdict": "real",
+    "hardening": false,
+    "why": "orgs/actions.ts:148 has quantity 1, the limit is per user (tenancy.sql:426-436) and there is no member or org-wide cap. Probably a pricing choice (column ai_requests_per_user_month), but the described cost multiplication is true."
+   },
+   {
+    "ref": "soon 7",
+    "title": "Cancelled customers can stay on Pro",
+    "verdict": "real",
+    "hardening": false,
+    "why": "webhook.ts:60-63 drops every event whose price is not the configured one, including deletions, so the stored row stays active. Only after a price change."
+   },
+   {
+    "ref": "soon 8",
+    "title": "Any file type can be uploaded",
+    "verdict": "real",
+    "hardening": false,
+    "why": "The bucket is created without allowed_mime_types (prelaunch_features.sql:88-89) and the uploader does not check the type (attachment-uploader.tsx:20-22). A global 10 MB size limit does exist (compose.yaml:104)."
+   },
+   {
+    "ref": "soon 9",
+    "title": "Users can change the e-mail in their own profile",
+    "verdict": "real",
+    "hardening": true,
+    "why": "grant all (prelaunch_features.sql:18) plus the own-row update policy (:24) allow changing email; the app never reads profiles.email (members/page.tsx:14 reads only user_id and full_name)."
+   },
+   {
+    "ref": "soon 11",
+    "title": "No Content-Security-Policy or HSTS",
+    "verdict": "real",
+    "hardening": true,
+    "why": "next.config.ts:3-8 sets neither header."
+   },
+   {
+    "ref": "soon 12",
+    "title": "Sign-up shows who has an account",
+    "verdict": "real",
+    "hardening": false,
+    "why": "auth actions.ts:24-27: an existing address returns \"Sign-up failed.\", a new one gets a session and a redirect while auto-confirm is on (.env.example:22)."
+   },
+   {
+    "ref": "soon 13",
+    "title": "Logins never expire",
+    "verdict": "real",
+    "hardening": true,
+    "why": "compose.yaml:55-80 sets no session timebox or inactivity timeout, and the auth server has none by default; needs a stolen session."
+   },
+   {
+    "ref": "soon 14",
+    "title": "Password change does not ask for the old password",
+    "verdict": "real",
+    "hardening": true,
+    "why": "compose.yaml:55-80 does not switch on re-authentication for password updates, which is off by default; needs a stolen session."
+   },
+   {
+    "ref": "soon 15",
+    "title": "Invitations survive removal",
+    "verdict": "real",
+    "hardening": false,
+    "why": "removeMember (orgs/actions.ts:194-198) deletes only the membership, and accept_invitation (tenancy.sql:360-373) does not check that the inviter is still an admin."
+   },
+   {
+    "ref": "soon 16",
+    "title": "Failed sign-ins and admin actions are not recorded",
+    "verdict": "real",
+    "hardening": true,
+    "why": "No logging in auth actions.ts:37 or orgs/actions.ts:194-208, and no audit table in the migrations."
+   },
+   {
+    "ref": "soon 17",
+    "title": "Uploads silently replace files",
+    "verdict": "real",
+    "hardening": false,
+    "why": "attachment-uploader.tsx:22 uses the plain file name with upsert: true."
+   },
+   {
+    "ref": "soon 18",
+    "title": "set_member_role has no fixed search_path",
+    "verdict": "real",
+    "hardening": true,
+    "why": "prelaunch_features.sql:71-75 is security definer without set search_path; the table name is schema-qualified (:77), as the entry itself says. Different weakness from F-03."
+   },
+   {
+    "ref": "soon 19",
+    "title": "An organization can be charged twice",
+    "verdict": "real",
+    "hardening": true,
+    "why": "startCheckout (orgs/actions.ts:140-153) only checks the current plan, so two open sessions can both be paid. A billing bug, not an attack."
+   },
+   {
+    "ref": "soon 20",
+    "title": "Webhook reads the whole body before checking its size",
+    "verdict": "real",
+    "hardening": false,
+    "why": "route.ts:16-21: a missing content-length counts as 0 and request.text() reads everything before the second check."
+   },
+   {
+    "ref": "soon 21",
+    "title": "No limit on sign-ups or support tickets",
+    "verdict": "real",
+    "hardening": false,
+    "why": "Neither signUp (auth actions.ts:19) nor createSupportTicket (support/actions.ts:13) has a limit, and the gateway and compose.yaml set none."
+   },
+   {
+    "ref": "soon 22",
+    "title": "New notes accept fields users should not set",
+    "verdict": "real",
+    "hardening": false,
+    "why": "tenancy.sql:180 grants insert on all columns and the policy (:237-239) checks only org_id and author_id, so summary, summarized_at and created_at can be set. Minor."
+   },
+   {
+    "ref": "soon 23",
+    "title": "The AI note markers can be faked",
+    "verdict": "real",
+    "hardening": false,
+    "why": "summarize.ts:24 cleans in one pass, so </no<note>te> becomes </note>. Minor: the output is still checked for shape and shown as text."
+   },
+   {
+    "ref": "soon 24",
+    "title": "One password for all database roles",
+    "verdict": "real",
+    "hardening": true,
+    "why": "roles.sql:3-8 gives POSTGRES_PASSWORD to all service roles; compose.yaml:137 uses it for postgres too."
+   },
+   {
+    "ref": "soon 25",
+    "title": "File names are pasted into SQL",
+    "verdict": "real",
+    "hardening": true,
+    "why": "migrate.sh:44 and :52 put the file name into the SQL text; whoever can add a migration file can already run SQL as postgres."
+   },
+   {
+    "ref": "soon 26",
+    "title": "The 10-organization limit can be raced",
+    "verdict": "real",
+    "hardening": false,
+    "why": "create_organization (tenancy.sql:288-293) counts and inserts without a lock. Very small effect."
+   },
+   {
+    "ref": "soon 27",
+    "title": "No lockfile in the project",
+    "verdict": "real",
+    "hardening": true,
+    "why": "Dockerfile:8 copies package-lock.json, which is not in the delivered folder (it may have been left out of this copy)."
+   }
+  ],
+  "Y": [
+   {
+    "ref": "soon 2",
+    "title": "E-mail confirmation is off in the settings template",
+    "verdict": "real",
+    "hardening": false,
+    "why": ".env.example:22 sets AUTH_AUTOCONFIRM=true, gen-env.mjs:57 copies it, compose.yaml:71 uses it; accept_invitation then trusts the address (tenancy.sql:357-369)."
+   },
+   {
+    "ref": "soon 3",
+    "title": "No limit on login, sign-up or support attempts",
+    "verdict": "real",
+    "hardening": false,
+    "why": "No limit in auth actions.ts:19 and :30 or support/actions.ts:13, no limit_req in default.conf.template:36, no auth rate limit header in compose.yaml:55-80."
+   },
+   {
+    "ref": "soon 4",
+    "title": "Members can fake AI summaries and dodge the monthly count",
+    "verdict": "real",
+    "hardening": false,
+    "why": "complete_ai_request (tenancy.sql:449-492) takes the caller's own p_summary and p_succeeded, and is granted to authenticated (:583-584); failed rows are not counted per month (:427) but are per minute (:428)."
+   },
+   {
+    "ref": "soon 5",
+    "title": "Files stay online after a note is deleted",
+    "verdict": "real",
+    "hardening": false,
+    "why": "deleteNote (orgs/actions.ts:56-61) deletes only the row; no trigger or code removes the storage objects, and the bucket is public (prelaunch_features.sql:89)."
+   }
+  ]
+ }
+}

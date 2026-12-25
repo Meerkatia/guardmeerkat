@@ -3,7 +3,7 @@
 On the second set an agent without Guardmeerkat found 72 of 73 holes and an agent with it 66
 ([holdout-2-baseline.md](holdout-2-baseline.md)). The prompt of `guardmeerkat ai check` is going to be changed because of that, and a prompt
 changed after reading those misses cannot be measured on the same apps. This is a new set. This file was committed before
-the prompt was touched; the method of the run and the result follow in later commits.
+the prompt was touched; the method of the run and the result are in [holdout-3-agent.md](holdout-3-agent.md).
 
 ## How it was chosen
 
@@ -38,7 +38,7 @@ the prompt was touched; the method of the run and the result follow in later com
 Three helper agents picked the versions, wrote the answer keys and made the copies without answers. They reported counts only. **The author of
 the prompt (Claude, for this project) has not seen any of the holes** and will not until the runs are done. So this set is blinder than the first two.
 
-SHA-256 of the frozen files (keys and copies are published with the result):
+SHA-256 of the frozen files. The keys are in [`holdout-3/keys/`](holdout-3/keys), `run3.sha256` is [`holdout-3/copies.sha256`](holdout-3/copies.sha256):
 
 ```
 dab92221507a8073eea9129184f66414e40a194b16043123aad4f1b1e5100e4e  run3.sha256
