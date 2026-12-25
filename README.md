@@ -15,7 +15,7 @@
 
 <p align="center">A security lookout for AI-built apps and the skills you give your agent. One question, a GO / NO-GO verdict, and only findings that were verified in your code.</p>
 
-<p align="center"><b>Measured on apps it had never seen:</b> 4 intentionally vulnerable apps by other authors, chosen and frozen <i>before</i> the run, run once. The scanner alone found <b>12 of their 37 listed holes</b>, raised <b>0 false alarms</b> on their look-alikes, and took under 0.3 seconds per app. <a href="benchmark/holdout.md">Every hole, graded</a></p>
+<p align="center"><b>Measured on apps it had never seen:</b> 4 intentionally vulnerable apps by other authors, chosen and frozen <i>before</i> the run, run once. The scanner alone found <b>12 of their 37 listed holes</b>, raised <b>0 false alarms</b> on their look-alikes, and took under 0.3 seconds per app. With a coding agent doing the reading (<code>guardmeerkat ai check</code>, Claude Opus 5.6), <b>29 of 37</b>, again with 0 false alarms on the look-alikes. Every hole, graded: <a href="benchmark/holdout.md">scanner</a>, <a href="benchmark/holdout-agent.md">agent</a></p>
 
 <p align="center"><b>Before you need a pentest.</b> Open-source AI pentesters such as <a href="https://github.com/usestrix/strix">Strix</a> run your app in Docker with your own LLM key, and every run spends model tokens. Guardmeerkat is the step before that: free, no key, no Docker, read-only, and fast enough for every commit. For anything that handles money, do both.</p>
 
@@ -133,7 +133,8 @@ security tools, with every answer, comment and hint stripped out, the scanner al
 the 42 listed holes. A fresh agent following this skill found 41; the last one exists only in git
 history, which the copies did not have. One run per app, graded by the author, and the guide was
 tuned on these apps: [the full method and its limits](benchmark/NOTES.md). On apps it had not
-seen, the scanner's number is the one at the top: [12 of 37](benchmark/holdout.md).
+seen, the numbers are the ones at the top: scanner [12 of 37](benchmark/holdout.md), with an agent
+[29 of 37](benchmark/holdout-agent.md).
 
 **Why trust it:** it was tuned on 400 randomly drawn public Supabase projects with every NO-GO read
 by hand ([numbers and limits](#tested-on-real-repositories)), and it is scored against apps whose

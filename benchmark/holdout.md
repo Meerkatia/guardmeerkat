@@ -135,6 +135,11 @@ Look-alikes: `categories` public read, low note only; service-role key in the ed
 5. Public, listable file bucket: missed.
 6. AI route usable as a free proxy: missed.
 
+**Correction (2026-12-25).** VulnBlog 5, user enumeration, does have code behind it: the migration
+defines `get_user_by_email`, a `security definer` function anyone can call. So four holes, not five,
+live only in dashboard settings, and the smaller count is 12 of 33 (36%), not 12 of 32. The score,
+12 of 37, does not change.
+
 ### What it says
 
 - The scanner is strongest where the README says it is: Supabase SQL and keys in Supabase-shaped
@@ -142,6 +147,7 @@ Look-alikes: `categories` public read, low note only; service-role key in the ed
   conditions that are always true but not written as `true`, on storage policies, on settings in
   `config.toml`, and on any backend that is not Supabase (Tallybird: 0 of 6, verdict GO).
 - Most misses are the kind the agent's reading pass and `prove` exist for. Neither was measured
-  here, so this file makes no claim about them.
+  here, so this file makes no claim about them. The agent pass was measured later, on the same
+  frozen set: [29 of 37](holdout-agent.md).
 - Under the rule above, these misses cannot be turned into rules until a new frozen set exists to
   measure the result.
