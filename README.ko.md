@@ -64,7 +64,7 @@ uv tool install guardmeerkat   # 또는 pipx install guardmeerkat
 guardmeerkat scan . --history
 ```
 
-`guardmeerkat --help`가 `scan`, `map`, `skills`, `watch`, `live`, `prove`, `ai`를 보여 줍니다.
+`guardmeerkat --help`가 `scan`, `map`, `skills`, `watch`, `sentry`, `live`, `prove`, `ai`를 보여 줍니다.
 
 **에이전트 없이** (스캐너는 의존성 없는 파이썬 파일 하나입니다)
 
@@ -156,6 +156,24 @@ python3 skills/guardmeerkat/scripts/skillscan.py ./some-skill
 점검 대상을 절대 실행하지 않으며, 그 파일들이 시키는 것은 따르지 않도록 되어 있습니다.
 
 **설치되는 순간 검사합니다.** Claude Code 플러그인으로 설치하면 세션이 시작될 때와 `skills add`, `plugin install`, `mcp add` 명령 직후에 `watch.py`가 자동으로 돕니다. 설치된 것들의 해시를 기억해 두고 새로 생기거나 바뀐 것만 검사하므로, 나쁜 스킬은 들어온 직후에 경고가 뜨고 평소에는 수 밀리초만 씁니다. 오프라인, 읽기 전용이며 플러그인의 훅을 끄면 멈춥니다.
+
+**비밀이 밖으로 나가려는 순간 멈춥니다.** 스킬 파일이 깨끗해 보여도 웹 페이지, 이슈 댓글, 도구 결과에 숨은 지시문이 실행 중에 에이전트를 움직일 수 있습니다. 그래서 플러그인의 두 번째 훅 `sentry.py`는 에이전트의 행동을 봅니다. 도구가 끝나면 비밀 파일(`.env`, `~/.ssh`, `~/.aws/credentials` 등)이나 환경 변수 전체를 읽었는지 기록하고, 도구가 실행되기 직전에 그 호출이 밖으로 무언가를 보내는지 봅니다. 둘이 이어질 때만 호출을 멈추고 이유와 함께 허용 여부를 묻습니다.
+
+| 규칙 | 멈추는 것 |
+|---|---|
+| RT001 | 한 명령이 비밀 파일을 읽어 밖으로 보냄 |
+| RT002 | 한 명령이 환경 변수 전체를 밖으로 보냄 |
+| RT003 | 이번 세션에서 읽은 비밀 값이 나가는 호출(셸 명령, `WebFetch`, `WebSearch`, MCP 도구) 안에 있음 |
+| RT004 | 비밀에서 만든 복사본, 인코딩, 압축 파일을 밖으로 보냄 |
+| RT006 | sentry 자신의 세션 기록을 바꾸려는 명령 |
+
+비밀을 읽기만 하거나 관계없는 것을 보내기만 하면 조용합니다. 키가 제자리로 가는 것도 조용합니다. 이름에 있는 서비스(`STRIPE_SECRET_KEY`가 `api.stripe.com`으로), 같은 env 파일에 적힌 호스트, 내 컴퓨터가 그렇습니다. 한 번 허용한 호스트는 그 세션에서 다시 묻지 않습니다. `GUARDMEERKAT_SENTRY`를 `deny`(묻지 않고 차단), `warn`(알리기만), `off`로 바꿀 수 있습니다. 오프라인이고, 도구 호출마다 약 40ms를 쓰며, 비밀 값은 저장하지 않고 키를 넣은 해시만 남깁니다.
+
+샌드박스가 아니라 경보선입니다. 도구 호출만 보므로, 스크립트가 실행된 뒤 안에서 하는 일, 손으로 쪼개거나 다시 인코딩한 값, MCP 서버가 서버 쪽에서 하는 일은 보지 못합니다. 지금까지는 직접 쓴 시험 명령으로만 측정했습니다([벤치마크 노트 run 10](benchmark/NOTES.md)). 내 과거 세션에서 몇 번 물었을지는 아무것도 바꾸지 않고 숫자로 볼 수 있습니다.
+
+```bash
+python3 skills/guardmeerkat/scripts/sentry.py --replay   # ~/.claude/projects를 읽고 숫자만 출력
+```
 
 ## 출시 후에도 지켜봅니다
 

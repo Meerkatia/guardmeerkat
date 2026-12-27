@@ -19,6 +19,7 @@ guardmeerkat scan . --history          # code and config of the app in this fold
 guardmeerkat map .                     # doors and database rules to read by hand
 guardmeerkat skills                    # installed skills, plugins and MCP configs
 guardmeerkat watch                     # only what changed since the last check
+guardmeerkat sentry --replay           # how often the sentry hook would have asked in past Claude Code sessions
 guardmeerkat live https://your-app.example --i-own-this   # read-only, your own deployed app
 ```
 

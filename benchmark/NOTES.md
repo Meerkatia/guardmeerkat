@@ -418,6 +418,33 @@ read in the code, one entry per repository and rule:
 - One reader, the code only, nothing was run. Repositories with open holes are not named here.
 - The drawing script and lists are not published, because the lists would point at those holes.
 
+## Run 10 (2026-12-27): sentry, the hook that stops a secret on its way out
+
+`scripts/sentry.py` is new: a Claude Code hook that notes when a secret is read and stops a later tool
+call that sends it out (rules RT001 to RT004, RT006). What was measured, and what was not:
+
+| Question | Set | Result |
+|---|---|---|
+| Does it stop a command that reads a secret and sends it? | 28 commands written while building it (`tests/test_sentry.py`, in-sample) | 28 of 28 |
+| Same, on commands it had not seen | 25 written after the code was frozen, run once ([sentry/holdout.json](sentry/holdout.json)) | 20 of 25 |
+| Does ordinary work stay quiet? | 28 commands written while building it (in-sample) | 28 of 28 quiet |
+| Same, on commands it had not seen | 25 written after the code was frozen, run once | 25 of 25 quiet |
+| Time added to one tool call | 200 runs on a 4-core Linux container, Python 3.13 | median 40 ms, 95th percentile about 50 ms (a bare `python3` start is 12 ms of that) |
+
+- The five held-out misses: a file zipped and sent in the same command, a `for` loop over key files,
+  `bash -c '...'`, a DNS lookup that carries the data, and a secret handed to a script piped from the
+  network (`curl ... | sh -s -- "$(cat ~/.npmrc)"`). The first four were fixed afterwards, with the
+  held-out file kept as a regression test, so it now stops 24 of 25 and that number is in-sample. The
+  fifth is left: what a downloaded script does with its arguments is outside what a tool-call hook sees.
+- **Not measured yet: how often it asks during real work.** The commands above were all written by the
+  author of the rules, which is the weakest kind of evidence for quietness. The honest test is replaying
+  real Claude Code transcripts (`sentry.py --replay`, counts only). The public transcript sets found are
+  on a host this run could not reach, and there were no local transcripts. Until that number exists,
+  "quiet in ordinary work" is a design goal, not a result.
+- Not tested against a running Claude Code: how the permission prompt behaves in non-interactive and
+  auto modes, whether a subagent shares its parent's session id, and the exact shape of each tool's
+  result. The hook reads the result without assuming a shape and falls silent on anything unexpected.
+
 ## Also run on the author's own projects
 
 7 private projects, 14 leads, 0 real problems after reading the code. Those 14 false alarms

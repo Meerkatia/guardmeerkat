@@ -43,6 +43,7 @@ packages = ["cli/guardmeerkat_cli"]
 "skills/guardmeerkat/scripts/reviewmap.py" = "guardmeerkat_cli/scripts/reviewmap.py"
 "skills/guardmeerkat/scripts/skillscan.py" = "guardmeerkat_cli/scripts/skillscan.py"
 "skills/guardmeerkat/scripts/watch.py" = "guardmeerkat_cli/scripts/watch.py"
+"skills/guardmeerkat/scripts/sentry.py" = "guardmeerkat_cli/scripts/sentry.py"
 "skills/guardmeerkat/scripts/liveprobe.py" = "guardmeerkat_cli/scripts/liveprobe.py"
 "skills/guardmeerkat/scripts/prove.py" = "guardmeerkat_cli/scripts/prove.py"
 "skills/guardmeerkat/scripts/ai.py" = "guardmeerkat_cli/scripts/ai.py"
