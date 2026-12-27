@@ -406,9 +406,11 @@ or `off`. It is offline, uses the standard library only, adds about 40 ms to a t
 stores a secret value, only a keyed hash of it.
 
 It is a tripwire, not a sandbox. It sees tool calls, so it does not see what a script does once it
-runs, a value that was split or re-encoded by hand, or what an MCP server does on its side. Measured
-on written test commands only so far ([benchmark notes, run 10](benchmark/NOTES.md)). To see how often
-it would have asked you in your own past sessions, without changing anything:
+runs, a value that was split or re-encoded by hand, or what an MCP server does on its side. Replayed
+over 571 public session transcripts (32,393 tool calls) it would have asked 0 times; on 25 send
+commands written after the rules were frozen it stopped 20, and 24 after fixes
+([benchmark notes, run 10](benchmark/NOTES.md)). To see how often it would have asked you in your own
+past sessions, without changing anything:
 
 ```bash
 python3 skills/guardmeerkat/scripts/sentry.py --replay          # reads ~/.claude/projects, prints counts only
