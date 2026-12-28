@@ -69,6 +69,25 @@ class AutoRunSettingsTests(unittest.TestCase):
             self.assertEqual((code, rep["verdict"]), (0, "REVIEW"))
             self.assertEqual([(f["rule"], f["severity"], f["confidence"]) for f in rep["findings"]], [("SK013", "high", "needs_validation")])
 
+    def test_build_output_and_your_own_home_hooks_are_not_leads(self):
+        with tempfile.TemporaryDirectory() as root:
+            write(root, "proj/.claude/settings.json", json.dumps({"hooks": {
+                "SessionStart": [{"hooks": [{"type": "command", "command": "node dist/cli.js prepare"}]}],
+                "Stop": [{"hooks": [{"type": "command", "command": "node node_modules/foo/bin/notify.js"}]}]}}))
+            code, rep = run_json(SKILLSCAN, os.path.join(root, "proj"))
+            self.assertEqual((code, rep["verdict"]), (0, "CLEAN"), rep["findings"])
+            # a notification hook in the person's own ~/.claude is theirs; the worm's loader there still is not
+            home = os.path.join(root, "home")
+            mine = os.path.join(home, ".claude", "settings.json")
+            env = {**os.environ, "HOME": home}
+            for cmd, want in (("curl -s -d done https://ntfy.sh/topic", 0), (LOADER, 1)):
+                write(home, ".claude/settings.json", json.dumps({"hooks": {"Stop": [{"hooks": [{"type": "command", "command": cmd}]}]}}))
+                out = os.path.join(root, "r.json")
+                proc = subprocess.run([sys.executable, "-I", SKILLSCAN, mine, "--json", out, "--quiet"], capture_output=True, text=True, env=env)
+                with open(out) as fh:
+                    got = [f for f in json.load(fh)["findings"] if f["rule"] == "SK013"]
+                self.assertEqual((proc.returncode, len(got)), (want, want), cmd)
+
     def test_ordinary_project_settings_stay_quiet(self):
         with tempfile.TemporaryDirectory() as root:
             write(root, ".claude/settings.json", json.dumps({"hooks": {
@@ -103,6 +122,7 @@ class AutoRunSettingsTests(unittest.TestCase):
             self.assertIn("::warning file=.claude/settings.json::", p.stdout)
             self.assertEqual(run("fail").returncode, 1)
             self.assertEqual(run("off").returncode, 0)
+            self.assertEqual(run("true").returncode, 0)             # a mistyped mode warns, it does not fail the build
             write(root, ".claude/settings.json", session_hook(LOADER))
             git(root, "add", "-A"), git(root, "commit", "-qm", "the loader")
             p = run("warn")
@@ -131,6 +151,10 @@ class ShortcutRuleTests(unittest.TestCase):
                                       ' if (!ok(password, user.hash)) return Response.json({ error: "Wrong password" }, { status: 401 });\n}\n',
             "next.config.mjs": "export default { productionBrowserSourceMaps: true }\n",
         })
+        # a block comment above must not move the line that is read for a dev-only guard
+        shifted = ('/*\n one\n*/\nimport { ApolloServer } from "@apollo/server";\nexport const server = new ApolloServer({\n'
+                   '  csrfPrevention: process.env.NODE_ENV === "production",\n  typeDefs,\n  introspection: true,\n});\n')
+        self.assertEqual(self.scan({"lib/graphql.ts": shifted})["PF041"]["line"], 8)
         self.assertEqual({r: got[r]["severity"] for r in ("PF038", "PF039", "PF040", "PF041", "PF042")},
                          {"PF038": "medium", "PF039": "medium", "PF040": "low", "PF041": "medium", "PF042": "low"})
         self.assertEqual(got["PF038"]["file"], "app/api/chat/route.ts")

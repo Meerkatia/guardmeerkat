@@ -1231,7 +1231,7 @@ def scan(root: str) -> tuple[list[Finding], dict]:
 
         # PF038-PF042: the shortcuts an attack agent tries first, because they worked in real intrusions.
         if not ex and low.endswith(JS_EXT + (".py",)):
-            limited = re.search(r"(?i)rate.?limit|\blimiter\b|throttl|slowapi|upstash", tcode)
+            limited = re.search(r"(?i)rate.?limit|\blimiter\b|throttl|slowapi", tcode)
             # PF038: a request limit counted per address, where the address is whatever the request says it is
             m = limited and re.search(r"(?i)headers(?:\(\))?\s*(?:\.get\(\s*|\[\s*)[\"'](?:x-forwarded-for|x-real-ip|x-client-ip|true-client-ip)[\"']"
                                       r"|[\"']trust proxy[\"']\s*,\s*true\b|\.headers\.x_forwarded_for\b|HTTP_X_FORWARDED[_]FOR", tcode)
@@ -1259,8 +1259,8 @@ def scan(root: str) -> tuple[list[Finding], dict]:
                 break
             # PF041: the API hands out its own map
             for m in re.finditer(r"\b(introspection|playground|graphiql)\s*:\s*true\b", tcode):
-                if re.search(r"(?i)graphql|apollo|yoga|mercurius", tcode) and not re.search(r"NODE_ENV|isDev|isProd|__DEV__|development|production", line_text(t, line_of(tcode, m.start()))):
-                    m2 = re.search(re.escape(m.group(0)), t) or m
+                m2 = re.search(re.escape(m.group(0)), t)  # comments are cut out of tcode, so its line numbers are not the file's
+                if m2 and re.search(r"(?i)graphql|apollo|yoga|mercurius", tcode) and not re.search(r"NODE_ENV|isDev|isProd|__DEV__|development|production", line_text(t, line_of(t, m2.start()))):
                     add("PF041", f"GraphQL `{m.group(1)}` is switched on for every environment", "medium", "needs_validation", rel, line_of(t, m2.start()),
                         "Anyone can download the full list of queries, mutations and fields, including the ones your pages never show. Attack tools ask for it first.",
                         "Turn it on only outside production: `introspection: process.env.NODE_ENV !== 'production'`.")

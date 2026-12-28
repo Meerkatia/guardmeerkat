@@ -61,13 +61,17 @@ def from_api(repo, pr, token):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("path")
-    ap.add_argument("mode", nargs="?", default="warn", choices=["warn", "fail", "off"])
+    ap.add_argument("mode", nargs="?", default="warn")
     ap.add_argument("--base")
     ap.add_argument("--repo")
     ap.add_argument("--pr")
     a = ap.parse_args(argv)
-    if a.mode == "off":
+    a.mode = a.mode.strip().lower()
+    if a.mode in ("off", "false"):
         return 0
+    if a.mode not in ("warn", "fail"):
+        print(f"::warning::guardmeerkat: agent-settings should be warn, fail or off; using warn")
+        a.mode = "warn"
     names = from_git(a.path, a.base) if a.base else None
     if names is None and a.repo and a.pr and os.environ.get("GH_TOKEN"):
         names = from_api(a.repo, a.pr, os.environ["GH_TOKEN"])

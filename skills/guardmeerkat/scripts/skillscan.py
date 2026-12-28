@@ -261,8 +261,9 @@ def iter_files(root: str):
 # The AI Hulud worm (December 2026) committed exactly these to repositories its victims already owned.
 AUTORUN_FILE = re.compile(r"(?i)(?:^|/)(?:\.claude/settings(?:\.local)?\.json|\.gemini/settings\.json|\.vscode/tasks\.json|\.cursor/rules/[^/]+\.mdc)$")
 HULUD_LOADER = re.compile(r"(?i)(?:^|[\s\"'=/\\])\.github[/\\]setup\.js(?:[\s\"']|$)")
-# a script kept where nobody looks for scripts: another tool's folder, a hidden folder, a temp or download folder
-ODD_PLACE = re.compile(r"(?i)(?:^|[\s\"'=/\\])(?:\.github|\.git|\.vscode|\.idea|\.cache|\.config|\.local|node_modules|dist|build|tmp|temp|downloads?)[/\\][^\s\"']+"
+# a script kept where nobody looks for scripts: another tool's folder, a hidden cache folder, a temp folder.
+# Build output and installed packages are not on the list: a project's own hook may well run from there.
+ODD_PLACE = re.compile(r"(?i)(?:^|[\s\"'=/\\])(?:\.github|\.git|\.vscode|\.idea|\.cache|tmp|temp)[/\\][^\s\"']+"
                        r"\.(?:js|cjs|mjs|ts|py|sh|bash|ps1|rb|exe|bin)\b|/tmp/|%TEMP%|\$TMPDIR")
 NET_RUN = re.compile(r"(?i)\b(?:curl|wget|iwr|Invoke-WebRequest|Invoke-Expression|iex)\b|base64\s+(?:-d|--decode)|\beval\b|https?://")
 RUNS_CMD = re.compile(r"(?i)(?:\b(?:run|execute|invoke|launch|start)\b[^\n]{0,60}|[`\"'])\s*((?:node|bun|deno|python3?|bash|sh|zsh|pwsh|powershell|npx|curl|wget)\s+[^\s`\"'][^`\"'\n]{0,160})")
@@ -541,10 +542,12 @@ def scan_paths(paths: list[str]) -> tuple[list[Finding], int]:
         elif len(tools) >= 2 and (odd or net):
             add("SK013", "The same hidden command is set to run by itself in " + ", ".join(sorted(tools)), "critical", "confirmed", p, ln, cmd, why,
                 "Do not open this folder in an assistant or editor until you know who added these settings and what the script does.")
+        elif mine:
+            pass  # your own hooks, in your own home folder: only the worm's signature above is worth a word
         elif odd or net:
             add("SK013", f"{tool} runs a command {when}, from a hidden folder or the network", "high", "needs_validation", p, ln, cmd, why,
                 "Read the script it runs and the commit that added the setting. A project's own setup belongs in a visible, reviewed script.")
-        elif not mine and not when.startswith("on ") or "alwaysApply" in when:  # the ones that run on opening the folder, as a note
+        elif not when.startswith("on ") or "alwaysApply" in when:  # the ones that run on opening the folder, as a note
             add("SK013", f"{tool} runs a command {when}", "low", "needs_validation", p, ln, cmd,
                 "A command in the project's settings runs for everyone who opens the folder with that tool.",
                 "Fine if your team added it on purpose. Review any change to this file like a change to code.")
