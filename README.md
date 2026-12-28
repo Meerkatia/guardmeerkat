@@ -437,8 +437,8 @@ comment that it updates on every push:
 On pull requests the Action also points out changes to the files that make an AI assistant or an
 editor run code by itself (`.claude/settings.json`, `.mcp.json`, Cursor rules, `.vscode/tasks.json`
 and the like), as warnings on the changed files, and fails when it confirms a problem in one.
-`agent-settings: "fail"` fails on any such change, `"off"` skips it. This is in the Action after
-v0.8.1. A pull request can edit the workflow that runs the check, so also protect these paths
+`agent-settings: "fail"` fails on any such change, `"off"` skips it. This is in the Action from
+v0.9.0. A pull request can edit the workflow that runs the check, so also protect these paths
 with CODEOWNERS.
 
 ```yaml
