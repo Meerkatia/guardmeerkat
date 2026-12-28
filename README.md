@@ -69,7 +69,7 @@ uv tool install guardmeerkat   # or: pipx install guardmeerkat
 guardmeerkat scan . --history
 ```
 
-`guardmeerkat --help` lists `scan`, `map`, `skills`, `watch`, `live`, `prove` and `ai`.
+`guardmeerkat --help` lists `scan`, `map`, `skills`, `watch`, `canary`, `live`, `prove` and `ai`.
 
 **No agent at all** (the scanner is one Python file with zero dependencies)
 
@@ -159,6 +159,7 @@ The mistakes that actually get AI-built apps breached in their first week:
 | Request data | The whole request body saved as the row (`role` included), and request values that reach a shell command, a file path, an outgoing request or SQL text | PF011, PF032–PF035 |
 | Pricing | Checkout code that takes the price from the browser | PF026 |
 | Supabase settings | Short passwords with no email confirmation, `security definer` functions without `search_path` (notes) | PF036, PF037 |
+| Attack shortcuts | What an AI attack agent tries first: a request limit counted per `X-Forwarded-For`, a check that steps aside for a User-Agent, GraphQL introspection left on, sign-in that says whether an account exists, source maps built into the site | PF038 to PF042 |
 | Firebase | Firebase rules left open, in test mode, or writable by any signed-in user | PF006 |
 | Payments | Stripe webhooks that never verify the signature | PF007 |
 | AI usage | LLM keys in the browser, and AI endpoints with no auth or rate limit (surprise bills) | PF008, PF013 |
@@ -340,6 +341,13 @@ Supabase storage buckets: which are public, and which let any visitor list every
 as a count and file types, never file names). It refuses to run
 without `--i-own-this`, and the agent is told to ask you first. Only test apps you own.
 
+It also asks for what an AI attack agent downloads first to map an app, because those tools read
+before they attack: source maps of your own script files (LP007), an API description at
+`/openapi.json`, `/swagger.json` or `/docs` (LP008), the GraphQL schema (LP009), and the files an AI
+coding assistant keeps, such as `/.claude/.credentials.json` and `/.mcp.json`, which reach a web
+root when a project folder is published by mistake (LP006). It first asks for a page that cannot
+exist, so a site that answers every path with its front page is not mistaken for an open one.
+
 ## It also watches your agent
 
 Skills, plugins and MCP servers run with your agent's permissions, and anyone can publish one.
@@ -356,6 +364,7 @@ Ask "are my installed skills safe?" or "is this skill safe to install?" and Guar
 | Permissions | Skills that try to loosen their own permissions | SK009 |
 | Tool setup | A "required tool" to download and run first, from a paste site, free-hosting page or password-protected archive | SK011 |
 | Shell access | Reverse shells and root backdoors | SK012 |
+| Runs when opened | Settings in a project that make an assistant or editor run a command by itself: hooks in `.claude/settings.json` and `.gemini/settings.json`, Cursor rules marked `alwaysApply`, VS Code tasks that run on folder open | SK013 |
 | Combined risks | Two of the above that fit together, such as "do not tell the user" plus a download | SK010 |
 
 It reads what the agent reads (each `SKILL.md` and the files beside it, commands, hooks, MCP and plugin configs), not READMEs or tests. In `~/.claude.json` it checks only the MCP server entries, not the prompts you typed, and it skips skills you deleted (`.trash` folders).
@@ -379,6 +388,32 @@ offline and read-only; turn it off by disabling the plugin's hooks. Without the 
 python3 skills/guardmeerkat/scripts/watch.py     # scan what changed since the last run
 ```
 
+**A project can carry the attack too.** The AI Hulud worm, reported in December 2026, used stolen GitHub
+tokens to commit assistant settings into repositories people already trusted, so that opening the
+folder in Claude Code, Gemini CLI, Cursor or VS Code ran its loader. SK013 reads those settings in
+the project you open. The loader's own command line, or one hidden script set to run in two tools
+at once, is DO-NOT-TRUST; a single command from a hidden folder or the network is a lead to
+verify; an ordinary `npm install` on session start is a note. On 150 public app repositories it
+raised no lead and two notes (benchmark/NOTES.md, run 11). The hook runs at the same moment as
+the project's own hooks, so it tells you; it cannot stop a loader that is already starting.
+
+**A fake key as a tripwire.** `canary.py plant` adds one fake key to your env file, next to the
+real ones. No honest step needs it, so when its value shows up in a tool call (a command, a file
+being written, a web address, an MCP argument, also base64, hex, URL-encoded or reversed), the
+plugin's hook stops the call and asks you. Reading the env file is not an alarm; using the value is.
+
+```bash
+python3 skills/guardmeerkat/scripts/canary.py plant     # refuses a file git would commit
+python3 skills/guardmeerkat/scripts/canary.py list      # where they are, and whether each is still in place
+python3 skills/guardmeerkat/scripts/canary.py log       # every time one was touched
+```
+
+`GUARDMEERKAT_CANARY` picks `ask` (default), `deny`, `warn` or `off`. It does not call home: a
+key copied off your machine and tried elsewhere raises no alarm here, so for that register a
+honeytoken from a service that watches for its use (`plant --name NAME --value VALUE`). And it
+sees tool calls only: one command that reads the env file and sends it in the same breath never
+shows the value to the hook.
+
 ## Keep watch after launch
 
 **GitHub Action** (fails the build on a confirmed high or critical finding):
@@ -398,6 +433,13 @@ The report also appears on the run's summary page.
 **On pull requests: only what the change touches, as one comment.** With `diff: "true"` the Action
 judges only the files the pull request changes, and with `comment: "true"` it posts the report as one
 comment that it updates on every push:
+
+On pull requests the Action also points out changes to the files that make an AI assistant or an
+editor run code by itself (`.claude/settings.json`, `.mcp.json`, Cursor rules, `.vscode/tasks.json`
+and the like), as warnings on the changed files, and fails when it confirms a problem in one.
+`agent-settings: "fail"` fails on any such change, `"off"` skips it. This is in the Action after
+v0.8.1. A pull request can edit the workflow that runs the check, so also protect these paths
+with CODEOWNERS.
 
 ```yaml
 on: pull_request

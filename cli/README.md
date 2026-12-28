@@ -20,6 +20,7 @@ guardmeerkat map .                     # doors and database rules to read by han
 guardmeerkat skills                    # installed skills, plugins and MCP configs
 guardmeerkat watch                     # only what changed since the last check
 guardmeerkat live https://your-app.example --i-own-this   # read-only, your own deployed app
+guardmeerkat canary plant              # a fake key in this folder's env file, as a tripwire
 ```
 
 `scan` exits with 1 on NO-GO. `--json FILE` writes the full report. The code checks are

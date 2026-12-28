@@ -1,11 +1,19 @@
 {
-  "description": "guardmeerkat: check skills, plugins and MCP configs when they are installed or changed (read-only, offline)",
+  "description": "guardmeerkat: check skills, plugins and MCP configs when they are installed or changed, and stop a tool call that carries a planted canary key (offline)",
   "hooks": {
     "SessionStart": [
       {
         "matcher": "startup",
         "hooks": [
           { "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/skills/guardmeerkat/scripts/watch.py\" --hook", "timeout": 30 }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          { "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/skills/guardmeerkat/scripts/canary.py\" --hook", "timeout": 5 }
         ]
       }
     ],
