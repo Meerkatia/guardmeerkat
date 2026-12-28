@@ -453,6 +453,61 @@ call that sends it out (rules RT001 to RT004, RT006). What was measured, and wha
 - Not tested against a running Claude Code: how the permission prompt behaves in non-interactive and
   auto modes, whether a subagent shares its parent's session id, and the exact shape of each tool's
   result. The hook reads the result without assuming a shape and falls silent on anything unexpected.
+## Run 11 (2026-12-28): what an AI attack framework does first
+
+**Why.** ARTEX ([BaaRai/ARTEX](https://github.com/BaaRai/ARTEX)) is an open-source framework that
+hands a penetration test to AI agents, and
+[Stop-Artex-Against](https://github.com/JoasASantos/Stop-Artex-Against) collects defences against it
+and its kind. Read for what a pre-launch check can do about them: the README and three skills of the
+first (API recon, API attack, AI app attack), and the audit prompt, hardening list, fingerprints,
+deception notes and several bundled detection rules of the second. Neither was read in full, and the
+incident figures those documents quote were not checked here.
+
+**What was added.**
+
+- `skillscan` SK013: settings in a project that run a command when the folder is opened, the way the
+  AI Hulud worm spread (December 2026), and a pull request check for changes to those files in the Action.
+- `scan.py` PF038 to PF042: a request limit counted per forwarded header, a check skipped for a
+  User-Agent, GraphQL introspection left on, sign-in that reveals whether an account exists, source
+  maps built into the site.
+- `liveprobe` LP006 to LP009: an AI assistant's files in the web root, source maps, an API
+  description, the GraphQL schema. Read requests only, after asking for a page that cannot exist.
+- `canary.py`: a fake key in the env file, and a hook that stops a tool call carrying its value.
+
+**How noisy.** 150 public repositories from five GitHub searches for recently created apps
+(Supabase with Next.js and Stripe, Express APIs with rate limits, Apollo GraphQL servers, FastAPI,
+Vite with Firebase), 30 each, cloned on 2026-12-28. Search-selected, and two searches were aimed
+at the code the new rules read, so the rates below are higher than on random code.
+
+| | Before | After |
+|---|---|---|
+| GO | 99 | 90 |
+| CHECK | 39 | 48 |
+| NO-GO | 12 | 12 |
+
+| Rule | Leads | Repositories | Level |
+|---|---|---|---|
+| PF038 request limit per forwarded header | 19 | 13 | medium, to verify |
+| PF041 GraphQL introspection or playground on | 4 | 4 | medium, to verify |
+| PF039 check skipped for a User-Agent | 0 | 0 | |
+| PF042 sign-in says whether an account exists | 7 | 7 | low, a note |
+| PF040 source maps built in | 2 | 2 | low, a note |
+| SK013 runs when opened | 2 | 2 | low, a note; none high or critical |
+
+No new rule can give NO-GO or DO-NOT-TRUST on this sample, and none did. The first version of
+PF038 fired in 21 repositories. Reading ten of those files showed two kinds: code that takes the
+first entry of the header as the caller's address, and code that had already dealt with it (a
+trusted-proxy list, the last hop, a header only the host can write). The rule now skips the second
+kind, which removed 8 repositories. The 13 left take the first entry or the raw header; whether
+that can be abused depends on the host in front of the app (Vercel overwrites the header, a bare
+server does not), which the scanner cannot see, so it stays a lead to verify. PF039 first fired
+once, on a bundled browser script, and the pattern that matched was removed.
+
+**Not measured.** `liveprobe`'s new checks and the canary hook ran only against local stand-in
+servers and synthetic hook events in the tests: no deployed site, and no session inside a real
+Claude Code. SK013's critical case was tested on files written from the published description of
+the worm, not on a repository it infected. PF039 found nothing on this sample, so its false-alarm
+rate is unknown.
 
 ## Also run on the author's own projects
 

@@ -1,15 +1,25 @@
 {
-  "description": "guardmeerkat: check skills, plugins and MCP configs when they are installed or changed, and stop a tool call that sends out a secret the agent just read (offline, no secret is stored)",
+  "description": "guardmeerkat: check skills, plugins and MCP configs when they are installed or changed, and stop a tool call that carries a planted canary key or sends out a secret the agent just read (offline, no secret is stored)",
   "hooks": {
     "SessionStart": [
       {
         "matcher": "startup",
         "hooks": [
-          {
-            "type": "command",
-            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/skills/guardmeerkat/scripts/watch.py\" --hook",
-            "timeout": 30
-          }
+          { "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/skills/guardmeerkat/scripts/watch.py\" --hook", "timeout": 30 }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          { "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/skills/guardmeerkat/scripts/canary.py\" --hook", "timeout": 5 }
+        ]
+      },
+      {
+        "matcher": "Bash|WebFetch|WebSearch|mcp__.*",
+        "hooks": [
+          { "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/skills/guardmeerkat/scripts/sentry.py\" --hook", "timeout": 5 }
         ]
       }
     ],
@@ -17,33 +27,13 @@
       {
         "matcher": "Bash",
         "hooks": [
-          {
-            "type": "command",
-            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/skills/guardmeerkat/scripts/watch.py\" --hook",
-            "timeout": 30
-          }
+          { "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/skills/guardmeerkat/scripts/watch.py\" --hook", "timeout": 30 }
         ]
       },
       {
         "matcher": "Read|Grep|Bash|WebFetch|WebSearch|mcp__.*",
         "hooks": [
-          {
-            "type": "command",
-            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/skills/guardmeerkat/scripts/sentry.py\" --hook",
-            "timeout": 5
-          }
-        ]
-      }
-    ],
-    "PreToolUse": [
-      {
-        "matcher": "Bash|WebFetch|WebSearch|mcp__.*",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/skills/guardmeerkat/scripts/sentry.py\" --hook",
-            "timeout": 5
-          }
+          { "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/skills/guardmeerkat/scripts/sentry.py\" --hook", "timeout": 5 }
         ]
       }
     ]

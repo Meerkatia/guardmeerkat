@@ -29,8 +29,15 @@ inputs:
       `permissions: pull-requests: write`. Pull requests from forks get a read-only token, so there
       the comment is skipped with a warning and the run summary still has the report.
     default: "false"
+  agent-settings:
+    description: >-
+      On pull requests, point out changes to the files that make an AI assistant or an editor run
+      code by itself (.claude/settings.json hooks, .mcp.json, Cursor rules, .vscode/tasks.json and
+      the like). "warn" lists them as warnings and fails only when the check confirms a problem,
+      "fail" fails on any such change, "off" skips the check.
+    default: warn
   github-token:
-    description: Token for the pull request comment
+    description: Token for the pull request comment and for listing a pull request's files
     default: ${{ github.token }}
 runs:
   using: composite
@@ -43,6 +50,7 @@ runs:
         GM_SARIF: ${{ inputs.sarif }}
         GM_DIFF: ${{ inputs.diff }}
         GM_COMMENT: ${{ inputs.comment }}
+        GM_AGENT: ${{ inputs.agent-settings }}
         GM_BASE_SHA: ${{ github.event.pull_request.base.sha }}
         GM_PR: ${{ github.event.pull_request.number }}
         GM_REPO: ${{ github.repository }}
@@ -77,5 +85,9 @@ runs:
         if [ "$GM_COMMENT" = "true" ] && [ -n "$GM_PR" ] && [ -s "$RUNNER_TEMP/guardmeerkat.md" ]; then
           python3 "$GM_ROOT/tools/pr-comment.py" "$GM_REPO" "$GM_PR" "$RUNNER_TEMP/guardmeerkat.md" \
             || echo "::warning::guardmeerkat: could not post the pull request comment (fork pull request, or missing pull-requests: write)"
+        fi
+        if [ -n "$GM_PR" ] && [ "$GM_AGENT" != "off" ]; then
+          python3 "$GM_ROOT/tools/agent-settings.py" "$GM_PATH" "$GM_AGENT" --base "$GM_BASE_SHA" --repo "$GM_REPO" --pr "$GM_PR" \
+            || { if [ "$code" = 0 ]; then code=1; fi; }
         fi
         exit "$code"

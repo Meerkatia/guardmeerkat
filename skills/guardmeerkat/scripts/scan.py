@@ -29,7 +29,7 @@ import subprocess
 import sys
 from dataclasses import dataclass, asdict, field
 
-VERSION = "0.8.1"
+VERSION = "0.9.0"
 
 SKIP_DIRS = {
     ".git", "node_modules", "dist", "build", ".next", ".nuxt", ".svelte-kit", ".output",
@@ -1229,6 +1229,61 @@ def scan(root: str) -> tuple[list[Finding], dict]:
                     "The response copies whatever Origin the request sent and allows cookies, so any website can make logged-in requests to your API on behalf of your users.",
                     "Compare the origin with a fixed list of your own sites before echoing it.")
 
+        # PF038-PF042: the shortcuts an attack agent tries first, because they worked in real intrusions.
+        if not ex and low.endswith(JS_EXT + (".py",)):
+            limited = re.search(r"(?i)rate.?limit|\blimiter\b|throttl|slowapi", tcode)
+            # PF038: a request limit counted per address, where the address is whatever the request says it is
+            m = limited and re.search(r"(?i)headers(?:\(\))?\s*(?:\.get\(\s*|\[\s*)[\"'](?:x-forwarded-for|x-real-ip|x-client-ip|true-client-ip)[\"']"
+                                      r"|[\"']trust proxy[\"']\s*,\s*true\b|\.headers\.x_forwarded_for\b|HTTP_X_FORWARDED[_]FOR", tcode)
+            # Code that reasons about which proxy wrote the header, or takes the last hop, has already dealt with this.
+            if m and not re.search(r"(?i)trusted|trust_?prox|x-vercel-forwarded-for|cf-connecting-ip|fly-client-ip|length\s*-\s*1|\.at\(\s*-1\s*\)|\.pop\(\)|\[-1\]|rightmost|spoof|falsific", t):
+                m = re.search(re.escape(m.group(0)), t) or m
+                add("PF038", "Request limit is counted per address, and the address comes from a header the sender can set", "medium", "needs_validation",
+                    rel, line_of(t, m.start()),
+                    "A caller who sends a new X-Forwarded-For value with each request is a new visitor every time, so the limit never applies. "
+                    "A rate limiter fell to exactly this in a reported AI-driven intrusion.",
+                    "Count per signed-in user where you can. For the address, use the value your host sets (`request.ip`, or the last hop your own proxy added), "
+                    "never the raw header. On Express, set `trust proxy` to the number of proxies in front of you, not `true`.")
+            # PF039: a check that steps aside for a User-Agent
+            for m in re.finditer(r"(?is)\bif\s*\(([^{};]{0,200}?(?:user-?agent|\bua\b)[^{};]{0,200}?)\)\s*\{?\s*(?:return\s+(?:next\s*\(\s*\)|NextResponse\.next\s*\()|next\s*\(\s*\))"
+                                 r"|\bskip\s*:\s*(?:async\s*)?\(?[\w\s,]*\)?\s*=>[^\n]{0,200}user-?agent", tcode):
+                if not re.search(r"(?i)rate.?limit|\blimiter\b|throttl|auth|session|token|waf|firewall|block|protect|middleware", tcode + low):
+                    continue  # nothing here to be let through
+                if re.search(r"(?i)\b(?:block|deny|bad|banned|blacklist)", m.group(0)) and "!" in m.group(0):
+                    continue  # lets through whoever is NOT on a block list
+                m2 = re.search(re.escape(m.group(0)[:60]), t) or m
+                add("PF039", "A check is skipped for requests with a certain User-Agent", "medium", "needs_validation", rel, line_of(t, m2.start()),
+                    "The User-Agent is text the sender types. Anyone who copies the exempt name (a monitoring bot, a payment provider) walks past the check; "
+                    "an exemption like this became the way into internal tools in a reported intrusion.",
+                    "Recognise trusted callers by something they cannot copy: a signed request, a secret header, or the provider's published addresses.")
+                break
+            # PF041: the API hands out its own map
+            for m in re.finditer(r"\b(introspection|playground|graphiql)\s*:\s*true\b", tcode):
+                m2 = re.search(re.escape(m.group(0)), t)  # comments are cut out of tcode, so its line numbers are not the file's
+                if m2 and re.search(r"(?i)graphql|apollo|yoga|mercurius", tcode) and not re.search(r"NODE_ENV|isDev|isProd|__DEV__|development|production", line_text(t, line_of(t, m2.start()))):
+                    add("PF041", f"GraphQL `{m.group(1)}` is switched on for every environment", "medium", "needs_validation", rel, line_of(t, m2.start()),
+                        "Anyone can download the full list of queries, mutations and fields, including the ones your pages never show. Attack tools ask for it first.",
+                        "Turn it on only outside production: `introspection: process.env.NODE_ENV !== 'production'`.")
+                    break
+            # PF042: sign-in or reset answers differently for an address that has no account
+            if re.search(r"(?i)log-?_?in|sign-?_?in|auth|forgot|reset|password", low):
+                m = re.search(r"(?i)[\"'`](?:[^\"'`\n]{0,40}\b(?:user|account|e-?mail)\b[^\"'`\n]{0,30}\b(?:not found|does(?:n't| not) exist|not registered|no such|unknown)\b[^\"'`\n]{0,20}"
+                              r"|no (?:user|account)\b[^\"'`\n]{0,40}(?:found|with (?:that|this) e-?mail)[^\"'`\n]{0,20})[\"'`]", tcode)
+                if m and re.search(r"(?i)passw|reset|otp|sign.?in|log.?in", tcode):
+                    m2 = re.search(re.escape(m.group(0)), t) or m
+                    add("PF042", "Sign-in or password reset says whether an account exists", "low", "needs_validation", rel, line_of(t, m2.start()),
+                        "The different answer lets a caller sort a list of addresses into customers and strangers, then try passwords only on the real ones.",
+                        "Give one answer for both cases: \"wrong email or password\", and for resets \"if that address has an account, we sent a link\".")
+        # PF040: source maps published with the site
+        if not ex and re.match(r"(?:next|vite|nuxt|astro|svelte)\.config\.", os.path.basename(low)):
+            m = re.search(r"productionBrowserSourceMaps\s*:\s*true\b|\bsourcemap\s*:\s*(?:true\b|[\"']inline[\"'])", tcode)
+            if m:
+                m2 = re.search(re.escape(m.group(0)), t) or m
+                add("PF040", "Source maps are built into the published site", "low", "needs_validation", rel, line_of(t, m2.start()),
+                    "A source map gives back your original files, comments and all. Attack tools read them to list every API route and hidden page.",
+                    "Turn it off, or use `sourcemap: 'hidden'` and upload the maps to your error tracker without serving them. "
+                    "`guardmeerkat live` shows whether your deployed site serves them.")
+
         # PF026: the browser tells the server what to charge
         if not ex and not client and low.endswith((".ts", ".tsx", ".js", ".mjs")) and re.search(r"unit_amount|paymentIntents\.create|payment_intents", tcode):
             from_body = set()
@@ -1732,7 +1787,7 @@ def scan(root: str) -> tuple[list[Finding], dict]:
     # The same finding in many files (a course repo with twenty settings.py) is one thing to fix, not twenty.
     groups: dict = {}
     for f in findings:
-        if f.rule in ("PF012", "PF016", "PF017", "PF018"):
+        if f.rule in ("PF012", "PF016", "PF017", "PF018", "PF038"):
             groups.setdefault((f.rule, f.title, f.confidence), []).append(f)
     for (rule, title, conf), fs in groups.items():
         if len(fs) > 3:

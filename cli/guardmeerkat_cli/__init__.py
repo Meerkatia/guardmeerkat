@@ -17,6 +17,7 @@ COMMANDS = {
     "skills": ("skillscan.py", "check skills, plugins and MCP configs, installed or in a folder"),
     "watch": ("watch.py", "check only the skills, plugins and MCP configs that changed"),
     "sentry": ("sentry.py", "stop a tool call that sends out a secret the agent just read (hook, --replay, --log)"),
+    "canary": ("canary.py", "plant a fake key in your env file; a tool call that carries it stops and asks (plant, list, remove, log)"),
     "live": ("liveprobe.py", "read-only check of your own deployed app (needs --i-own-this)"),
     "prove": ("prove.py", "replay a stranger's requests on your local Supabase database, rolled back"),
     "ai": ("ai.py", "run the full check through Claude Code or Codex (check, pr, prove, skills, fix)"),
