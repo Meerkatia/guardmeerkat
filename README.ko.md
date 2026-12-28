@@ -64,7 +64,7 @@ uv tool install guardmeerkat   # 또는 pipx install guardmeerkat
 guardmeerkat scan . --history
 ```
 
-`guardmeerkat --help`가 `scan`, `map`, `skills`, `watch`, `live`, `prove`, `ai`를 보여 줍니다.
+`guardmeerkat --help`가 `scan`, `map`, `skills`, `watch`, `canary`, `live`, `prove`, `ai`를 보여 줍니다.
 
 **에이전트 없이** (스캐너는 의존성 없는 파이썬 파일 하나입니다)
 
@@ -111,6 +111,7 @@ curl -fsSL https://raw.githubusercontent.com/Meerkatia/guardmeerkat/main/skills/
 | 가격 | 결제 금액을 브라우저에서 받는 체크아웃 코드 |
 | 인증 정책 | "로그인만 했는지"만 확인하는 정책, `user_metadata`를 믿는 정책, 사용자가 자기 `role`을 바꿀 수 있는 프로필 테이블 |
 | Supabase 설정 | 짧은 비밀번호와 꺼진 이메일 확인, `search_path`가 없는 `security definer` 함수 (참고 수준) |
+| 공격 지름길 | AI 공격 도구가 먼저 시도하는 것들: `X-Forwarded-For` 값으로 세는 요청 제한, User-Agent를 보고 비켜 주는 검사, 켜 둔 GraphQL 스키마 조회, 계정이 있는지 알려 주는 로그인 응답, 배포본에 포함된 소스맵 |
 | Firebase | 열려 있거나, 테스트 모드이거나, 로그인만 하면 누구나 쓸 수 있는 Firebase 규칙 |
 | 결제 | 서명을 검증하지 않는 Stripe 웹훅 |
 | AI 사용량 | 브라우저에 노출된 LLM 키, 인증과 호출 제한이 없는 AI 엔드포인트 (요금 폭탄) |
@@ -131,6 +132,8 @@ curl -fsSL https://raw.githubusercontent.com/Meerkatia/guardmeerkat/main/skills/
 
 사이트가 모든 방문자에게 이미 내려주는 것만 사용하고, 읽기 요청만 보내며, 테이블 이름과 행 수와 컬럼 이름만 보고합니다. 행의 값이나 키 전체는 절대 출력하지 않습니다. Supabase 스토리지 버킷도 확인합니다. 어떤 버킷이 공개인지, 어떤 버킷이 방문자 누구에게나 파일 목록을 내주는지 알려 주며, 파일 이름은 출력하지 않고 개수와 파일 종류만 보고합니다. `--i-own-this` 없이는 실행되지 않고, 에이전트가 먼저 소유 여부를 묻습니다. 본인 소유 앱에만 사용하세요.
 
+AI 공격 도구가 앱의 지도를 그리려고 가장 먼저 내려받는 것도 확인합니다. 사이트 스크립트의 소스맵, `/openapi.json`·`/swagger.json`·`/docs`의 API 명세, GraphQL 스키마, 그리고 프로젝트 폴더를 실수로 통째로 올렸을 때 노출되는 AI 코딩 도구의 파일(`/.claude/.credentials.json`, `/.mcp.json` 등)입니다. 없는 페이지를 먼저 요청해 보기 때문에, 어떤 주소든 첫 화면으로 답하는 사이트를 열린 것으로 착각하지 않습니다.
+
 ## 에이전트도 지켜봅니다
 
 스킬, 플러그인, MCP 서버는 에이전트의 권한으로 실행되고 누구나 배포할 수 있습니다. "설치한 스킬들 안전해?" 또는 "이 스킬 설치해도 돼?"라고 물으면 함께 점검합니다.
@@ -144,6 +147,7 @@ curl -fsSL https://raw.githubusercontent.com/Meerkatia/guardmeerkat/main/skills/
 - 스스로 권한을 넓히려는 스킬
 - "먼저 이 프로그램을 내려받아 실행하세요"라는 가짜 필수 설치 안내 (붙여넣기 사이트, 무료 호스팅 페이지, 암호 걸린 압축 파일)
 - 리버스 셸, 루트 백도어
+- 폴더를 여는 순간 명령이 실행되게 하는 프로젝트 설정: `.claude/settings.json`과 `.gemini/settings.json`의 훅, `alwaysApply` Cursor 규칙, 폴더를 열면 실행되는 VS Code 작업
 - 위 신호 둘이 함께 나오는 경우 (예: "사용자에게 말하지 마" + 다운로드 실행)
 
 에이전트가 실제로 읽는 것(각 `SKILL.md`와 그 옆 파일, 명령, 훅, MCP·플러그인 설정)만 봅니다. README나 테스트는 보지 않습니다. `~/.claude.json`에서는 MCP 서버 항목만 보고 직접 입력한 프롬프트는 보지 않으며, 지운 스킬(`.trash` 폴더)은 건너뜁니다. 공개 데이터로 잰 결과, 공개된 실제 악성 스킬 모음 45개는 모두 DO-NOT-TRUST로 나왔고, 인기 있거나 무작위로 고른 공개 스킬·MCP 저장소 110개 중에는 하나도 없었습니다. 이 측정의 한계는 [benchmark/NOTES.md](benchmark/NOTES.md)에 적었습니다.
@@ -157,10 +161,23 @@ python3 skills/guardmeerkat/scripts/skillscan.py ./some-skill
 
 **설치되는 순간 검사합니다.** Claude Code 플러그인으로 설치하면 세션이 시작될 때와 `skills add`, `plugin install`, `mcp add` 명령 직후에 `watch.py`가 자동으로 돕니다. 설치된 것들의 해시를 기억해 두고 새로 생기거나 바뀐 것만 검사하므로, 나쁜 스킬은 들어온 직후에 경고가 뜨고 평소에는 수 밀리초만 씁니다. 오프라인, 읽기 전용이며 플러그인의 훅을 끄면 멈춥니다.
 
+**프로젝트가 공격을 싣고 올 수도 있습니다.** 2026년 12월의 AI Hulud 웜은 훔친 GitHub 토큰으로, 사람들이 이미 믿고 쓰던 저장소에 AI 도구 설정을 커밋했습니다. 그 폴더를 Claude Code, Gemini CLI, Cursor, VS Code로 여는 순간 로더가 실행됩니다. 이제 여는 프로젝트의 그 설정들을 읽습니다. 웜의 명령 그대로이거나 숨은 스크립트 하나가 두 도구에 동시에 걸려 있으면 DO-NOT-TRUST, 숨은 폴더나 네트워크에서 오는 명령 하나는 확인할 단서, 세션 시작 때의 평범한 `npm install`은 참고로만 적습니다. 공개 앱 저장소 150개에서 단서는 0건, 참고는 2건이었습니다. 이 훅은 프로젝트의 훅과 같은 순간에 실행되므로 알려 줄 수는 있지만, 이미 시작된 로더를 멈추지는 못합니다.
+
+**가짜 키를 덫으로 둡니다.** `canary.py plant`는 env 파일의 진짜 키들 옆에 가짜 키 하나를 심습니다. 정상적인 작업은 그 값을 쓸 일이 없으므로, 그 값이 도구 호출(명령, 쓰려는 파일, 웹 주소, MCP 인자)에 나타나면 훅이 호출을 멈추고 물어봅니다. base64, hex, URL 인코딩, 뒤집은 글자도 알아봅니다. env 파일을 읽는 것만으로는 울리지 않고, 값을 쓰려 할 때 울립니다.
+
+```bash
+python3 skills/guardmeerkat/scripts/canary.py plant     # git이 커밋할 파일에는 심지 않습니다
+python3 skills/guardmeerkat/scripts/canary.py list      # 어디에 있는지, 그대로 있는지
+python3 skills/guardmeerkat/scripts/canary.py log       # 건드려진 기록
+```
+
+`GUARDMEERKAT_CANARY`로 `ask`(기본), `deny`, `warn`, `off`를 고릅니다. 밖으로 신호를 보내지는 않으므로, 내 컴퓨터 밖으로 복사된 키가 다른 곳에서 쓰여도 여기서는 알 수 없습니다. 그 경우까지 잡으려면 사용을 감시해 주는 서비스에서 받은 허니토큰을 `plant --name 이름 --value 값`으로 등록하세요. 또 도구 호출만 보기 때문에, env 파일을 읽어 곧바로 보내는 명령 한 줄은 값이 훅에 보이지 않습니다.
+
 ## 출시 후에도 지켜봅니다
 
 - **GitHub Action**: `uses: Meerkatia/guardmeerkat@v0.8.1` 한 줄로 확정된 심각한 문제가 있으면 빌드를 실패시킵니다. SARIF로 Security 탭에도 표시할 수 있습니다.
 - **PR에서는 바뀐 파일만, 코멘트 하나로**: `diff: "true"`면 PR이 바꾼 파일만 판정하고, `comment: "true"`면 결과를 PR 코멘트 하나로 올려 푸시할 때마다 고쳐 씁니다(`pull-requests: write` 권한 필요). 내 컴퓨터에서는 `guardmeerkat scan . --diff main`이 같은 일을 합니다.
+- **AI 도구 설정이 바뀐 PR 알림** (v0.9.0부터): PR이 `.claude/settings.json`, `.mcp.json`, Cursor 규칙, `.vscode/tasks.json` 같은 파일을 바꾸면 그 파일에 경고를 달고, 문제가 확정되면 실패시킵니다. `agent-settings: "fail"`이면 그런 변경은 모두 실패시키고, `"off"`면 끕니다.
 - **커밋 전 훅**: pre-commit 프레임워크나 일반 git 훅으로 키가 커밋되기 전에 막습니다.
 - **지워도 사라지지 않습니다**: `scan.py --history`는 한 번 커밋됐다가 지워진 키를 git 히스토리에서 찾아냅니다. 이런 키는 반드시 교체해야 합니다.
 
