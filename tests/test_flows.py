@@ -163,6 +163,50 @@ class LogicTests(unittest.TestCase):
         self.assertEqual(scan({"src/tools.ts": t % ("", "")}), {("PF047", "high")})
         self.assertEqual(scan({"src/tools.ts": t % (" and customer_id = $2", ", user.id")}), set())
 
+    def test_nosql_injection(self):
+        m = "import mongo from 'mongodb';\n"
+        h = m + "export default async function handler(req, res) {\n  const { email, password } = req.body;\n  const user = await users.findOne({ email, password%s });\n  res.json(user);\n}\n"
+        self.assertIn(("PF052", "high"), scan({"pages/api/enter.js": h % ""}))
+        self.assertNotIn("PF052", {x for x, _ in scan({"pages/api/enter.js": h % ": String(password)"})})
+        self.assertNotIn("PF052", {x for x, _ in scan({"pages/api/enter.js": (h % "").replace("  const user", "  if (typeof password !== 'string') return res.end();\n  const user")})})
+        w = m + "export default async function handler(req, res) {\n  res.json(await posts.find(%s).toArray());\n}\n"
+        self.assertIn(("PF052", "high"), scan({"pages/api/find.js": w % "req.body"}))
+        self.assertIn(("PF052", "high"), scan({"pages/api/find.js": w % "JSON.parse(req.query.filter)"}))
+        self.assertNotIn("PF052", {x for x, _ in scan({"pages/api/find.js": w % "{ tag: 'news' }"})})
+
+    def test_cookie_a_script_can_read(self):
+        c = "import express from 'express';\nconst app = express();\napp.post('/enter', (req, res) => {\n  res.cookie('session_token', make()%s);\n  res.end();\n});\n"
+        self.assertEqual(scan({"src/a.js": c % ""}), {("PF053", "medium")})
+        self.assertEqual(scan({"src/a.js": c % ", { httpOnly: false }"}), {("PF053", "medium")})
+        for ok in (", { httpOnly: true, secure: true }", ", cookieOptions", ", { ...base, maxAge: 9 }", ", options()"):
+            self.assertEqual(scan({"src/a.js": c % ok}), set(), ok)
+        self.assertEqual(scan({"src/a.js": (c % "").replace("session_token", "csrf_token")}), set())
+
+    def test_fast_password_hash_and_predictable_token(self):
+        h = "import crypto from 'crypto';\nexport const h = (password) => crypto.createHash('%s').update(%s).digest('hex');\n"
+        self.assertEqual(scan({"src/h.js": h % ("md5", "password")}), {("PF054", "medium")})
+        self.assertEqual(scan({"src/h.js": h % ("sha256", "fileBody")}), set())
+        self.assertEqual(scan({"src/t.js": "const resetToken = Math.random().toString(36);\n"}), {("PF054", "medium")})
+        self.assertEqual(scan({"src/t.js": "const color = Math.random();\nconst resetToken = crypto.randomUUID();\n"}), set())
+
+    def test_page_that_fetches_or_redirects_on_the_server(self):
+        p = "export default function P() { return null }\nexport async function getServerSideProps({ query }) {\n  const to = typeof query.to === 'string' ? query.to : '/';\n  %s\n}\n"
+        self.assertEqual(scan({"pages/go.js": p % "return { redirect: { destination: to, permanent: false } };"}), {("PF049", "low")})
+        self.assertEqual(scan({"pages/go.js": p % "return { redirect: { destination: '/home', permanent: false } };"}), set())
+        self.assertEqual(scan({"pages/go.js": p.replace("to", "url") % "return { props: { a: await (await fetch(url)).text() } };"}), {("PF035", "high")})
+
+    def test_sql_quotes_around_a_value_and_exec_of_a_database(self):
+        self.assertEqual(scan({"src/s.js": "export const f = (db, q) => db.prepare(`SELECT id FROM p WHERE name LIKE '%${q}%'`).all();\n"}), {("PF011", "high")})
+        self.assertEqual(scan({"src/s.js": "export const f = (db, q) => db.prepare(`SELECT id FROM p WHERE name LIKE ?`).all(q);\n"}), set())
+        e = "export default async function handler(req, res) {\n  const { body } = req.body;\n  await db.exec(`INSERT INTO n VALUES ('${body}')`);\n  res.end();\n}\n"
+        self.assertNotIn("PF033", {x for x, _ in scan({"pages/api/n.js": e})})
+        self.assertIn("PF011", {x for x, _ in scan({"pages/api/n.js": e})})
+
+    def test_unpacking_what_the_client_sends(self):
+        y = "import yaml\nfrom flask import Flask, request\napp = Flask(__name__)\n@app.route('/import', methods=['POST'])\ndef imp():\n    return str(yaml.load(request.data, Loader=yaml.%s))\n"
+        self.assertEqual(scan({"app.py": y % "Loader"}), {("PF033", "critical")})
+        self.assertEqual(scan({"app.py": y % "SafeLoader"}), set())
+
     def test_ai_tool_by_an_id_the_model_fills_in(self):
         tool = "import { tool } from 'ai';\nexport const t = tool({ inputSchema: z.object({ orderId: z.string() }), execute: async ({ orderId }) => prisma.order.update({ where: { id: orderId%s }, data: { s: 1 } }) });\n"
         self.assertEqual(scan({"lib/tools.ts": tool % ""}), {("PF047", "high")})

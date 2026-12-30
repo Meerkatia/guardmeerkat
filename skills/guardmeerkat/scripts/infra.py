@@ -17,6 +17,7 @@ cloud rules use a dedicated tool such as Trivy or Checkov.
   IC010  a firewall rule opens an admin or database port to the whole internet
   IC011  cloud storage or a database is made public
   IC012  Terraform state or a Kubernetes Secret with real values is committed
+  IC013  the base image no longer gets security fixes (a note)
 
 Standard library only, no network.
 """
@@ -29,6 +30,8 @@ import re
 PLACEHOLDER = re.compile(r"x{6,}|your[_\-]?|example|placeholder|dummy|changeme|change[_-]me|<.*?>|\.\.\.|\$\{|\$\(|^\$|^\{\{|^%|todo|replace", re.I)
 SECRET_NAME = re.compile(r"(?i)(?:^|_)(?:SECRET|PASSWORD|PASSWD|PASS|TOKEN|API_?KEY|PRIVATE_?KEY|ACCESS_?KEY|SERVICE_ROLE(?:_KEY)?|CREDENTIALS?|DATABASE_URL|DB_URL|CONNECTION_STRING|DSN|AUTH)(?:$|_)")
 NOT_SECRET_NAME = re.compile(r"(?i)PUBLIC|PUBLISHABLE|ANON|_FILE$|_PATH$|_URL$(?<!DATABASE_URL)(?<!DB_URL)|EXPIR|TTL|ALGORITHM|_NAME$|_ID$|HEADER|ENABLED|TOKEN_TYPE|MAX_TOKENS|TOKENS?_LIMIT|PASS_?THROUGH")
+# the first version that still gets security fixes (endoflife.date, 2026-12)
+END_OF_LIFE = {"node": (22, 0), "python": (3, 11), "php": (8, 2), "ruby": (3, 3), "golang": (1, 26)}
 DB_IMAGE = re.compile(r"(?i)\b(postgres|postgis|timescale|pgvector|mysql|mariadb|mongo|redis|valkey|keydb|memcached|elasticsearch|opensearch|clickhouse|couchdb|cassandra|neo4j|rabbitmq|minio|qdrant|weaviate|milvus|influxdb|meilisearch|typesense)")
 DB_PORTS = {"5432", "3306", "27017", "6379", "11211", "9200", "9300", "8123", "9000", "5984", "9042", "7687", "7474", "5672", "15672", "6333", "8086", "7700", "8108", "1433", "2375"}
 ADMIN_PORTS = {22: "SSH", 3389: "Remote Desktop", 3306: "MySQL", 5432: "PostgreSQL", 27017: "MongoDB", 6379: "Redis", 9200: "Elasticsearch", 1433: "SQL Server",
@@ -111,6 +114,11 @@ def dockerfile(rel: str, t: str, contents: dict, out: list) -> None:
         users = [re.match(r"\s*USER\s+(\S+)", l, re.I) for l in last]
         users = [u.group(1) for u in users if u]
         base = re.match(r"\s*FROM\s+(?:--\S+\s+)*(\S+)", last[0], re.I).group(1).lower()
+        old = re.match(r"(?:\S*/)?(node|python|php|ruby|golang):v?(\d+)(?:\.(\d+))?", base)
+        if old and (int(old.group(2)), int(old.group(3) or 99)) < END_OF_LIFE[old.group(1)]:
+            out.append(("IC013", f"The base image `{old.group(0)}` no longer gets security fixes", "low", "needs_validation", rel, at(last[0].strip()[:20]) if last[0].strip() else 1,
+                        "Holes found in it from now on stay open in your container.",
+                        "Move to a version that is still supported, and rebuild the image from time to time."))
         runs = any(re.match(r"\s*(?:CMD|ENTRYPOINT)\b", l, re.I) for l in last)
         if runs and (not users or users[-1].split(":")[0] in ("root", "0")) and not re.search(r"nonroot|distroless|unprivileged|rootless|chainguard|scratch|bitnami", base):
             out.append(("IC003", "The container runs as root", "low", "needs_validation", rel, at(last[0].strip()[:20]) if last[0].strip() else 1,

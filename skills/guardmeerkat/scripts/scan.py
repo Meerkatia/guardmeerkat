@@ -599,7 +599,13 @@ class Server:
         if m:
             d = re.search(r"export\s+default\s+", t)
             if d:
-                self.routes.append(Route("ANY", "/" + m.group(1), rel, line_of(t, d.start()), "", t, self._deep(rel, t), rel, line_of(t, d.start())))
+                self.routes.append(Route("ANY", "/" + m.group(1), rel, line_of(t, d.start()), "", t, self._deep(rel, t), rel, 1))
+            return
+        m = re.search(r"(?:^|/)pages/(.*)\.(?:tsx?|jsx?)$", rel)
+        d = m and re.search(r"(?m)^export\s+(?:async\s+function|function|const)\s+getServerSideProps\b", t)
+        if d:
+            body = block_from(t, d.start())
+            self.routes.append(Route("GET", "/" + m.group(1), rel, line_of(t, d.start()), "", body, self._deep(rel, body), rel, line_of(t, d.start())))
             return
         if re.match(r"\s*[\"']use server[\"']", t):
             for f in re.finditer(r"(?m)^export\s+(?:async\s+function\s+(\w+)|const\s+(\w+)\s*=\s*(?:async\s*)?\()", t):
@@ -849,6 +855,9 @@ def request_names(r: Route) -> set[str]:
         out |= {re.split(r"[:=]", p)[-1 if ":" in p and "=" not in p else 0].strip().lstrip(".") for p in names.split(",")}
     out |= set(re.findall(r"(?:const|let|var)\s+(\w+)\s*=\s*(?:String\(|Number\(|parseInt\()?\s*(?:req|request|c\.req)\.(?:body|query|params)\??\.\w+", b))
     out |= set(re.findall(r"(?:const|let|var)\s+(\w+)\s*=\s*(?:String\(|Number\()?\s*(?:\w+\.)*(?:searchParams|formData|form|query)\.get\(", b))
+    # pages/: getServerSideProps({ query }), const to = typeof query.to === 'string' ? query.to : '/'
+    if "getServerSideProps" in b[:200]:
+        out |= set(re.findall(r"(?:const|let|var)\s+(\w+)\s*=\s*[^;\n]*(?<!typeof )\b(?:\w+\.)?(?:query|params)\??\.\w+", b))
     for w in whole:
         out |= set(re.findall(r"(?:const|let|var)\s+(\w+)\s*=\s*(?:String\(|Number\()?\s*" + re.escape(w) + r"\??\.\w+", b))
     if r.file.endswith(".py"):
@@ -923,6 +932,8 @@ def route_leads(contents: dict[str, str]):
             re.search(r"log-?_?in|sign-?_?in|/auth|/token", paths, re.I) is not None or any(SIGNED_IN.search(r.guards) for r in mine))
     unknown_guard = any(re.search(r"\.use\([^)]*(?:auth|protect|jwt|session)", t, re.I) for t in sv.src.values())
     models = "\n".join(t for f, t in contents.items() if re.search(r"schema|model|entit|types|\.prisma$|\.sql$", f, re.I))
+    nested_query = re.search(r"[\"']express[\"']\s*:\s*[\"'][^\w\"']*[1-4]\.", "\n".join(t for f, t in contents.items() if os.path.basename(f) == "package.json")) is not None      # `?a[$ne]=1` becomes an object only there
+    mongo = re.search(r"[\"'](?:mongodb|mongoose)[\"']", "\n".join(contents.values())) is not None and not re.search(r"mongo-sanitize|sanitizeFilter[\"']?\s*[,:]\s*true", "\n".join(contents.values()))
     buckets: dict[tuple, list] = {}
 
     def put(rule, r, sev, title, at=None):
@@ -1037,10 +1048,15 @@ def route_leads(contents: dict[str, str]):
             arg = "(?:" + direct + "".join(r"|\b" + re.escape(v) + r"\b" for v in made) + ")"
             m = re.search(r"(?<![.\w])(?:child_process\.)?(?:exec|execSync|execAsync|execPromise)\(\s*(?:[\"'][^\"'\n]*[\"']\s*\+\s*)?" + arg + r"|\)\.exec(?:Sync)?\(\s*(?:[\"'][^\"'\n]*[\"']\s*\+\s*)?" + arg + r"|\bos\.(?:system|popen)\(\s*" + arg + r"|subprocess\.\w+\(\s*" + arg + r"[^\n]*shell\s*=\s*True", r.own)
         if m:
-            put("PF033", r, "critical", "What the client sends becomes part of a shell command", m.start())
+            called = re.search(r"([\w.]+)\.exec\(", m.group(0) if "." in m.group(0)[:20] else r.own[max(0, m.start() - 30):m.end()])
+            if not (called and called.group(1) != "child_process" and not re.search(r"(?i)ssh|shell|docker|container|util|cp$|process", called.group(1))):    # `db.exec(` runs SQL: PF011 says it
+                put("PF033", r, "critical", "What the client sends becomes part of a shell command", m.start())
         m = re.search(r"(?<![.\w])(?:eval|exec|new\s+Function|vm\.run\w+)\(\s*" + direct + r"\s*[,)]", r.own)
         if m and (r.file.endswith(".py") or not m.group(0).startswith("exec")):
             put("PF033", r, "critical", "What the client sends is run as code", m.start())
+        m = r.file.endswith(".py") and re.search(r"\b(?:yaml\.(?:load|unsafe_load|full_load)|(?:c?[pP]ickle|dill|jsonpickle|marshal)\.(?:loads?|decode))\(\s*(?:base64\.\w+\(\s*)?(?:request\.(?:data|get_data\(\)|files|stream|form|args|cookies)|await\s+\w+\.(?:body|read)\(\)|" + direct + r")[^\n]*", r.own)
+        if m and not re.search(r"SafeLoader|CSafe", m.group(0)):
+            put("PF033", r, "critical", "What the client sends is unpacked in a way that can run code", m.start())
         m = re.search(r"(?:\b(?:res|reply|response)\w*\.(?:sendFile|download)|readFile(?:Sync)?|createReadStream|\bopen|FileResponse|send_file|unlink(?:Sync)?)\s*\(\s*(?:await\s+)?[^;\n]{0,120}?" + direct, r.own)
         assigned = re.search(r"(\w+)\s*=\s*(?:path\.(?:join|resolve)|os\.path\.join)\([^\n;]*" + direct + r"|(\w+)\s*=\s*\w+\s*/\s*" + direct, r.own)
         if not m and assigned:
@@ -1114,11 +1130,37 @@ def route_leads(contents: dict[str, str]):
         if m and not role and not admin:
             put("PF045", r, "high", f"`{m.group(1)}` in the request wins over the one of the signed-in user", m.start())
 
+        # PF052: the client sends an object where the MongoDB query expects a text (`{"$ne": null}` matches every row)
+        if mongo and not r.file.endswith(".py"):
+            numbers = re.findall(r"(\w+)\s*=\s*(?:Number|parseInt|parseFloat)\(", r.own)
+            sent = direct if not numbers else r"(?!(?:" + "|".join(numbers) + r")\b)" + direct
+            m = re.search(r"(?:\$where[\"']?|\$function[\"']?\s*:\s*\{\s*body)\s*:\s*(?:`[^`]*\$\{\s*(?!Number\(|parseInt)[^}]*?" + sent + r"|[\"'][^\"'\n]*[\"']\s*\+\s*" + sent + r"|" + sent + ")", r.own)
+            whole = r"(?:JSON\.parse\(\s*" + direct + r"[^;\n]*\)|(?:" + "|".join(body_names(r)) + r")(?:\??\.\w+)?" + (r"|(?:req|request)\.query" if nested_query else "") + ")"
+            held = "".join("|" + re.escape(v) + r"\b" for v in re.findall(r"(?:const|let|var)\s+(\w+)\s*=\s*" + whole + r"\s*(?:\?\?[^;\n]*|\|\|[^;\n]*)?(?:;|\n|$)", r.own) if v + "." not in names)
+            call = r"\.(?:find|findOne|findOneAnd\w+|count\w*|update(?:One|Many)|replaceOne|delete(?:One|Many)|aggregate)\(\s*"
+            m = m or re.search(call + "(?:" + whole + held + r")\s*(?:\?\?[^,)]*)?[,)]|" + call + r"\{[^{}]*\.\.\.\s*(?:" + whole + r")\s*[,}]|\$match[\"']?\s*:\s*" + whole + r"\s*(?:\?\?[^,}]*(?:\{\})?)?\s*[,}]", r.own)
+            loose = m is not None
+            secret = r"(?:password|passphrase|pass|passcode|pin|otp|code|token|\w+(?:Token|Code|Pin|Otp))"
+            if not m:
+                for x in re.finditer(r"\.(?:findOne|find|findOneAnd\w+|countDocuments|updateOne|deleteOne)\(\s*\{([^{}]*)\}", r.own):
+                    for f in split_args("(" + x.group(1) + ")", 0)[0]:
+                        k = re.fullmatch(r"\s*[\"']?(" + secret + r")[\"']?\s*(?::\s*(.+?))?\s*", f, re.S)
+                        v = (k.group(2) or k.group(1)) if k else ""
+                        # only what arrives as JSON can be an object; a path segment is always text
+                        if not v or not re.fullmatch(direct, v) or not re.search(r"\bbody\b|\bjson\(|readBody", r.own):
+                            continue
+                        n = re.escape(re.split(r"\W+", v)[-1])
+                        if re.search(r"(?:params|searchParams|\bquery)\b[^\n;]*\b" + n + r"\b|\b" + n + r"\b[^\n;]*=[^\n;]*(?:params|searchParams|\.query)\b|typeof\s+(?:\w+\??\.)*" + n + r"\b|(?:String|createHash|\w*[hH]ash\w*|Number|parseInt)\([^)\n]*\b" + n + r"\b|\b" + n + r"\??\.(?:trim|toString|toLowerCase|toUpperCase)\(|\b" + n + r"\s*=\s*(?:String|Number)\(", r.own):
+                            continue
+                        m = x
+            if m and not re.search(r"\.(?:safe)?[pP]arse(?:Async)?\((?!\s*(?:req|request)\.(?:query|cookies|headers|body))|Joi|\.validate\w*\(|sanitiz|isString|validationResult|\bz\.|yup|zod|ajv" + (r"|typeof\s|\bString\(" if loose else ""), r.own + r.guards):
+                put("PF052", r, "high", "What the client sends can change the meaning of a MongoDB query", m.start())
+
         # PF049: the address to go to next comes from the link
         src = direct
         for v in re.findall(r"(?:const|let|var)?\s*(\w+)\s*=\s*(?:(?:req|request)\.(?:query|body|args|GET|POST|values)\b[^\n;]*)", r.own):
             src = src[:-1] + r"|\b" + re.escape(v) + r"\b)"
-        m = re.search(r"\b(?:res|reply|response|c|NextResponse|Response)\.redirect\(\s*(?:\d+\s*,\s*)?" + src + r"\s*[,)|?]|(?<![.\w])(?:redirect|HttpResponseRedirect|RedirectResponse)\(\s*(?:url\s*=\s*)?" + src + r"\s*[,)|?]", r.own)
+        m = re.search(r"\b(?:res|reply|response|c|NextResponse|Response)\.redirect\(\s*(?:\d+\s*,\s*)?" + src + r"\s*[,)|?]|\bredirect\s*:\s*\{[^{}]*\bdestination\s*:\s*" + src + r"\s*[,)|?]|(?<![.\w])(?:redirect|HttpResponseRedirect|RedirectResponse)\(\s*(?:url\s*=\s*)?" + src + r"\s*[,)|?]", r.own)
         if m and not re.search(r"startsWith\(|startswith\(|url_has_allowed_host|is_safe_url|allowed|safe\w*(?:Url|Redirect|Path|Next)|\.origin\b|\.host(?:name)?\b|netloc|whitelist|sanitiz", body, re.I) and not re.search(r"\bid\b|slug|code\b|short", m.group(0), re.I):
             put("PF049", r, "low", "The address to go to next is taken from the request", m.start())
 
@@ -1178,6 +1220,8 @@ def route_leads(contents: dict[str, str]):
                   "Ask who is calling as the first line (`const user = await requireAdmin()`), or use the client that carries the user's session."),
         "PF044": ("Anyone who knows the address can send a made-up \"payment succeeded\" and get for free what you sell.",
                   "Check the sender's signature over the raw body before acting, or ask the payment service for the payment again and trust only that answer."),
+        "PF052": ("JSON can carry an object where you expect a text. `{\"$ne\": null}` as a password or a reset code matches every row, so a stranger signs in without knowing it.",
+                  "Turn the value into text first (`String(code)`), or check the body with a schema (`z.string()`), and never pass the body itself as the filter. In Mongoose, set `sanitizeFilter: true`."),
         "PF049": ("A link to your own site can send people on to a copy of it that asks for their password.",
                   "Accept only a path on your own site: it starts with one `/` and not with `//`."),
         "PF050": ("Whoever calls this gets the keys that sign sessions or open the database, and can then act as any user.",
@@ -1208,7 +1252,7 @@ def route_leads(contents: dict[str, str]):
         hits.sort(key=lambda h: h[0].line)
         r = hits[0][0]
         label = [f"{h[0].method} {h[0].path}" if h[0].method != "ACTION" else h[0].path for h in hits]
-        if rule in ("PF011", "PF026", "PF032", "PF033", "PF034", "PF035", "PF044", "PF045", "PF046", "PF048", "PF049", "PF050"):
+        if rule in ("PF011", "PF026", "PF032", "PF033", "PF034", "PF035", "PF044", "PF045", "PF046", "PF048", "PF049", "PF050", "PF052"):
             file, line = r.where or file, hits[0][1]
         else:
             line = r.line
@@ -1414,6 +1458,7 @@ def scan(root: str) -> tuple[list[Finding], dict]:
         if not ex and not low.endswith((".md", ".json")):
             for m in re.finditer(r"(\$queryRawUnsafe|\$executeRawUnsafe|sql\.raw|\.raw)\s*\(\s*`[^`]*\$\{|"
                                  r"\.(?:query|execute)\s*\(\s*`[^`]*\$\{|"
+                                 r"\.(?:prepare|exec|all|get|run)\s*\(\s*`\s*(?i:select|insert|update|delete)\b[^`]*'%?\$\{|"
                                  r"\.(?:execute|executescript)\s*\(\s*f[\"'][^\"']*\{|"
                                  r"\.(?:execute)\s*\(\s*[\"'][^\"']*[\"']\s*(?:%|\+)\s*\w|"
                                  r"\$(?:queryRawUnsafe|executeRawUnsafe)\s*\(\s*(?:[\"'][^\"']*[\"']\s*\+|[A-Za-z_]\w*\s*[,)])", t):
@@ -1587,6 +1632,37 @@ def scan(root: str) -> tuple[list[Finding], dict]:
                         "Anyone can download the full list of queries, mutations and fields, including the ones your pages never show. Attack tools ask for it first.",
                         "Turn it on only outside production: `introspection: process.env.NODE_ENV !== 'production'`.")
                     break
+            # PF053: the cookie that says who you are can be read by any script on the page
+            for m in re.finditer(r"(?i)(?:\.cookie|cookies(?:\(\))?\)?\.set|\bsetCookie)\(\s*(?:\w+\s*,\s*)?[\"'`]([\w.-]*(?:token|session|sess_?id|\bsid\b|\bauth\b|jwt)[\w.-]*)[\"'`]\s*,|[\"']set-cookie[\"']\s*,\s*\[?\s*[`\"']([\w.-]*(?:token|session|sid|auth|jwt)[\w.-]*)=", tcode):
+                name = m.group(1) or m.group(2)
+                if m.group(2) and not re.match(r"[^`\"'\n]*\$\{|[\"'`]\s*\+", tcode[m.end():]):
+                    continue  # always the same value: it says nothing about who this is
+                if re.search(r"(?i)csrf|xsrf|public|expired?|theme|has_|is_|flag", name) or re.search(r"(?i)[\"']use client[\"']|js-cookie|document\.cookie", t):
+                    continue
+                k = tcode.find("(", m.start())
+                call = tcode[k:split_args(tcode, k)[1]] if m.group(1) else re.split(r"[\n;]\s*\n|\n", tcode[m.start():m.start() + 400])[0]
+                args = split_args(tcode, k)[0] if m.group(1) else []
+                named = re.fullmatch(r"\w+(?:\.\w+)*|\w+\([^()]*\)", args[2].strip()) if len(args) > 2 else None
+                if named or "..." in call or re.search(r"(?i)httponly(?![\"']?\s*:\s*false)", call) or re.search(r"(?i)max-?age[\"']?\s*[:=]\s*(?:0|-1)\b|expires\S*\s*new Date\(0|deleted?\b", call) or (len(args) > 1 and re.fullmatch(r"\s*[\"']{2}\s*", args[1])):
+                    continue
+                m2 = re.search(re.escape(m.group(0)), t) or m
+                add("PF053", f"The sign-in cookie `{name}` can be read by scripts on the page", "medium", "needs_validation", rel, line_of(t, m2.start()),
+                    "One injected script, or one bad package in the page, can send this cookie away and use the account from somewhere else.",
+                    "Set it with `httpOnly: true, secure: true, sameSite: 'lax'`.")
+                break
+            # PF054: passwords kept with a fast hash, sign-in tokens from a predictable source
+            m = re.search(r"createHash\(\s*[\"'](?:md5|sha-?1|sha-?256)[\"']\s*\)\s*\.update\(\s*(?:\w+\.)*(?:plain)?(?:password|passwd|pwd)(?!\w*[hH]ash)\w*\s*[,)+]|hashlib\.(?:md5|sha1|sha256)\(\s*(?:\w+\.)*(?:password|passwd|pwd)\w*\.encode|\bmd5\(\s*(?:\w+\.)*(?:password|passwd|pwd)\w*\s*\)", tcode)
+            if m and not re.search(r"(?i)pwned|hibp|bcrypt\.|argon2|scrypt|pbkdf2", tcode):
+                m2 = re.search(re.escape(m.group(0)), t) or m
+                add("PF054", "Passwords are stored with a fast hash", "medium", "needs_validation", rel, line_of(t, m2.start()),
+                    "A graphics card tries billions of these a second. If the table leaks, most of the passwords are known the same day.",
+                    "Use bcrypt, scrypt or argon2, which are slow on purpose and salt each password.")
+            m = re.search(r"(?i)\b(?:(?:const|let|var)\s+)?\w*(?:session_?token|access_?token|auth_?token|reset_?(?:token|code)|api_?key|session_?id|\botp|verification_?code)\w*\s*[:=]\s*[^;\n]*\b(?:Math\.random\(|random\.(?:randint|choices?|random)\()|function\s+\w*(?:SessionToken|SessionId|AuthToken|ResetToken|ResetCode|ApiKey|Otp)\w*\([^)]*\)[^{]*\{\s*return[^;\n]*Math\.random\(", tcode)
+            if m and not re.search(r"[\"']use client[\"']|localStorage|sessionStorage|SystemRandom", t) and not low.endswith((".tsx", ".jsx", ".vue", ".svelte")):
+                m2 = re.search(re.escape(m.group(0)[:80]), t) or m
+                add("PF054", "A sign-in token or code comes from a predictable random source", "medium", "needs_validation", rel, line_of(t, m2.start()),
+                    "`Math.random()` and Python's `random` are made for games. Someone who sees a few values can work out the next ones.",
+                    "Use `crypto.randomBytes(32).toString('hex')` or `crypto.randomInt(...)`; in Python, the `secrets` module.")
             # PF042: sign-in or reset answers differently for an address that has no account
             if re.search(r"(?i)log-?_?in|sign-?_?in|auth|forgot|reset|password", low):
                 m = re.search(r"(?i)[\"'`](?:[^\"'`\n]{0,40}\b(?:user|account|e-?mail)\b[^\"'`\n]{0,30}\b(?:not found|does(?:n't| not) exist|not registered|no such|unknown)\b[^\"'`\n]{0,20}"
@@ -1641,6 +1717,8 @@ def scan(root: str) -> tuple[list[Finding], dict]:
 
     # PF029 to PF035 (and PF026): what the routes show, on any backend
     for rule, title, sev, rel, ln, why, fix, ev in route_leads(contents):
+        if rule == "PF011" and any(f.rule == rule and f.file == rel and abs(f.line - ln) < 4 for f in findings):
+            continue  # the same query, already reported by its text
         # one entry per rule, file and kind ("read any row" and "change any row" are two things to fix)
         if not any(f.rule == rule and f.file == rel and f.title.split(":")[0] == title.split(":")[0] for f in findings):
             add(rule, title, sev, "needs_validation", rel, ln, why, fix, evidence=ev)

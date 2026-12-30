@@ -32,7 +32,7 @@ def rules(found):
 
 class DockerfileTests(unittest.TestCase):
     def test_secret_in_env_and_copied_env_file(self):
-        code, verdict, found, _ = scan({"Dockerfile": "FROM node:20\nENV NODE_ENV=production PORT=3000\nENV JWT_SECRET=s3cr3t-value-zzz9\nCOPY .env.production .env\nUSER node\nCMD [\"node\", \"x.js\"]\n"})
+        code, verdict, found, _ = scan({"Dockerfile": "FROM node:22\nENV NODE_ENV=production PORT=3000\nENV JWT_SECRET=s3cr3t-value-zzz9\nCOPY .env.production .env\nUSER node\nCMD [\"node\", \"x.js\"]\n"})
         self.assertEqual(found, {("IC001", "high")})
         self.assertEqual((code, verdict), (0, "CHECK"), "a lead asks for a look; it never gives NO-GO by itself")
 
@@ -43,12 +43,12 @@ class DockerfileTests(unittest.TestCase):
         self.assertEqual(scan(dict(files, **{".dockerignore": "node_modules\n"}))[2], {("IC002", "medium")})
 
     def test_root_is_a_note_and_named_users_are_quiet(self):
-        self.assertEqual(scan({"Dockerfile": "FROM node:20 AS build\nRUN npm ci\nFROM node:20-slim\nCOPY --from=build /app /app\nCMD [\"node\", \"x.js\"]\n"})[2], {("IC003", "low")})
-        self.assertEqual(scan({"Dockerfile": "FROM node:20\nCOPY package.json .\nUSER node\nCMD [\"node\", \"x.js\"]\n"})[2], set())
+        self.assertEqual(scan({"Dockerfile": "FROM node:22 AS build\nRUN npm ci\nFROM node:22-slim\nCOPY --from=build /app /app\nCMD [\"node\", \"x.js\"]\n"})[2], {("IC003", "low")})
+        self.assertEqual(scan({"Dockerfile": "FROM node:22\nCOPY package.json .\nUSER node\nCMD [\"node\", \"x.js\"]\n"})[2], set())
         self.assertEqual(scan({"Dockerfile": "FROM gcr.io/distroless/nodejs20:nonroot\nCOPY package.json .\nCMD [\"x.js\"]\n"})[2], set())
 
     def test_build_args_placeholders_and_public_names_are_quiet(self):
-        text = "FROM node:20\nARG NPM_TOKEN\nENV API_KEY=${API_KEY}\nENV NEXT_PUBLIC_SUPABASE_ANON_KEY=abcdefghijklmnop\nENV SECRET_KEY=changeme\nENV TOKEN_EXPIRY_SECONDS=360000000\nCOPY package.json .env.example ./\nUSER node\nCMD [\"node\", \"x.js\"]\n"
+        text = "FROM node:22\nARG NPM_TOKEN\nENV API_KEY=${API_KEY}\nENV NEXT_PUBLIC_SUPABASE_ANON_KEY=abcdefghijklmnop\nENV SECRET_KEY=changeme\nENV TOKEN_EXPIRY_SECONDS=360000000\nCOPY package.json .env.example ./\nUSER node\nCMD [\"node\", \"x.js\"]\n"
         self.assertEqual(scan({"Dockerfile": text})[2], set())
 
 
