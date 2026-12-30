@@ -510,6 +510,8 @@ class Server:
             if len(args) == 1 and args[0] in self._routers(t):
                 continue
             out += args
+        # a function written in place that never turns anybody away (locale, CORS, a view variable) is no guard
+        out = [a for a in out if not re.search(r"=>|\bfunction\b", a[:200]) or re.search(r"\b40[13]\b|[uU]nauthori|[fF]orbidden|redirect\([^)]*(?:log-?_?in|sign-?_?in|auth)|next\(\s*(?:new|err|create)|\bthrow\b", a)]
         return "\n".join(guard_text(a) for a in out if not NEUTRAL.match(a))
 
     def _routers(self, t: str) -> set[str]:
@@ -846,7 +848,7 @@ def request_names(r: Route) -> set[str]:
         out |= set(re.findall(r"(?:const|let|var)\s+(\w+)\s*=\s*(?:String\(|Number\()?\s*" + re.escape(w) + r"\??\.\w+", b))
     if r.file.endswith(".py"):
         out |= {s.split(":")[0].split("=")[0].strip() for s in r.params.split(",") if s.strip() and not re.search(r"Depends|Request\b|Response\b|Session\b|BackgroundTasks|=\s*Security", s)}
-        out |= set(re.findall(r"(\w+)\s*=\s*request\.(?:args|form|json|values|query_params|get_json\(\))(?:\.get\(|\[)", b))
+        out |= set(re.findall(r"(\w+)\s*=\s*request\.(?:args|form|json|values|query_params|get_json\(\)|GET|POST|data)(?:\.get\(|\[)", b))
     if r.method == "ACTION":
         out |= {re.split(r"[:=]", s)[0].strip() for s in r.params.split(",")}
     out |= {x for x in r.inputs.split(",") if x}
@@ -1013,12 +1015,20 @@ def route_leads(contents: dict[str, str]):
         # PF033 to PF035: what the client sent reaches a command, a file path or an outgoing request
         names = request_names(r)
         plain = sorted(n for n in names if not n.endswith(".") and n not in r.typed.split(","))
-        direct = r"(?:(?:req|request|c\.req)\.(?:body|query|params)\b[\w.?\[\]\"']*|request\.(?:args|form|json|query_params)\b[^\s,)]*" + "".join("|" + re.escape(n) + r"\w+" for n in names if n.endswith(".")) + \
+        direct = r"(?:(?:req|request|c\.req)\.(?:body|query|params)\b[\w.?\[\]\"']*|request\.(?:args|form|json|query_params|GET|POST)\b[^\s,)]*" + "".join("|" + re.escape(n) + r"\w+" for n in names if n.endswith(".")) + \
                  (r"|\b(?:" + "|".join(map(re.escape, plain)) + r")\b(?!\s*[:=(])" if plain else "") + ")"
         m = re.search(r"\b(?:exec|execSync|execAsync|execPromise|system|popen|check_output|getoutput)\s*\(\s*(?:`[^`]*\$\{[^}`]*" + direct + r"|f[\"'][^\"'\n]*\{[^}\n]*" + direct + r"|[\"'][^\"'\n]*[\"']\s*(?:\+|%)\s*" + direct + ")|"
                       r"subprocess\.\w+\(\s*(?:f[\"'][^\"'\n]*\{[^}\n]*" + direct + r"|[\"'][^\"'\n]*[\"']\s*\+\s*" + direct + r")[^\n]*shell\s*=\s*True", r.own)
+        if not m:
+            # the whole command, or a variable the request was glued into
+            made = re.findall(r"(?:(?:const|let|var)\s+)?(\w+)\s*=\s*(?:`[^`]*\$\{[^}`]*" + direct + r"|f[\"'][^\"'\n]*\{[^}\n]*" + direct + r"|[\"'][^\n]*[\"']\s*\+\s*" + direct + ")", r.own)
+            arg = "(?:" + direct + "".join(r"|\b" + re.escape(v) + r"\b" for v in made) + ")"
+            m = re.search(r"(?<![.\w])(?:child_process\.)?(?:exec|execSync|execAsync|execPromise)\(\s*(?:[\"'][^\"'\n]*[\"']\s*\+\s*)?" + arg + r"|\)\.exec(?:Sync)?\(\s*(?:[\"'][^\"'\n]*[\"']\s*\+\s*)?" + arg + r"|\bos\.(?:system|popen)\(\s*" + arg + r"|subprocess\.\w+\(\s*" + arg + r"[^\n]*shell\s*=\s*True", r.own)
         if m:
             put("PF033", r, "critical", "What the client sends becomes part of a shell command", m.start())
+        m = re.search(r"(?<![.\w])(?:eval|exec|new\s+Function|vm\.run\w+)\(\s*" + direct + r"\s*[,)]", r.own)
+        if m and (r.file.endswith(".py") or not m.group(0).startswith("exec")):
+            put("PF033", r, "critical", "What the client sends is run as code", m.start())
         m = re.search(r"(?:\b(?:res|reply|response)\w*\.(?:sendFile|download)|readFile(?:Sync)?|createReadStream|\bopen|FileResponse|send_file|unlink(?:Sync)?)\s*\(\s*(?:await\s+)?[^;\n]{0,120}?" + direct, r.own)
         assigned = re.search(r"(\w+)\s*=\s*(?:path\.(?:join|resolve)|os\.path\.join)\([^\n;]*" + direct + r"|(\w+)\s*=\s*\w+\s*/\s*" + direct, r.own)
         if not m and assigned:
@@ -1040,6 +1050,16 @@ def route_leads(contents: dict[str, str]):
             put("PF035", r, "low" if REFUSES.search(r.own) or ADMIN_CHECK.search(r.own) or ROLE_GUARD.search(r.guards) else "high", "The server fetches any address the client sends", m.start())
         m = re.search(r"(?<![\w)>])(?:`\s*(?:select|update|delete|insert|with)\b[^`]*?\$\{\s*(?!Number\(|parseInt)[^}`]*?" + direct + r"|[\"']\s*(?:select|update|delete|insert)\b[^\"\n]*?[\"']\s*\+\s*(?!Number\(|parseInt)" + direct +
                       r"|f(?:\"\"\"|\"|')\s*(?:select|update|delete|insert)\b[^\"]*?\{[^}\"]*?" + direct + r")", r.own, re.I)
+        if not m:
+            # glued together in a helper this handler hands the value to
+            for x in re.finditer(r"(?<![\w)>])(?:`\s*(?:select|update|delete|insert)\b[^`]*?\$\{\s*(\w+)\s*\}|[\"']\s*(?:select|update|delete|insert)\b[^\"\n]*?[\"']\s*\+\s*(\w+)|f(?:\"\"\"|\"|')\s*(?:select|update|delete|insert)\b[^\"]*?\{(\w+)\})", r.deep[len(r.own):], re.I):
+                v, before = next(g for g in x.groups() if g), r.deep[len(r.own):][:x.start()]
+                fns = re.findall(r"(?:function\s+(\w+)|(?:const|let)\s+(\w+)\s*=\s*(?:async\s*)?|def\s+(\w+))\s*\(([^)]*)\)", before)
+                fn = next((g for g in fns[-1] if g), "") if fns else ""
+                if fn and re.search(r"\b" + v + r"\b", fns[-1][3]) and not re.search(v + r"\s*:\s*(?:number|int)\b", fns[-1][3]):
+                    m = re.search(r"\b" + re.escape(fn) + r"\([^()\n]*" + direct, r.own)
+                    if m:
+                        break
         # a table or column name looked up in a fixed list first (`TABLES.get(name) or abort(404)`, `if name not in ALLOWED`)
         listed = [n for n in plain if re.search(r"\b[A-Z][A-Z_]+(?:\.get\(\s*" + n + r"\b|\[\s*" + n + r"\s*\]|\.(?:includes|has)\(\s*" + n + r"\b)|\b" + n + r"\s+(?:not\s+)?in\s+[A-Z][A-Z_]+\b", r.own)]
         if m and any(re.search(r"\b" + n + r"\b", m.group(0)) for n in listed):
@@ -1058,6 +1078,34 @@ def route_leads(contents: dict[str, str]):
             took = [n for n in took if not re.search(r"(?:!==?|===?|<|>)\s*(?:(?:Number|parseFloat|parseInt|String|Decimal|BigInt|Math\.\w+)\(\s*)*(?:\w+\.)*" + n + r"\b|\b" + n + r"\s*(?:!==?|===?)\s*(?!undefined|null|0\b|['\"])", r.own)]
             if took and not re.search(r"donat|tip\b|top-?_?up|deposit|transfer|budget|debt|\bmin\(|expense|bid\b|offer|quote|wallet|loan", low + r.own[:4000], re.I):
                 put("PF026", r, "high", f"The amount (`{took[0]}`) comes from the request")
+
+        # PF049: the address to go to next comes from the link
+        src = direct
+        for v in re.findall(r"(?:const|let|var)?\s*(\w+)\s*=\s*(?:(?:req|request)\.(?:query|body|args|GET|POST|values)\b[^\n;]*)", r.own):
+            src = src[:-1] + r"|\b" + re.escape(v) + r"\b)"
+        m = re.search(r"\b(?:res|reply|response|c|NextResponse|Response)\.redirect\(\s*(?:\d+\s*,\s*)?" + src + r"\s*[,)|?]|(?<![.\w])(?:redirect|HttpResponseRedirect|RedirectResponse)\(\s*(?:url\s*=\s*)?" + src + r"\s*[,)|?]", r.own)
+        if m and not re.search(r"startsWith\(|startswith\(|url_has_allowed_host|is_safe_url|allowed|safe\w*(?:Url|Redirect|Path|Next)|\.origin\b|\.host(?:name)?\b|netloc|whitelist|sanitiz", body, re.I) and not re.search(r"\bid\b|slug|code\b|short", m.group(0), re.I):
+            put("PF049", r, "low", "The address to go to next is taken from the request", m.start())
+
+        # PF050: an answer that carries the server's own secrets
+        m = re.search(r"(?:json|send|JSONResponse|jsonify|JsonResponse|return)\s*\(?\s*\{?[^;]{0,900}?\b((?:jwt|session|api|webhook|service|stripe|encryption|cookie)?_?(?:secret|private_?key|service_?role_?key|database_?url|db_?password)\w*)[\"']?\s*:\s*(?:process\.env\.\w+|os\.environ[\w.]*[\[(][^\])]*[\])]|os\.getenv\([^)]*\)|\w*(?:[cC]onfig|[sS]ettings|env)\.\w+|\w*[sS]ecret\w*)\s*(?=[,}\n])", r.own, re.I) or \
+            re.search(r"(?:json|send|jsonify|JSONResponse|JsonResponse)\s*\(\s*(?:\{\s*(?:env\s*:\s*)?(?:\.\.\.)?)?(?:process\.env|dict\(os\.environ\)|os\.environ)\s*[,)}]", r.own)
+        if m and not re.search(r"client_?secret|integration|challenge|X-[A-Z]|jwt\.(?:sign|encode)|createHmac|!!\s*process|Boolean\(|headers\s*:", m.group(0), re.I):
+            put("PF050", r, "high" if not role else "medium", "The answer carries the server's own secrets", m.start())
+
+        # Django: this model is looked up together with its owner elsewhere, but not here
+        if r.file.endswith(".py") and ".objects." in r.own and not admin and not ROLE_GUARD.search(r.guards) and \
+                not any(k[0] == "PF029" and any(h[0] is r for h in v) for k, v in buckets.items()):
+            for x in re.finditer(r"\b([A-Z]\w+)\.objects\.(?:get|filter)\(", r.own):
+                args, _ = split_args(r.own, x.end() - 1)
+                a = " ".join(args)
+                by_id = re.search(r"\b(?:id|pk|uuid)\s*=\s*(?:request\.(?:GET|POST|data)|" + "|".join(map(re.escape, plain or ["\0"])) + r")", a)
+                if not by_id or re.search(r"\b\w*(?:user|owner|author|profile|account|org|team|tenant|customer|created_by)\w*\s*=", a, re.I) or signed is False:
+                    continue
+                if re.search(r"\b" + x.group(1) + r"\.objects\.(?:filter|get)\([^)]*\b(?:user|owner|author|created_by|customer)\s*=\s*(?:self\.)?request\.user", everything) and \
+                        not re.search(r"\.(?:user|owner|author|created_by|customer)(?:_id)?\s*(?:!=|==|is\b)|(?:!=|==)\s*\w+\.(?:user|owner|author)", r.own):
+                    put("PF029", r, "high", "One lookup goes by id alone, while others of the same table ask for the owner", x.start())
+                    break
 
         # PF045: who is acting is read from the request, not from the session
         if writes and not webhook and not openp and not admin and not role and not rls and not unknown and not r.unknown_guard and DB_OP.search(body):
@@ -1091,6 +1139,10 @@ def route_leads(contents: dict[str, str]):
     text = {
         "PF045": ("Anyone can put another person's id in the request and act as them: post, pay or change things in their name.",
                   "Take the id from the session (`session.user.id`, `req.user.id`, `auth.uid()`) and ignore the one in the request."),
+        "PF049": ("A link to your own site can send people on to a copy of it that asks for their password.",
+                  "Accept only a path on your own site: it starts with one `/` and not with `//`."),
+        "PF050": ("Whoever calls this gets the keys that sign sessions or open the database, and can then act as any user.",
+                  "Remove the route, or leave the secret out of the answer. Change every key it has shown."),
         "PF046": ("A request with `-100` turns a payment around: the sender's balance goes up, or an order costs less than nothing.",
                   "Refuse anything that is not a positive number before using it (`z.number().int().positive()`, `Field(gt=0)`), and add a check to the column (`check (balance >= 0)`)."),
         "PF048": ("Two requests sent at the same moment both see the old value, so one coupon or one balance is spent twice.",
@@ -1117,7 +1169,7 @@ def route_leads(contents: dict[str, str]):
         hits.sort(key=lambda h: h[0].line)
         r = hits[0][0]
         label = [f"{h[0].method} {h[0].path}" if h[0].method != "ACTION" else h[0].path for h in hits]
-        if rule in ("PF011", "PF026", "PF032", "PF033", "PF034", "PF035", "PF045", "PF046", "PF048"):
+        if rule in ("PF011", "PF026", "PF032", "PF033", "PF034", "PF035", "PF045", "PF046", "PF048", "PF049", "PF050"):
             file, line = r.where or file, hits[0][1]
         else:
             line = r.line
@@ -1370,7 +1422,7 @@ def scan(root: str) -> tuple[list[Finding], dict]:
 
         # PF014: weak JWT secret fallback
         if not ex:
-            for m in re.finditer(r"(?<![A-Z_])(?:JWT_SECRET|SESSION_SECRET|AUTH_SECRET|NEXTAUTH_SECRET|SECRET_KEY)\b[^\n]{0,40}(?:\|\||\?\?|\bor\b|getenv\([^,]+,)\s*[\"'][^\"']{1,32}[\"']", t):
+            for m in re.finditer(r"(?<![A-Z_])(?:JWT_SECRET|SESSION_SECRET|AUTH_SECRET|NEXTAUTH_SECRET|SECRET_KEY)\b[^\n]{0,40}(?:\|\||\?\?|\bor\b|getenv\([^,]+,)\s*[\"'][^\"']{1,80}[\"']|\b(?:jwt|session|auth|token)_?[sS]ecret\w*\s*=\s*(?:process\.env\.\w+|os\.(?:getenv|environ\.get)\([^)\n]*\))\s*(?:\|\||\?\?|\bor\b)\s*[\"'][^\"']{1,80}[\"']", t):
                 add("PF014", "Auth secret has a hardcoded fallback", "high", "confirmed", rel, line_of(t, m.start()),
                     "If the env var is missing in production, tokens are signed with a guessable secret and can be forged.",
                     "Fail fast when the secret is missing instead of falling back.")

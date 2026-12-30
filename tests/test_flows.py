@@ -92,6 +92,41 @@ class LogicTests(unittest.TestCase):
         self.assertEqual(scan(self.route(bad, "redeem")), {("PF048", "low")})
         self.assertEqual(scan(self.route(bad.replace("  const c", "  // held\n  await prisma.$transaction(f);\n  const c"), "redeem")), set())
 
+    SRV = "const express = require('express'); const app = express();\n%sapp.post('/api/x', authenticate, (req, res) => {\n  const { type } = req.body;\n%s});\napp.listen(1);\n"
+
+    def srv(self, body, before=""):
+        return scan({"server.js": self.SRV % (before, body)})
+
+    def test_command_and_code_from_the_request(self):
+        self.assertIn(("PF033", "critical"), self.srv("  const cmd = 'report --type ' + type;\n  child_process.execSync(cmd);\n"))
+        self.assertIn(("PF033", "critical"), self.srv("  res.json(ev" + "al(type));\n"))
+        self.assertEqual(self.srv("  child_process.execFile('report', ['--type', type]);\n  const m = /x/.exec(type);\n"), set())
+
+    def test_sql_glued_in_a_helper(self):
+        h = "async function find(q) {\n  const sql = \"SELECT id FROM leads WHERE name = '\" + q + \"'\";\n  return db.query(sql);\n}\n"
+        self.assertIn(("PF011", "high"), self.srv("  find(type).then(r => res.json(r));\n", h))
+        safe = "async function find(q) {\n  return prisma.$queryRaw`SELECT id FROM leads WHERE name = ${q}`;\n}\n"
+        self.assertEqual(self.srv("  find(type).then(r => res.json(r));\n", safe), set(), "a tagged template sends the value as a parameter")
+        self.assertEqual(self.srv("  find('new').then(r => res.json(r));\n", h), set())
+
+    def test_middleware_that_turns_nobody_away_is_no_guard(self):
+        locale = "app.use((req, res, next) => { res.locals.isAdminTheme = false; req.lang = only('az'); next(); });\n"
+        gate = "app.use((req, res, next) => { if (!req.user.isAdmin) return res.status(403).end(); next(); });\n"
+        rt = {"server.js": "const express = require('express'); const app = express();\n%sapp.post('/login', login);\napp.post('/register', signUp);\napp.delete('/orders/:id', authenticate, async (req, res) => { await Order.deleteOne({ _id: req.params.id }); res.end(); });\napp.listen(1);\n"}
+        self.assertIn(("PF029", "high"), scan({"server.js": rt["server.js"] % locale}))
+        self.assertNotIn("PF029", {x for x, _ in scan({"server.js": rt["server.js"] % gate})})
+
+    def test_open_redirect_and_leaked_config(self):
+        self.assertEqual(self.srv("  const back = req.query.next || '/';\n  res.redirect(back);\n"), {("PF049", "low")})
+        self.assertEqual(self.srv("  const back = req.query.next || '/';\n  if (!back.startsWith('/')) return;\n  res.redirect(back);\n"), set())
+        self.assertEqual(self.srv("  res.json({ node: 1, jwt_secret: jwtConfig.secret });\n"), {("PF050", "high")})
+        self.assertEqual(self.srv("  res.json({ hasSecret: true, token: jwt.sign({ id: 1 }, process.env.JWT_SECRET) });\n"), set())
+
+    def test_django_lookup_that_forgets_the_owner(self):
+        v = "from django.shortcuts import render, get_object_or_404\n@login_required\ndef library(request):\n    b = get_object_or_404(UserBook, id=request.POST.get('user_book_id')%s)\n    b.save()\n    x = UserBook.objects.filter(user=request.user)\n    return render(request, 'l.html')\n"
+        self.assertIn(("PF029", "high"), scan({"a/views.py": v % ""}))
+        self.assertNotIn("PF029", {x for x, _ in scan({"a/views.py": v % ", user=request.user"})})
+
     def test_ai_tool_by_an_id_the_model_fills_in(self):
         tool = "import { tool } from 'ai';\nexport const t = tool({ inputSchema: z.object({ orderId: z.string() }), execute: async ({ orderId }) => prisma.order.update({ where: { id: orderId%s }, data: { s: 1 } }) });\n"
         self.assertEqual(scan({"lib/tools.ts": tool % ""}), {("PF047", "high")})
