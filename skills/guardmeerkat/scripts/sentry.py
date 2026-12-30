@@ -35,6 +35,7 @@ import secrets
 import shlex
 import sys
 import time
+import urllib.parse
 
 MODES = ("ask", "deny", "warn", "off")
 MAX_TEXT = 512_000
@@ -806,12 +807,29 @@ def belongs(homes: set, hosts: list[str], state: State) -> bool:
     return True
 
 
+def undone(text: str) -> str:
+    """The text, and what is left when its base64, hex, URL encoding or reversal is undone."""
+    out = [text, text[::-1]]
+    if "%" in text:
+        out.append(urllib.parse.unquote(text))
+    for tok in sorted(set(re.findall(r"[A-Za-z0-9+/_\-]{20,}", text)), key=len, reverse=True)[:50]:
+        for body in {tok, tok.rsplit("/", 1)[-1], tok.lstrip("/-_")}:      # a path or an option glued to the front
+            try:
+                raw = base64.b64decode(body.replace("-", "+").replace("_", "/") + "=" * (-len(body) % 4))
+                out.append(raw.decode("ascii"))
+            except ValueError:
+                pass
+            if re.fullmatch(r"(?:[0-9a-fA-F]{2})+", body):
+                out.append(bytes.fromhex(body).decode("latin-1"))
+    return "\n".join(out)
+
+
 def value_hits(state: State, text: str) -> set | None:
     """Homes of the secret values found in text, or None when there are none."""
     if not state.fps or state.key is None:
         return None
     homes, hit = set(), False
-    for piece in set(PIECE.findall(text[:MAX_TEXT])):
+    for piece in set(PIECE.findall(undone(text[:MAX_TEXT]))):
         h = hmac.new(state.key, piece.encode(), hashlib.sha256).hexdigest()[:16]
         if h in state.fps:
             if not state.fps[h]:
