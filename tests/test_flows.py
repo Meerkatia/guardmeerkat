@@ -127,6 +127,42 @@ class LogicTests(unittest.TestCase):
         self.assertIn(("PF029", "high"), scan({"a/views.py": v % ""}))
         self.assertNotIn("PF029", {x for x, _ in scan({"a/views.py": v % ", user=request.user"})})
 
+    def test_server_action_with_the_service_key(self):
+        a = "'use server'\nimport { supabaseAdmin } from '@/lib/a'\nexport async function updatePrice(id: string, price: number) {\n%s  await supabaseAdmin().from('products').update({ price }).eq('id', id)\n}\n"
+        self.assertEqual(scan({"app/admin/menu/actions.ts": a % ""}), {("PF051", "high")})
+        self.assertEqual(scan({"app/admin/menu/actions.ts": a % "  await requireAdmin()\n"}), set())
+
+    def test_webhook_of_the_apps_own(self):
+        w = "export async function POST(request) {\n  const event = await request.json()\n%s  if (event.type !== 'payment.succeeded') return ok()\n  await prisma.order.update({ where: { id: event.id }, data: { status: 'paid' } })\n}\n"
+        self.assertEqual(scan({"app/api/payment-webhook/route.ts": w % ""}), {("PF044", "critical")})
+        self.assertEqual(scan({"app/api/payment-webhook/route.ts": w % "  if (!verifySignature(request)) return no()\n"}), set())
+
+    def test_price_of_each_line_from_the_browser(self):
+        c = "  const { lines } = (await req.json()) as { lines: Line[] };\n  const total = lines.reduce((s, l) => s + l.price * l.quantity, 0);\n  await prisma.order.create({ data: { total, userId: session.user.id } });\n"
+        self.assertIn(("PF026", "high"), scan(self.route(c, "checkout")))
+        self.assertEqual(scan(self.route(c.replace("lines.reduce", "products.reduce"), "checkout")), set())
+
+    def test_tenant_in_the_request_wins(self):
+        c = "import { Controller, Post } from '@nestjs/common';\n@Controller('customers')\n@UseGuards(JwtAuthGuard)\nexport class C {\n  @Post()\n  create(@CurrentUser() user: U, @Body() dto: D) {\n    return this.customers.save({ name: dto.name, organizationId: %s });\n  }\n}\n"
+        self.assertEqual(scan({"src/c.controller.ts": c % "dto.organizationId ?? user.organizationId"}), {("PF045", "high")})
+        self.assertEqual(scan({"src/c.controller.ts": c % "user.organizationId"}), set())
+
+    def test_dynamic_sql_in_a_database_function(self):
+        f = "create function public.find(term text) returns setof public.orders\nlanguage plpgsql security definer set search_path = '' as $$\nbegin\n  return query execute 'select * from public.orders where name ilike ' || %s;\nend $$;\n"
+        self.assertIn(("PF011", "high"), scan({"supabase/migrations/1.sql": f % "term"}))
+        self.assertNotIn("PF011", {x for x, _ in scan({"supabase/migrations/1.sql": f % "quote_literal(term)"})})
+
+    def test_keys_in_code_and_tokens(self):
+        key = "pay_" + "85de8313263ee0a9" + "3736e9ba7c3b9b10"
+        self.assertEqual(scan({"app.py": "PAYMENT_API_KEY = '%s'\n" % key}), {("PF001", "high")})
+        self.assertEqual(scan({"app.py": "PAYMENT_API_KEY = os.environ['PAYMENT_API_KEY']\nTEST_API_KEY = '%s'\n" % key}), set())
+        self.assertEqual(scan({"g.ts": "import * as jwt from 'jsonwebtoken';\njwt.verify(t, k, { ignoreExpiration: true });\n"}), {("PF021", "medium")})
+
+    def test_ai_tool_in_a_switch(self):
+        t = "const tools = [{ name: 'refund', input_schema: {} }];\nswitch (name) {\n  case 'refund': {\n    await db.query(\"update orders set s = 1 where id = $1%s\", [input.order_id%s]);\n  }\n  default: return 1;\n}\n"
+        self.assertEqual(scan({"src/tools.ts": t % ("", "")}), {("PF047", "high")})
+        self.assertEqual(scan({"src/tools.ts": t % (" and customer_id = $2", ", user.id")}), set())
+
     def test_ai_tool_by_an_id_the_model_fills_in(self):
         tool = "import { tool } from 'ai';\nexport const t = tool({ inputSchema: z.object({ orderId: z.string() }), execute: async ({ orderId }) => prisma.order.update({ where: { id: orderId%s }, data: { s: 1 } }) });\n"
         self.assertEqual(scan({"lib/tools.ts": tool % ""}), {("PF047", "high")})

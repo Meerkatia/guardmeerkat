@@ -43,7 +43,7 @@ VERSION = "0.9.0"
 SKIP_DIRS = {
     ".git", "node_modules", "dist", "build", ".next", ".nuxt", ".svelte-kit", ".output",
     "vendor", "venv", ".venv", "env", "__pycache__", ".turbo", ".vercel", "coverage",
-    ".expo", "Pods", "target", ".cache", ".idea", ".vscode", "out",
+    "dist-node", "dist-ssr", ".expo", "Pods", "target", ".cache", ".idea", ".vscode", "out",
 }
 TEXT_EXT = {
     ".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs", ".vue", ".svelte", ".astro",
@@ -248,7 +248,7 @@ ADMIN_CHECK = re.compile(ROLE_LIST + r"(?:user|session|auth|me|caller|current_?u
 SIGN_CHECK = re.compile(r"getUser\s*\(|getSession\w*\s*\(|getServerSession|getClaims|\bauth\s*\(|auth\.api|currentUser|getAuth\s*\(|getToken\s*\(|verifyIdToken|jwtVerify|jwt\.(?:verify|decode)|"
                         r"\bverify\w*(?:Token|Jwt|Session|Auth|User)\w*\s*\(|\b(?:require|check|validate|ensure|with|assert|authenticate)_?\w*(?:User|Auth|Session|Login|Admin|Member|Identity|Caller|Principal|Token|Role|Permission)\w*\s*\(|authenticate\w*\s*\(|"
                         r"\bget_?(?:current|auth\w*?|session|server|signed_?in|logged_?in|request|my|active|optional|verified)?_?(?:user|session|auth|member|viewer|identity|caller|principal|actor|account)(?:_?(?:id|session|info|or\w+|from\w+|by_?(?:token|session)\w*))?\s*\(|"
-                        r"req(?:uest)?\.(?:user|session|auth|userId)\b|ctx\.(?:state\.)?user\b|locals\.(?:user|session|auth)\b|event\.context\.(?:user|auth|session)\b|serverSupabase(?:User|Session)\s*\(|isAuthenticated\s*\(|c\.get\(\s*[\"'](?:user|session|auth|jwt)|\b401\b|authorization|constructEvent|signature|timingSafeEqual|CRON_SECRET|x-[a-z-]*(?:secret|key|token)|api_?key", re.I)
+                        r"req(?:uest)?\.(?:user|session|auth|userId)\b|ctx\.(?:state\.)?user\b|locals\.(?:user|session|auth)\b|event\.context\.(?:user|auth|session)\b|serverSupabase(?:User|Session)\s*\(|isAuthenticated\s*\(|c\.get\(\s*[\"'](?:user|session|auth|jwt)|\b401\b|\bcurrent_user\s*\(|authorization|constructEvent|signature|timingSafeEqual|CRON_SECRET|x-[a-z-]*(?:secret|key|token)|api_?key", re.I)
 CALLER_WORD = r"(?:user|session|currentUser|current_user|authUser|auth_user|auth|me|caller|claims|payload|decoded|viewer|actor|principal|account|profile|dbUser|token|tokenData|jwtPayload|identity)"
 CALLER_USE = re.compile(r"\b(?:req|request|ctx|c|context|event|res)\.(?:state\.|locals\.|context\.|var\.)?(?:user|auth|session|userId|user_id|uid|account|currentUser|jwt)\b(?!\s*(?:=[^=>]|\?\.?\s*\)|[!=]==?\s*(?:null|undefined)))|"
                         r"\b(?:req|request)\.(?:application|client|tenant|org\w*|customer|company|store|shop|merchant|workspace|project|member|student|teacher|employee|admin|agent|identity|principal|claims|apiKey|device|participant)\b(?!\s*=[^=])|"
@@ -274,7 +274,7 @@ SHOP_PATH = re.compile(r"order|checkout|cart|purchase|payment|booking|escrow|inv
 KNOWN_GUARD = re.compile(r"auth(?!ori[sz]e)|session|token|jwt|protect|log_?in|signed|current_?user|get_?user|require_?user|identity|clerk|passport|verif|bearer|valid|schema|zod|joi|celebrate|param|query|body|check|parse|sanit|async|wrap|handle|catch|"
                          r"middleware|cache|^(?:io|req|res|next)$|upload|limit|log|response_model|status|tags|summary|description|prefix|depends|security|include_in|deprecated|responses|dependencies|name|operation|user$|user_?model|optional", re.I)
 PY_CALLER = re.compile(r"(?:Depends|Security)\(\s*(?:\w+\.)*\w*(?:user|auth|bearer|api_?key|credential|token|principal|identity|claims|admin|actor|member|caller|tenant|role)", re.I)
-HELPER_GUARD = re.compile(r"(?:\bawait\s+(?:\w+\.)?|\(\s*|=\s*)\w*(?:Owned|Owner|Authori[sz]ed|Accessible|Permission|Permitted|Access|Admin|Member|Tenant|Workspace|Compan(?:y|ies)|Organi[sz]ation|Scoped|_owned|_owner|_member|_access|_tenant|_company|_admin)\w*\s*\(|\bauthori[sz]ed[A-Z_]\w*\s*\(")
+HELPER_GUARD = re.compile(r"(?:\bawait\s+(?:\w+\.)?|\(\s*|=\s*)(?!\w*[sS]upabase|create\w*Admin|get\w*Admin(?:Client|Db|Supabase)?\()\w*(?:Owned|Owner|Authori[sz]ed|Accessible|Permission|Permitted|Access|Admin|Member|Tenant|Workspace|Compan(?:y|ies)|Organi[sz]ation|Scoped|_owned|_owner|_member|_access|_tenant|_company|_admin)\w*\s*\(|\bauthori[sz]ed[A-Z_]\w*\s*\(|\b(?:require|assert|ensure|check|verify)\w*(?:Staff|Roles?|Moderator|Manager|Superuser|_staff|_role)\w*\s*\(")
 SIGNED_HELPER = re.compile(r"(?:\bawait\s+|=\s*|^\s*)(?:require|page|ensure|assert|current|guard|protect|with|my|session)\w*(?:User|Auth|Session|Identity|Login|SignedIn|Principal|Guard|Page|Voter|Actor)\w*\s*\(", re.M)
 
 
@@ -395,7 +395,7 @@ class Server:
                 self._remix(r, t)
                 if "@Controller" in t:
                     self._nest(r, t)
-                if re.search(r"createServer\s*\(|req\.method\s*===", t) and not re.search(r"[\"']express[\"']|(^|/)(app|pages)/", t[:3000] + r):
+                if re.search(r"createServer\s*\(|req(?:uest)?\.method\s*===", t) and not re.search(r"[\"']express[\"']|(^|/)(app|pages)/", t[:3000] + r):
                     self._plain_node(r, t)
         mw = [t for r, t in contents.items() if re.search(r"(^|/)(middleware|proxy)\.(ts|js|mjs)$", r)]
         self.next_guarded = any(SIGN_CHECK.search(t) or SIGNED_IN.search(t) for t in mw)
@@ -781,6 +781,11 @@ class Server:
             before = "\n".join(l for l in t[fn:m.start()].split("\n") if SIGN_CHECK.search(l) and not re.search(r"^\s*(?:if|function|const\s+\w+\s*=\s*(?:async\s*)?\()", l))
             before += "\n".join(t[a:m.start()] for a, b in spans if a < m.start() < b)    # checks at the top of an outer `if (path.startsWith("/admin"))`
             spans.append((k, end))
+            only = re.fullmatch(r"\{\s*return\s+(?:await\s+)?(\w+)\([^{}]*\);?\s*\}", body)    # the branch only hands over: the handler is what counts
+            d = self._call_target(rel, "", only.group(1)) if only else None
+            if d:
+                self.routes.append(Route(meth.group(1).upper() if meth else "ANY", path, rel, line_of(t, m.start()), before, d[0], self._deep(d[2], d[0]), d[2], d[1]))
+                continue
             self.routes.append(Route(meth.group(1).upper() if meth else "ANY", path, rel, line_of(t, m.start()), before, body, self._deep(rel, body), rel, line_of(t, m.start())))
 
     # -- FastAPI and Flask
@@ -838,7 +843,7 @@ class Server:
 def request_names(r: Route) -> set[str]:
     """Variables of a handler that hold what the client sent."""
     b, out = r.own, set()
-    src = r"(?:await\s+)?(?:req|request|ctx\.request|c\.req)\.(?:body|query|params|json\(\)|query\(\)|param\(\)|parseBody\(\))"
+    src = r"\(?\s*(?:await\s+)?(?:req|request|ctx\.request|c\.req)\.(?:body|query|params|json\(\)|query\(\)|param\(\)|parseBody\(\))"
     whole = set(re.findall(r"(?:const|let|var)\s+(\w+)\s*(?::[^=\n]+)?=\s*" + src + r"(?:\s*\.catch\([^\n]*\))?\s*(?:as\s+[^;\n]+)?;?\s*(?:\n|$)", b))
     for names in re.findall(r"(?:const|let|var)\s*\{([^}]*)\}\s*(?::[^=\n]+)?=\s*(?:" + src + (r"|(?:" + "|".join(map(re.escape, whole)) + r")\b(?!\.)" if whole else "") + r")", b):
         out |= {re.split(r"[:=]", p)[-1 if ":" in p and "=" not in p else 0].strip().lstrip(".") for p in names.split(",")}
@@ -852,6 +857,7 @@ def request_names(r: Route) -> set[str]:
     if r.method == "ACTION":
         out |= {re.split(r"[:=]", s)[0].strip() for s in r.params.split(",")}
     out |= {x for x in r.inputs.split(",") if x}
+    whole |= {x for x in r.inputs.split(",") if re.fullmatch(r"body|dto|input|data|payload|query|\w+(?:Dto|Input|Data|Body)", x)} if r.file.endswith(JS_EXT) else set()      # NestJS: @Body() dto
     # SvelteKit, Remix, Nitro: params.id, readBody(event), getRouterParam(event, 'id'), getQuery(event)
     out |= set(re.findall(r"(?:const|let|var)\s+(\w+)\s*=\s*(?:String\(|Number\(|parseInt\()?\s*(?:(?:event\.|context\.|ctx\.)?params\??\.\w+|getRouterParam\(|(?:event\.)?url\.searchParams\.get\(|\w+\.get\(\s*[\"']\w+[\"']\s*\)\s*(?:as\s+string|\?\.toString\(\)|;|\n))", b))
     for names in re.findall(r"(?:const|let|var)\s*\{([^}]*)\}\s*(?::[^=\n]+)?=\s*(?:(?:event\.|context\.|ctx\.)?params\b|(?:await\s+)?(?:readBody|readValidatedBody|getQuery|getRouterParams)\s*(?:<[^>]*>)?\(|Object\.fromEntries\(\s*(?:await\s+request\.formData\(\)|\w*[fF]ormData))", b):
@@ -866,6 +872,7 @@ def body_names(r: Route) -> set[str]:
     src = r"(?:await\s+)?(?:req|request|ctx\.request|c\.req)\.(?:body|json\(\))"
     out |= {re.escape(x) for x in re.findall(r"(?:const|let|var)\s+(\w+)\s*(?::[^=\n]+)?=\s*" + src + r"(?:\s*\.catch\([^\n]*\))?\s*(?:as\s+[^;\n]+)?;?\s*(?:\n|$)", b)}
     out |= {re.escape(x) for x in re.findall(r"\{[^}]*\.\.\.(\w+)\s*\}\s*(?::[^=\n]+)?=\s*" + src, b)}
+    out |= {re.escape(x) for x in re.findall(r"@Body\(\s*\)\s*(\w+)\s*:\s*(?:any|object|unknown|Record<|Partial<)", b)}
     out |= {re.escape(x) for x in re.findall(r"(?:const|let|var)\s+(\w+)\s*(?::[^=\n]+)?=\s*(?:await\s+)?(?:readBody\s*(?:<[^>]*>)?\(|Object\.fromEntries\(\s*(?:await\s+request\.formData\(\)|\w*[fF]ormData))", b)}
     return out
 
@@ -935,6 +942,7 @@ def route_leads(contents: dict[str, str]):
         res = [s for s in re.split(r"/", path) if s and not re.match(r"[:\[]|api$|v\d+$", s)]
         res = res[:1] + [s for s in res[1:] if not re.fullmatch(r"(?:by-?)?users?(?:-?id)?|me", s, re.I)]    # /gigs/user/:id is about gigs
         what = res[-1] if res else ""
+        what = re.sub(r"\.(?:csv|json|xlsx?|pdf|xml)$", "", what)
         if r.method == "ACTION":
             what = re.sub(r"^(?:get|fetch|update|delete|remove|create|add|edit|set|save|toggle|mark)|ById|Action|\(\)", "", path) or path
         page = re.search(r"(^|/)page\.\w+$", r.file) is not None
@@ -964,12 +972,16 @@ def route_leads(contents: dict[str, str]):
         elif not signed:
             private = PRIVATE_RES.search(what) or (idp and PRIVATE_RES.search(" ".join(res)))
             by_key = re.search(r"\b\w*[pP]ublic\w*\(|[tT]oken|[sS]ecret|accessCode|access_code|api_?[kK]ey", r.own) is not None
-            if has_login and not page and not by_key and not SIGNED_HELPER.search(r.own) and not openp and not (nextjs and sv.next_guarded) and not r.fw_guarded and not (r.upstream_unknown and unknown_guard) and not caller and not role:
+            keyed = r.method == "ACTION" and writes and re.search(r"service_?role|supabase_?Admin|admin_?client|createAdmin|getAdmin|serviceClient", body, re.I)    # PF051 says it
+            if has_login and not keyed and not page and not by_key and not SIGNED_HELPER.search(r.own) and not openp and not (nextjs and sv.next_guarded) and not r.fw_guarded and not (r.upstream_unknown and unknown_guard) and not caller and not role:
                 if writes and idp:
                     put("PF031", r, "high", "Rows can be changed or deleted without signing in")
                 elif not writes and private and re.search(r"^(?:all[-_]?|my[-_]?|get[-_]?)*(?:user|customer|order|invoice|payment|patient|employee|message|transaction|account|contract|booking|appointment|member|student|client|lead|conversation|chat)s?(?:[-_]?(?:list|all|history))?$", what, re.I) or \
                         (not writes and re.search(r"(?:users?|customers?|accounts?|patients?|clients?)/[:\[]\w+\]?/(?:settings|orders|payments|invoices|messages|address(?:es)?|notifications|transactions|documents|preferences)$", low)):
                     put("PF031", r, "high", "Private rows can be read without signing in")
+            elif idp and ((nextjs and sv.next_guarded) or r.fw_guarded) and not page and not by_key and not openp and not caller and not role and (writes or private) and re.search(r"service_?role|supabase_?Admin|\b(?:prisma|knex|drizzle|pool)\b|\bdb\.", body, re.I):
+                # the middleware lets in everybody who has a session, and the handler looks the row up by the id alone
+                put("PF029", r, ("high" if private else "medium") if signs_up else "low", "Any signed-in user can " + ("change" if writes else "read") + " any row by its id")
         elif idp and not role and not caller and not openp and not re.search(r"headers?\.get\(\s*[\"']authorization", r.own, re.I):
             private = PRIVATE_RES.search(" ".join(res) if r.method != "ACTION" else what)
             if writes or private:
@@ -994,11 +1006,11 @@ def route_leads(contents: dict[str, str]):
                             hit = (loop, f.group(0) if f else "role")
             else:
                 for bn in body_names(r):
-                    m = re.search(r"\bdata\s*:\s*" + bn + r"\b(?![.?\[])|\.\.\.\s*" + bn + r"\b(?![.?\[])|\bnew\s+[A-Z]\w*\(\s*" + bn + r"\s*\)|Object\.assign\(\s*\w+\s*,\s*" + bn + r"\s*\)|"
+                    m = re.search(r"\bdata\s*:\s*" + bn + r"\b(?![.?\[])|\.\.\.\s*" + bn + r"\b(?![.?\[])|\bnew\s+[A-Z]\w*\(\s*" + bn + r"\s*\)|(?:Object\.assign|_\.(?:merge|assign|extend|defaultsDeep)|\bmerge)\(\s*\w+\s*,\s*" + bn + r"\s*\)|"
                                   r"\.(?:create|insert|insertOne|update|updateOne|upsert|set|merge|values|findByIdAndUpdate|findOneAndUpdate|updateById|patch)\((?:[^(){}]*,|[^(){}]*\{[^{}]*\}\s*,)?\s*" + bn + r"\s*[,)]", r.own)
                     if m:
                         f = PRIV_FIELD.search(models)
-                        after = re.search(r"\b(?:role|isAdmin|is_admin)\s*:", r.own[m.end():m.end() + 200])
+                        after = re.search(r"\b(?:role|isAdmin|is_admin)\s*:", r.own[m.end():m.end() + 200].split(";")[0])
                         hit = (m, f.group(0) if f else "") if not after else None
                         break
             if hit and not (role and admin):
@@ -1079,6 +1091,29 @@ def route_leads(contents: dict[str, str]):
             if took and not re.search(r"donat|tip\b|top-?_?up|deposit|transfer|budget|debt|\bmin\(|expense|bid\b|offer|quote|wallet|loan", low + r.own[:4000], re.I):
                 put("PF026", r, "high", f"The amount (`{took[0]}`) comes from the request")
 
+        # PF051: a server action with the key that skips every database rule, and nobody asks who calls it
+        if r.method == "ACTION" and writes and not signed and not caller and not role and not SIGNED_HELPER.search(r.own) and not PUBLIC_FORM.search(low + r.file.lower()) and not openp \
+                and re.search(r"service_?role|supabase_?Admin|admin_?client|createAdmin|getAdmin|serviceClient", body, re.I) and not re.search(r"captcha|turnstile|token", r.own, re.I):
+            put("PF051", r, "high", "Server action changes rows with the service role key and never asks who is calling")
+
+        # PF044: a payment webhook of the app's own or of a service not in the list
+        if webhook and re.search(r"webhook|ipn\b|callback", low + r.file.lower()) and re.search(r"[\"'](?:paid|PAID|completed|succeeded|active)[\"']", r.own) and re.search(r"payment|checkout|charge|invoice|order|subscription", r.own, re.I) \
+                and re.search(r"\.(?:update|save|insert|upsert|create|set|execute|query)\w*\s*\(", body) and not re.search(r"stripe", r.own + r.file, re.I) \
+                and not re.search(r"signature|hmac|verif|timingSafeEqual|secret|authorization|constructEvent|validat\w*\(|unwrap|svix|\bfetch\(|axios|retrieve\(|401|403", re.sub(r"\"[^\"\n]* [^\"\n]*\"|'[^'\n]* [^'\n]*'", "''", body + r.guards), re.I):
+            put("PF044", r, "critical", "Payment webhook acts on an event without checking who sent it")
+
+        # PF026: prices inside a list of lines from the browser
+        m = re.search(r"\b(\w+)\.(?:price|unit_?price|amount)\s*\*\s*(?:Number\()?\1\.(?:quantity|qty|count)", r.own, re.I)
+        if m and writes and not webhook and not admin and SHOP_PATH.search(low + r.file.lower()):
+            src_list = re.search(r"\b(\w+)\s*\.(?:reduce|forEach|map)\([^;]{0,200}$", r.own[:m.start()])
+            if src_list and (src_list.group(1) in plain or re.search(r"(?:body|dto|data|input)\.$", r.own[:src_list.start(1)])):
+                put("PF026", r, "high", "The price of each line comes from the request", m.start())
+
+        # PF045: the tenant or the user in the request wins over the one in the session
+        m = re.search(r"\b(?:dto|body|input|data|payload|req\.body)\.((?:org(?:anization)?|tenant|workspace|company|team|user|owner|account)_?[iI]d)\s*(?:\?\?|\|\|)\s*(?:req\.|ctx\.|session\.)?(?:user|session|auth|current\w*|tenant)\b", r.own)
+        if m and not role and not admin:
+            put("PF045", r, "high", f"`{m.group(1)}` in the request wins over the one of the signed-in user", m.start())
+
         # PF049: the address to go to next comes from the link
         src = direct
         for v in re.findall(r"(?:const|let|var)?\s*(\w+)\s*=\s*(?:(?:req|request)\.(?:query|body|args|GET|POST|values)\b[^\n;]*)", r.own):
@@ -1139,6 +1174,10 @@ def route_leads(contents: dict[str, str]):
     text = {
         "PF045": ("Anyone can put another person's id in the request and act as them: post, pay or change things in their name.",
                   "Take the id from the session (`session.user.id`, `req.user.id`, `auth.uid()`) and ignore the one in the request."),
+        "PF051": ("Every exported function of a `'use server'` file is a public address. Protecting the page that shows the button does not protect it, and this key skips Row Level Security.",
+                  "Ask who is calling as the first line (`const user = await requireAdmin()`), or use the client that carries the user's session."),
+        "PF044": ("Anyone who knows the address can send a made-up \"payment succeeded\" and get for free what you sell.",
+                  "Check the sender's signature over the raw body before acting, or ask the payment service for the payment again and trust only that answer."),
         "PF049": ("A link to your own site can send people on to a copy of it that asks for their password.",
                   "Accept only a path on your own site: it starts with one `/` and not with `//`."),
         "PF050": ("Whoever calls this gets the keys that sign sessions or open the database, and can then act as any user.",
@@ -1169,7 +1208,7 @@ def route_leads(contents: dict[str, str]):
         hits.sort(key=lambda h: h[0].line)
         r = hits[0][0]
         label = [f"{h[0].method} {h[0].path}" if h[0].method != "ACTION" else h[0].path for h in hits]
-        if rule in ("PF011", "PF026", "PF032", "PF033", "PF034", "PF035", "PF045", "PF046", "PF048", "PF049", "PF050"):
+        if rule in ("PF011", "PF026", "PF032", "PF033", "PF034", "PF035", "PF044", "PF045", "PF046", "PF048", "PF049", "PF050"):
             file, line = r.where or file, hits[0][1]
         else:
             line = r.line
@@ -1605,6 +1644,43 @@ def scan(root: str) -> tuple[list[Finding], dict]:
         # one entry per rule, file and kind ("read any row" and "change any row" are two things to fix)
         if not any(f.rule == rule and f.file == rel and f.title.split(":")[0] == title.split(":")[0] for f in findings):
             add(rule, title, sev, "needs_validation", rel, ln, why, fix, evidence=ev)
+
+    # PF011: a database function that glues its parameter into dynamic SQL
+    for rel, t in contents.items():
+        if rel.lower().endswith(".sql") and not is_example_file(rel):
+            for m in re.finditer(r"create\s+(?:or\s+replace\s+)?function\s+([\w.\"]+)\s*\(([^)]*)\)(.*?)(\$\w*\$)(.*?)\4", t, re.I | re.S):
+                args = [a.split()[0].strip('"') for a in m.group(2).split(",") if len(a.split()) > 1 and re.search(r"\b(?:text|varchar|character|json)", a, re.I)]
+                for a in args:
+                    g = re.search(r"\bexecute\b[^;]*?(?:\|\|\s*" + re.escape(a) + r"\b|format\s*\([^;]*%s[^;]*\b" + re.escape(a) + r"\b)", m.group(5), re.I | re.S)
+                    if g and not re.search(r"%[IL]", g.group(0)):
+                        definer = re.search(r"security\s+definer", m.group(3) + t[m.end():m.end() + 200], re.I)
+                        add("PF011", f"Database function `{m.group(1)}` glues `{a}` into SQL text", "high" if definer else "medium", "needs_validation", rel, line_of(t, m.start(5) + g.start()),
+                            "A value with a quote in it changes the query." + (" The function runs as its owner, past Row Level Security, so every table is open to it." if definer else ""),
+                            f"Pass it as a parameter: `execute '… ilike $1' using '%' || {a} || '%'`, or `quote_literal({a})`.")
+                        break
+
+    # a secret-looking name with a random value written into the code, or a real-looking one in the example env file
+    for rel, t in contents.items():
+        b = os.path.basename(rel)
+        sample = re.fullmatch(r"\.env\.(?:example|sample|template)", b)
+        if sample:
+            m = re.search(r"(?m)^\s*(?:export\s+)?((?:JWT|SESSION|AUTH|NEXTAUTH|APP|COOKIE|ENCRYPTION)_?(?:SECRET|KEY)(?:_KEY)?)\s*=\s*[\"']?([A-Za-z0-9+/=_-]{24,})[\"']?\s*$", t)
+            if m and not PLACEHOLDER.search(m.group(2)) and _entropy(m.group(2)) >= 4.0:
+                add("PF001", f"`{m.group(1)}` in the example env file looks like a real one", "medium", "needs_validation", rel, line_of(t, m.start(1)),
+                    "People copy this file and keep the value, so everyone who can read the repository can sign their own sessions.",
+                    "Leave it empty, with a comment on how to make one (`openssl rand -base64 32`), and change it wherever it was used.", evidence=f"{m.group(1)}={m.group(2)[:4]}…******")
+        elif rel.endswith((".py", ".js", ".ts", ".mjs", ".cjs", ".go", ".rb", ".php")) and not is_example_file(rel) and not any(f.rule == "PF001" and f.file == rel for f in findings):
+            m = re.search(r"(?m)^\s*(?:export\s+)?(?:const|let|var)?\s*\$?((?:[A-Z][A-Z0-9]*_)*(?:API_KEY|SECRET_KEY|SECRET|ACCESS_TOKEN|AUTH_TOKEN|PRIVATE_KEY))\s*(?::\s*\w+\s*)?=\s*[\"']([A-Za-z0-9+/=_-]{24,120})[\"']", t)
+            if m and not re.search(r"PUBLIC|ANON|PUBLISHABLE|TEST|DUMMY|FAKE|EXAMPLE", m.group(1)) and not PLACEHOLDER.search(m.group(2)) and not re.match(r"(?i)test|dev|local|demo|AIza|sb_publishable|pk_|eyJ", m.group(2)) and re.search(r"\d", m.group(2)) and _entropy(m.group(2)) >= 3.6 and m.group(1) != "SECRET_KEY":
+                add("PF001", f"`{m.group(1)}` is written into the code", "high", "needs_validation", rel, line_of(t, m.start(1)),
+                    "Everyone who can read the repository, now or later, has this key.", "Read it from the environment and change the key.", evidence=f"{m.group(1)} = {m.group(2)[:4]}…******")
+        if rel.endswith(JS_EXT + (".py",)) and not is_example_file(rel):
+            m = re.search(r"ignoreExpiration\s*:\s*true|[\"']verify_exp[\"']\s*:\s*False|algorithms\s*[:=]\s*\[[^\]]*[\"']none[\"']", t)
+            if m and re.search(r"jwt|jose|token", t, re.I):
+                none = "none" in m.group(0)
+                add("PF021", "A token with no signature is accepted" if none else "A sign-in token never expires", "high" if none else "medium", "needs_validation", rel, line_of(t, m.start()),
+                    "Anyone can write their own token and be any user." if none else "A stolen token works for ever, also after the person signs out or changes the password.",
+                    "List only the algorithm you sign with (`algorithms: ['HS256']`)." if none else "Remove the option, and give tokens a short life.")
 
     # PF004/PF005 across all SQL
     other_db = re.compile(r"(^|/)(neon|planetscale|turso|d1|prisma|drizzle|sqlite|mysql|flyway|liquibase|alembic)(/|[-_.])", re.I)

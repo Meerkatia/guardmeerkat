@@ -32,6 +32,7 @@ SINKS = [
     (re.compile(r"\{!!\s*([^!]{1,200}?)\s*!!\}"), "{!! !!}"),
     (re.compile(r"\b(?:mark_safe|Markup)\(\s*((?!\s*[\"'][^\"'{%]*[\"']\s*\))[^\n]{1,200})"), "mark_safe"),
     (re.compile(r"\.(?:innerHTML|outerHTML)\s*\+?=\s*(`[^`]{1,3000}`|[^;\n]{1,300})"), "innerHTML"),
+    (re.compile(r"bypassSecurityTrustHtml\(\s*([^)\n]{1,200})\)"), "bypassSecurityTrustHtml"),
     (re.compile(r"\.insertAdjacentHTML\(\s*[\"'`]\w+[\"'`]\s*,\s*(`[^`]{1,3000}`|[^;\n]{1,300})"), "insertAdjacentHTML"),
 ]
 VIEW_EXT = (".js", ".jsx", ".ts", ".tsx", ".mjs", ".vue", ".svelte", ".astro", ".html", ".ejs", ".hbs", ".handlebars", ".njk", ".jinja", ".jinja2", ".j2", ".php", ".py")
@@ -219,10 +220,27 @@ def ai_tools(contents: dict, out: list) -> None:
             break
 
 
+def ai_switch(contents: dict, out: list) -> None:
+    """Tools written as `case 'refund_order': … input.order_id …`, the shape of the plain Anthropic and OpenAI SDKs."""
+    for rel, t in contents.items():
+        if not rel.endswith((".js", ".ts", ".mjs", ".py")) or _is_example(rel) or not re.search(r"input_schema|tool_use|tool_calls|toolDefinitions", t):
+            continue
+        for m in re.finditer(r"(?:\bcase\s+[\"'](\w+)[\"']\s*:|\b(?:el)?if\s*\(?\s*(?:tool_?)?name\s*={2,3}\s*[\"'](\w+)[\"'])(.*?)(?=\bcase\s+[\"']|\bdefault\s*:|\bel(?:se\s+)?if\s*\(?\s*(?:tool_?)?name\b|\Z)", t, re.S):
+            block = m.group(3)[:3000]
+            ids = re.search(r"\b(?:input|args|arguments|params|tool_?[iI]nput)(?:\.|\[[\"'])(\w*(?:_id|Id|email))\b", block)
+            write = re.search(r"\b(?:update|delete|insert)\s+(?:from\s+|into\s+)?\w+|\.(?:update|delete|insert|create|upsert)\w*\s*\(|refunds?\.create", block, re.I)
+            if ids and write and not re.search(r"\b(?:user|session|ctx|context|caller|customer|auth|current_?user)\??\.(?:\w*[iI]d|sub|email|org\w*|tenant\w*)\b|[\"']user_id[\"']\]|approv|confirm", block):
+                out.append(("PF047", f"The AI tool `{m.group(1) or m.group(2)}` changes rows by a `{ids.group(1)}` it fills in itself", "high", "needs_validation", rel, _line(t, m.start()),
+                            "The model takes the id from the conversation, so a visitor only has to write another person's id. A sentence in the system prompt is not a lock.",
+                            "Add the signed-in person to the query (`… and customer_id = $2`), and ask a human before anything that pays, refunds or deletes."))
+                break
+
+
 def findings(contents: dict) -> list:
     """(rule, title, severity, confidence, file, line, why, fix)"""
     out: list = []
     xss(contents, out)
     webhooks(contents, out)
     ai_tools(contents, out)
+    ai_switch(contents, out)
     return out
