@@ -14,6 +14,7 @@ SCRIPTS = _HERE / "scripts" if (_HERE / "scripts").is_dir() else _HERE.parents[1
 COMMANDS = {
     "scan": ("scan.py", "pre-launch check of an app's code and config (GO / NO-GO)"),
     "map": ("reviewmap.py", "list the app's doors and database rules to read by hand"),
+    "deps": ("deps.py", "known vulnerabilities and known malware in what the app installs (asks osv.dev)"),
     "skills": ("skillscan.py", "check skills, plugins and MCP configs, installed or in a folder"),
     "watch": ("watch.py", "check only the skills, plugins and MCP configs that changed"),
     "sentry": ("sentry.py", "stop a tool call that sends out a secret the agent just read (hook, --replay, --log)"),
