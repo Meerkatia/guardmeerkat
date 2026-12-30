@@ -29,6 +29,14 @@ import subprocess
 import sys
 from dataclasses import dataclass, asdict, field
 
+try:                                    # the checks of build and deploy files live next to this file
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import infra
+except ImportError:                     # scan.py copied somewhere by itself still runs
+    infra = None
+finally:
+    sys.path.pop(0)
+
 VERSION = "0.9.0"
 
 SKIP_DIRS = {
@@ -40,7 +48,7 @@ TEXT_EXT = {
     ".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs", ".vue", ".svelte", ".astro",
     ".py", ".rb", ".go", ".php", ".java", ".kt", ".swift", ".dart", ".rs",
     ".sql", ".json", ".yml", ".yaml", ".toml", ".env", ".rules", ".html", ".sh",
-    ".tf", ".ini", ".cfg", ".conf", ".properties", ".xml", ".plist", ".md",
+    ".tf", ".ini", ".cfg", ".conf", ".properties", ".xml", ".plist", ".md", ".prisma",
 }
 MAX_BYTES = 1_000_000
 SEV_ORDER = {"low": 0, "medium": 1, "high": 2, "critical": 3}
@@ -97,7 +105,9 @@ def list_files(root: str) -> tuple[list[str], set[str] | None]:
 
 def is_text_candidate(rel: str) -> bool:
     base = os.path.basename(rel)
-    if base.startswith(".env") or base in {"firestore.rules", "storage.rules", "database.rules.json", "Dockerfile", "requirements.txt"}:
+    if base.startswith(".env") or base in {"firestore.rules", "storage.rules", "database.rules.json", "Dockerfile", "requirements.txt", ".dockerignore", "Containerfile"}:
+        return True
+    if re.fullmatch(r"(?i)(?:[\w.-]*\.)?dockerfile(?:\.[\w.-]+)?", base):
         return True
     return os.path.splitext(base)[1].lower() in TEXT_EXT
 
@@ -236,7 +246,7 @@ ADMIN_CHECK = re.compile(ROLE_LIST + r"(?:user|session|auth|me|caller|current_?u
 SIGN_CHECK = re.compile(r"getUser\s*\(|getSession\w*\s*\(|getServerSession|getClaims|\bauth\s*\(|auth\.api|currentUser|getAuth\s*\(|getToken\s*\(|verifyIdToken|jwtVerify|jwt\.(?:verify|decode)|"
                         r"\bverify\w*(?:Token|Jwt|Session|Auth|User)\w*\s*\(|\b(?:require|check|validate|ensure|with|assert|authenticate)_?\w*(?:User|Auth|Session|Login|Admin|Member|Identity|Caller|Principal|Token|Role|Permission)\w*\s*\(|authenticate\w*\s*\(|"
                         r"\bget_?(?:current|auth\w*?|session|server|signed_?in|logged_?in|request|my|active|optional|verified)?_?(?:user|session|auth|member|viewer|identity|caller|principal|actor|account)(?:_?(?:id|session|info|or\w+|from\w+|by_?(?:token|session)\w*))?\s*\(|"
-                        r"req(?:uest)?\.(?:user|session|auth|userId)\b|ctx\.(?:state\.)?user\b|locals\.user|c\.get\(\s*[\"'](?:user|session|auth|jwt)|\b401\b|authorization|constructEvent|signature|timingSafeEqual|CRON_SECRET|x-[a-z-]*(?:secret|key|token)|api_?key", re.I)
+                        r"req(?:uest)?\.(?:user|session|auth|userId)\b|ctx\.(?:state\.)?user\b|locals\.(?:user|session|auth)\b|event\.context\.(?:user|auth|session)\b|serverSupabase(?:User|Session)\s*\(|isAuthenticated\s*\(|c\.get\(\s*[\"'](?:user|session|auth|jwt)|\b401\b|authorization|constructEvent|signature|timingSafeEqual|CRON_SECRET|x-[a-z-]*(?:secret|key|token)|api_?key", re.I)
 CALLER_WORD = r"(?:user|session|currentUser|current_user|authUser|auth_user|auth|me|caller|claims|payload|decoded|viewer|actor|principal|account|profile|dbUser|token|tokenData|jwtPayload|identity)"
 CALLER_USE = re.compile(r"\b(?:req|request|ctx|c|context|event|res)\.(?:state\.|locals\.|context\.|var\.)?(?:user|auth|session|userId|user_id|uid|account|currentUser|jwt)\b(?!\s*(?:=[^=>]|\?\.?\s*\)|[!=]==?\s*(?:null|undefined)))|"
                         r"\b(?:req|request)\.(?:application|client|tenant|org\w*|customer|company|store|shop|merchant|workspace|project|member|student|teacher|employee|admin|agent|identity|principal|claims|apiKey|device|participant)\b(?!\s*=[^=])|"
@@ -285,6 +295,10 @@ class Route:
     params: str = ""     # Python: the function's parameters
     caller: str = ""     # Python: the parameter that holds the signed-in user
     upstream_unknown: bool = False
+    fw_guarded: bool = False   # the framework's own gate (SvelteKit hooks, Nitro middleware, a Nest global guard, Django middleware) asks who is calling
+    inputs: str = ""           # names of handler parameters that hold what the client sent (NestJS, Django)
+    typed: str = ""            # parameters the framework turns into a number or a UUID: they cannot carry SQL or a path
+    unknown_guard: bool = False  # a decorator in front whose name says nothing we know
 
 
 def _spaces(m: re.Match) -> str:
@@ -369,10 +383,16 @@ class Server:
         for r, t in self.src.items():
             if r.endswith(".py"):
                 self._python(r, t)
+                self._django(r, t)
             else:
                 if re.search(r"\b(?:express|fastify|hono|koa|@koa/router|elysia|polka|restify)\b|Router\s*\(", t, re.I):
                     self._express(r, t)
                 self._next(r, t)
+                self._sveltekit(r, t)
+                self._nitro(r, t)
+                self._remix(r, t)
+                if "@Controller" in t:
+                    self._nest(r, t)
                 if re.search(r"createServer\s*\(|req\.method\s*===", t) and not re.search(r"[\"']express[\"']|(^|/)(app|pages)/", t[:3000] + r):
                     self._plain_node(r, t)
         mw = [t for r, t in contents.items() if re.search(r"(^|/)(middleware|proxy)\.(ts|js|mjs)$", r)]
@@ -584,6 +604,160 @@ class Server:
                 args = split_args(body, i)[0] if i >= 0 else []
                 self.routes.append(Route("ACTION", (f.group(1) or f.group(2)) + "()", rel, line_of(t, f.start()), "", body, self._deep(rel, body), rel, line_of(t, f.start()), ", ".join(args)))
 
+    # -- SvelteKit: +server endpoints and the form actions of +page.server
+    def _fw_gate(self, pattern: str, rel: str) -> bool:
+        """Is there a gate file of the framework (in the same app) that asks who is calling and turns strangers away?"""
+        top = re.match(r"(.*?)(?:src|server|app)/", rel)
+        pre = top.group(1) if top else ""
+        return any(f.startswith(pre) and re.search(pattern, f) and (SIGN_CHECK.search(t) or SIGNED_IN.search(t)) and re.search(r"\b40[13]\b|redirect|throw|sendRedirect|createError|Unauthorized|Forbidden", t)
+                   for f, t in self.src.items())
+
+    def _sveltekit(self, rel: str, t: str) -> None:
+        m = re.search(r"(?:^|/)src/routes/(.*?)/?\+(server|page\.server)\.(?:ts|js)$", rel)
+        if not m:
+            return
+        path = "/" + re.sub(r"\[\[?(?:\.\.\.)?(\w+)(?:=\w+)?\]?\]", r"[\1]", re.sub(r"\([^)]*\)/?", "", m.group(1))).strip("/")
+        gate = self._fw_gate(r"(?:^|/)src/hooks\.server\.(?:ts|js)$", rel)
+        layouts = " ".join(guard_text(x) for f, x in self.src.items() if re.search(r"\+layout\.server\.(?:ts|js)$", f) and rel.startswith(os.path.dirname(f) + "/") and SIGN_CHECK.search(x))[:600] if m.group(2) != "server" else ""
+        if m.group(2) == "server":
+            for f in re.finditer(r"(?m)^export\s+(?:async\s+)?(?:function|const)\s+(GET|POST|PUT|PATCH|DELETE)\b", t):
+                body = block_from(t, f.start())
+                self.routes.append(Route(f.group(1), path, rel, line_of(t, f.start()), "", body, self._deep(rel, body), rel, line_of(t, f.start()), fw_guarded=gate))
+            return
+        a = re.search(r"(?m)^export\s+const\s+actions\b[^=]*=\s*\{", t)
+        if not a:
+            return
+        block = block_from(t, a.start())
+        for f in re.finditer(r"(?m)^([ \t]+)(?:async\s+)?(\w+)\s*(?::\s*async\s*)?\(", block):
+            if len(f.group(1).replace("\t", "  ")) > 4 or f.group(2) in ("if", "for", "while", "switch", "return", "catch", "fail", "redirect", "error"):
+                continue
+            b = block.find("{", split_args(block, f.end() - 1)[1])
+            if b < 0:
+                continue
+            body = block[f.start() + len(f.group(1)):split_args(block, b)[1]]
+            at = line_of(t, a.start() + f.start())
+            self.routes.append(Route("POST", path + "?/" + f.group(2), rel, at, layouts, body, self._deep(rel, body), rel, at, fw_guarded=gate))
+
+    # -- Nuxt and Nitro: one file per endpoint under server/api or server/routes
+    def _nitro(self, rel: str, t: str) -> None:
+        m = re.search(r"(?:^|/)server/(api/.*|routes/.*)\.(?:ts|js|mjs)$", rel)
+        d = m and re.search(r"export\s+default\s+(?:define(?:Cached)?EventHandler|eventHandler|defineWebSocketHandler|\w*[hH]andler)\s*\(", t)
+        if not d or "defineWebSocketHandler" in d.group(0):
+            return
+        path = re.sub(r"^routes/", "", m.group(1))
+        meth = re.search(r"\.(get|post|put|patch|delete)$", path)
+        path = "/" + re.sub(r"\.(?:get|post|put|patch|delete)$", "", path)
+        path = re.sub(r"/index$", "", re.sub(r"\[(?:\.\.\.)?(\w+)\]", r"[\1]", path)) or "/"
+        body = t[d.start():]
+        w = re.match(r"export\s+default\s+(\w+)", body)
+        method = meth.group(1).upper() if meth else ("ANY" if re.search(r"\b(?:readBody|readValidatedBody|readMultipartFormData|readFormData)\s*\(|\.method\s*[!=]==?\s*[\"'](?:POST|PUT|PATCH|DELETE)", body) else "GET")
+        guard = w.group(1) if w and not re.fullmatch(r"define(?:Cached)?EventHandler|eventHandler", w.group(1)) else ""
+        self.routes.append(Route(method, path, rel, line_of(t, d.start()), guard, body, self._deep(rel, body), rel, line_of(t, d.start()),
+                                 fw_guarded=self._fw_gate(r"(?:^|/)server/middleware/[^/]+\.(?:ts|js)$", rel)))
+
+    # -- Remix and React Router: loader and action of a route file
+    def _remix(self, rel: str, t: str) -> None:
+        m = re.search(r"(?:^|/)app/routes/(.*)\.(?:tsx?|jsx?)$", rel)
+        if not m or not re.search(r"@remix-run/|react-router|@shopify/remix", t):
+            return
+        seg = re.sub(r"(?:^|/)(?:route|index|_index)$", "", m.group(1)).replace(".", "/")
+        path = "/" + "/".join(re.sub(r"^\$(\w*)$", lambda x: "[" + (x.group(1) or "splat") + "]", p).rstrip("_") for p in seg.split("/") if p and not p.startswith("_") and not re.fullmatch(r"\(.*\)", p))
+        for f in re.finditer(r"(?m)^export\s+(?:async\s+function\s+(loader|action)\b|const\s+(loader|action)\b[^=]*=)", t):
+            kind = f.group(1) or f.group(2)
+            body = block_from(t, f.start())
+            self.routes.append(Route("POST" if kind == "action" else "GET", path, rel, line_of(t, f.start()), "", body, self._deep(rel, body), rel, line_of(t, f.start())))
+
+    # -- NestJS controllers
+    def _nest(self, rel: str, t: str) -> None:
+        if not hasattr(self, "_nest_global"):
+            mods = "\n".join(self.src.values())
+            self._nest_global = re.search(r"provide\s*:\s*APP_GUARD|useGlobalGuards\s*\(", mods) is not None
+            self._nest_classes = {c.group(1): f for f, x in self.src.items() for c in re.finditer(r"(?m)^export\s+(?:default\s+)?class\s+(\w+)", x)}
+        deco = r"@(\w+)\s*\(((?:[^()]|\([^()]*\))*)\)"
+        for c in re.finditer(r"@Controller\s*\(\s*(?:[\"'`]([^\"'`]*)[\"'`]|\{[^}]*path\s*:\s*[\"'`]([^\"'`]*)[\"'`][^}]*\}|\[[^\]]*\])?\s*\)\s*((?:\s*" + deco + r")*)\s*export\s+class\s+(\w+)[^{]*\{", t):
+            pre = (c.group(1) or c.group(2) or "").strip("/")
+            before = t[max(0, c.start() - 600):c.start()]
+            cls_guards = " ".join(re.findall(r"@(?:UseGuards|Auth\w*|Public|SkipAuth|ApiBearerAuth|ApiSecurity|Require\w*|\w*(?:Role|Permission|Admin|Guard|Polic)\w*)\s*\([^)]*\)", before.split("\n\n")[-1] + " " + (c.group(3) or "")))
+            end = split_args(t, c.end() - 1)[1]
+            cls = t[c.end():end]
+            types = dict(re.findall(r"(?:private|public|protected)?\s*(?:readonly\s+)?(\w+)\s*:\s*(\w+)", " ".join(split_args(cls, cls.index("(", cls.index("constructor")))[0]) if "constructor" in cls and "(" in cls[cls.index("constructor"):] else ""))
+            for m in re.finditer(r"(?P<d1>(?:[ \t]*@\w+\s*\((?:[^()]|\([^()]*\))*\)[ \t]*\n)*)[ \t]*@(?P<verb>Get|Post|Put|Patch|Delete|All)\s*\(\s*(?:[\"'`](?P<sub>[^\"'`]*)[\"'`]|\[[^\]]*\])?\s*\)\s*\n(?P<d2>(?:[ \t]*@\w+\s*\((?:[^()]|\([^()]*\))*\)[ \t]*\n)*)[ \t]*(?:public\s+|private\s+)?(?:async\s+)?(?P<name>\w+)\s*\(", cls):
+                decos = m.group("d1") + " " + m.group("d2")
+                sig, j = split_args(cls, m.end() - 1)
+                b = cls.find("{", j)
+                if b < 0 or b - j > 200:
+                    continue
+                body = cls[m.start("name"):split_args(cls, b)[1]]
+                inputs = [re.search(r"(\w+)\s*\??\s*(?::|$)", re.sub(r"@\w+\s*\((?:[^()]|\([^()]*\))*\)", "", a).strip()) for a in sig if re.search(r"@(?:Param|Body|Query|Headers)\s*\(", a)]
+                inputs = [x.group(1) for x in inputs if x]
+                who = [re.search(r"(\w+)\s*\??\s*(?::|$)", re.sub(r"@\w+\s*\((?:[^()]|\([^()]*\))*\)", "", a).strip()) for a in sig if re.search(r"@(?:\w*User\w*|Auth\w*|Session|Me|Principal|Caller|Jwt\w*|Account|Tenant\w*|Org\w*)\s*\(", a) and not re.search(r"@(?:Param|Body|Query|Headers|Req|Request|Res|Response)\s*\(", a)]
+                who = [x.group(1) for x in who if x]
+                typed = [x.group(1) for a in sig if re.search(r"Parse(?:Int|Float|UUID|Bool)Pipe", a) for x in [re.search(r"(\w+)\s*\??\s*:\s*\w+$", a.strip())] if x]
+                deep = [body]
+                for prop, fn in set(re.findall(r"\bthis\.(\w+)\.(\w+)\s*\(", body)):
+                    f = self._nest_classes.get(types.get(prop, ""))
+                    d = self._define(f, fn) if f else None
+                    if d:
+                        deep.append(d[0][:8000])
+                public = re.search(r"@(?:Public|SkipAuth|AllowAnonymous|NoAuth|IsPublic)\s*\(", decos + " " + cls_guards) is not None
+                guards = " ".join(re.findall(r"@(?:UseGuards|Auth\w*|ApiBearerAuth|ApiSecurity|Require\w*|\w*(?:Role|Permission|Admin|Guard|Polic)\w*)\s*\([^)]*\)", decos)) + " " + cls_guards
+                # `@UseGuards(JwtAuthGuard)` is a list of names, not a call that was given a role
+                guards = re.sub(r"[@()\[\],]|\bnew\b", " ", re.sub(r"@(?:UseGuards|ApiBearerAuth|ApiSecurity)\s*\(", " ", guard_text(guards)))
+                if public:
+                    guards = ""
+                elif self._nest_global and not SIGNED_IN.search(guards):
+                    guards += " GlobalAuthGuard"
+                sub = (m.group("sub") or "").strip("/")
+                path = "/" + "/".join(x for x in (pre, sub) if x)
+                line = line_of(t, c.end() + m.start("verb"))
+                self.routes.append(Route("ANY" if m.group("verb") == "All" else m.group("verb").upper(), path, rel, line, guards, body, "\n".join(deep)[:60000], rel, line,
+                                         caller=who[0] if who else "", inputs=",".join(inputs), typed=",".join(typed)))
+
+    # -- Django: function views, class-based views and REST framework viewsets
+    def _django(self, rel: str, t: str) -> None:
+        if not re.search(r"\bdjango\b|rest_framework", t) or re.search(r"(^|/)(?:admin|urls|settings\w*|apps|forms|serializers|models|signals|managers?)\.py$|/management/", rel):
+            return
+        if not hasattr(self, "_dj"):
+            st = "\n".join(x for f, x in self.src.items() if re.search(r"settings[\w/]*\.py$", f))
+            gate = re.search(r"DEFAULT_PERMISSION_CLASSES[\"']?\s*:\s*[\[(][^\])]*(?:IsAuthenticated\b|IsAdminUser|DjangoModelPermissions\b)", st) is not None
+            mw = re.search(r"LoginRequiredMiddleware|login_required_middleware|RequireLoginMiddleware", st) is not None
+            self._dj = (gate, mw)
+        drf_gate, mw_gate = self._dj
+        known = r"login_required|permission_required|user_passes_test|staff_member_required|superuser_required|api_view|require_\w+|csrf_exempt|csrf_protect|ensure_csrf_cookie|never_cache|cache_page|transaction\.\w+|action|permission_classes|authentication_classes|throttle_classes|renderer_classes|parser_classes|method_decorator|vary_on_\w+|xframe_options_\w+|sensitive_\w+|extend_schema|swagger_auto_schema|ratelimit|property|staticmethod|classmethod"
+        for m in re.finditer(r"(?m)^((?:@[^\n]*\n)*)(?:async\s+)?def\s+(\w+)\s*\(\s*request\b([^)]*)\)\s*(?:->[^:]+)?:", t):
+            name, decos = m.group(2), m.group(1)
+            e = re.compile(r"\n(?=[^\s#)])").search(t, m.end())
+            body = t[m.end():e.start() if e else len(t)]
+            if name.startswith("_") or not re.search(r"\b(?:render|redirect|\w*Response|Http\w+|get_object_or_404|JsonResponse)\b", body):
+                continue
+            ids = [a.split(":")[0].split("=")[0].strip() for a in m.group(3).split(",") if a.strip()]
+            writes = re.search(r"\.(?:save|delete|update|create|bulk_create|set|add|remove)\s*\(", body) is not None and re.search(r"request\.method\s*[!=]=\s*[\"'](?:POST|PUT|PATCH|DELETE)|request\.(?:POST|data|body|FILES)\b|require_POST|require_http_methods|api_view\(\s*\[[^\]]*(?:POST|PUT|PATCH|DELETE)", decos + body) is not None
+            unknown = [d for d in re.findall(r"@([\w.]+)", decos) if not re.fullmatch(known, d.split(".")[-1]) and not SIGNED_IN.search(d) and not ROLE_GUARD.search(d)]
+            guards = guard_text(decos) + (" login_required" if (drf_gate and "api_view" in decos and "AllowAny" not in decos) or mw_gate else "")
+            body = re.sub(r"\bget_(?:object|list)_or_404\(\s*(\w+)\s*,", r"\1.objects.get(", body)
+            path = "/" + re.sub(r"_+", "-", re.sub(r"_?(?:view|api|detail|endpoint)$", "", name)) + "".join("/:" + i for i in ids if re.search(r"(?:^|_)(?:pk|id|slug|uuid)$", i))
+            line = line_of(t, m.start(2))
+            self.routes.append(Route("POST" if writes else "GET", path, rel, line, guards, body, body, rel, line, m.group(3), inputs=",".join(ids), unknown_guard=bool(unknown)))
+        for m in re.finditer(r"(?m)^class\s+(\w+)\s*\(([^)]*)\)\s*:((?:\n[ \t]+[^\n]*|\n[ \t]*(?=\n))+)", t):
+            name, bases, body = m.group(1), m.group(2), m.group(3)
+            if not re.search(r"ModelViewSet|RetrieveUpdateDestroyAPIView|RetrieveUpdateAPIView|RetrieveDestroyAPIView|RetrieveAPIView|UpdateAPIView|DestroyAPIView|\b(?:DetailView|UpdateView|DeleteView)\b", bases):
+                continue
+            qs = re.search(r"(?m)^[ \t]+queryset\s*=\s*(\w+)\.objects\.all\(\)|^[ \t]+model\s*=\s*(\w+)", body)
+            if not qs or re.search(r"def\s+(?:get_queryset|get_object|filter_queryset|has_object_permission|check_object_permissions|dispatch|test_func)\s*\(", body) or re.search(r"filter_backends|UserPassesTestMixin|Owner|PermissionRequiredMixin", bases + body):
+                continue
+            model = qs.group(1) or qs.group(2)
+            perms = re.search(r"permission_classes\s*=\s*[\[(]([^\])]*)", body)
+            ptxt = perms.group(1) if perms else ("IsAuthenticated" if drf_gate and "View" in bases and "rest_framework" in t else "")
+            if re.search(r"AllowAny|ReadOnly", ptxt):
+                continue
+            guards = guard_text(ptxt + " " + " ".join(b for b in bases.split(",") if re.search(r"Mixin", b))) + (" IsAuthenticated" if mw_gate else "")
+            guards = re.sub(r"\bIsAuthenticated\b", "login_required", guards)
+            unknown = [w for w in re.findall(r"\b([A-Z]\w+)\b", ptxt) if w not in ("IsAuthenticated", "IsAdminUser", "DjangoModelPermissions", "TokenHasReadWriteScope")]
+            writes = re.search(r"ModelViewSet|Update|Destroy|Delete", bases) is not None
+            line = line_of(t, m.start())
+            own = f"{model}.objects.get(pk=pk)" + ("\nobj.save()" if writes else "") + re.sub(r"(?m)^[ \t]+(?:permission|authentication)_classes\s*=[^\n]*", "", body)
+            self.routes.append(Route("PUT" if writes else "GET", "/" + re.sub(r"(?<!^)(?=[A-Z])", "-", model).lower() + "s/:pk", rel, line, guards, own, own, rel, line, "pk", inputs="pk", unknown_guard=bool(unknown)))
+
     # -- a server written on Node's http module
     def _plain_node(self, rel: str, t: str) -> None:
         rx = {m.group(1): re.sub(r"\([^)]*\)", ":id", m.group(2).replace("\\/", "/")).strip("^$") for m in re.finditer(r"(?:const|let)\s+(\w+)\s*=\s*(?:\w+\.match\(\s*)?/(\^?(?:\\/|[^/\n])+)/\w*(?:\.exec\(|\s*\))", t)}
@@ -653,7 +827,8 @@ class Server:
             line = line_of(t, m.start() + len(m.group(1)))
             path = pre.rstrip("/") + "/" + args[0].strip("\"'").strip("/")
             guards = " ".join([up] + [guard_text(s) for s in sig if re.split(r"[:=]", s)[0].strip() in caller] + [ guard_text(" ".join(args[1:])), guard_text(d.group(1))] + [guard_text(s) for s in sig if re.search(r"Depends|Security|CurrentUser|Annotated", s) and not re.search(r"get_db|get_session|Session\s*=|OAuth2PasswordRequestForm", s)])
-            self.routes.append(Route(meth, re.sub(r"<(?:\w+:)?(\w+)>|\{(\w+)[^}]*\}", r":\1\2", path) or "/", rel, line, guards, body, body, rel, line, sigt, caller[0] if caller else ""))
+            typed = re.findall(r"<(?:int|float|uuid):(\w+)>", args[0]) + [n for n, ty in re.findall(r"(\w+)\s*:\s*(?:Annotated\[\s*)?(int|float|bool|UUID|uuid\.UUID|UUID4)\b", sigt)]
+            self.routes.append(Route(meth, re.sub(r"<(?:\w+:)?(\w+)>|\{(\w+)[^}]*\}", r":\1\2", path) or "/", rel, line, guards, body, body, rel, line, sigt, caller[0] if caller else "", typed=",".join(typed)))
 
 
 def request_names(r: Route) -> set[str]:
@@ -672,6 +847,11 @@ def request_names(r: Route) -> set[str]:
         out |= set(re.findall(r"(\w+)\s*=\s*request\.(?:args|form|json|values|query_params|get_json\(\))(?:\.get\(|\[)", b))
     if r.method == "ACTION":
         out |= {re.split(r"[:=]", s)[0].strip() for s in r.params.split(",")}
+    out |= {x for x in r.inputs.split(",") if x}
+    # SvelteKit, Remix, Nitro: params.id, readBody(event), getRouterParam(event, 'id'), getQuery(event)
+    out |= set(re.findall(r"(?:const|let|var)\s+(\w+)\s*=\s*(?:String\(|Number\(|parseInt\()?\s*(?:(?:event\.|context\.|ctx\.)?params\??\.\w+|getRouterParam\(|(?:event\.)?url\.searchParams\.get\(|\w+\.get\(\s*[\"']\w+[\"']\s*\)\s*(?:as\s+string|\?\.toString\(\)|;|\n))", b))
+    for names in re.findall(r"(?:const|let|var)\s*\{([^}]*)\}\s*(?::[^=\n]+)?=\s*(?:(?:event\.|context\.|ctx\.)?params\b|(?:await\s+)?(?:readBody|readValidatedBody|getQuery|getRouterParams)\s*(?:<[^>]*>)?\(|Object\.fromEntries\(\s*(?:await\s+request\.formData\(\)|\w*[fF]ormData))", b):
+        out |= {re.split(r"[:=]", p)[-1 if ":" in p and "=" not in p else 0].strip().lstrip(".") for p in names.split(",")}
     return {x for x in out if re.fullmatch(r"\w+", x or "")} | {w + "." for w in whole}
 
 
@@ -682,6 +862,7 @@ def body_names(r: Route) -> set[str]:
     src = r"(?:await\s+)?(?:req|request|ctx\.request|c\.req)\.(?:body|json\(\))"
     out |= {re.escape(x) for x in re.findall(r"(?:const|let|var)\s+(\w+)\s*(?::[^=\n]+)?=\s*" + src + r"(?:\s*\.catch\([^\n]*\))?\s*(?:as\s+[^;\n]+)?;?\s*(?:\n|$)", b)}
     out |= {re.escape(x) for x in re.findall(r"\{[^}]*\.\.\.(\w+)\s*\}\s*(?::[^=\n]+)?=\s*" + src, b)}
+    out |= {re.escape(x) for x in re.findall(r"(?:const|let|var)\s+(\w+)\s*(?::[^=\n]+)?=\s*(?:await\s+)?(?:readBody\s*(?:<[^>]*>)?\(|Object\.fromEntries\(\s*(?:await\s+request\.formData\(\)|\w*[fF]ormData))", b)}
     return out
 
 
@@ -691,7 +872,7 @@ def names_caller(r: Route, deep: bool = False) -> bool:
         return r.caller != "_" and re.search(r"\b" + re.escape(r.caller) + r"\b", r.own) is not None
     # the whole request goes to another function: what counts happens there
     passed = [x for x in re.findall(r"(?<![\w.])((?:\w+\.)*\w+)\(\s*(?:req|request|c|ctx)\s*[,)]", re.sub(r"^[^{=]*?(?:=>|\{)", "", r.own, count=1))
-              if not SIGN_CHECK.search(x + "()") and not re.search(r"limit|log|parse|json|body|valid|ip\b|next|status|param|query|header|cookie", x, re.I)]
+              if not SIGN_CHECK.search(x + "()") and not re.search(r"limit|log|parse|json|body|valid|ip\b|next|status|param|query|header|cookie|render|redirect|messages?\b|paginat|reverse|csrf", x, re.I)]
     if passed and not deep:
         return names_caller(r, True) or r.deep == r.own or SIGN_CHECK.search(r.deep[len(r.own):]) is not None
     b = re.sub(r"if\s*\(\s*!\s*[\w.?!]+(?:\s*\|\|\s*![\w.?!]+)*\s*\)", " ", r.deep if deep else r.own)
@@ -766,20 +947,20 @@ def route_leads(contents: dict[str, str]):
                  (re.search(r"(?:^|/)(?:users|employees|customers)$", low) and r.method == "GET") or (re.search(r"(?:^|/)users/[:\[]\w+\]?$", low) and r.method == "DELETE")
         nextjs = re.search(r"(^|/)(app|pages)/", r.file) and r.file.endswith(JS_EXT) and not in_guard
 
-        if webhook or not DB_OP.search(body) or unknown or rls or \
+        if webhook or not DB_OP.search(body) or unknown or r.unknown_guard or rls or \
                 (page and not re.search(r"\b(?:prisma|db|sql|pool|knex|mongoose)\b\s*[.`(]|\b[A-Z]\w+\.find", r.own)):
             pass
         elif admin and not page and not role and not openp and not caller:
             if signed:
                 put("PF030", r, "high" if signs_up else "low", "Admin route open to every signed-in user")
-            elif has_login and (writes or PRIVATE_RES.search(" ".join(res))) and not (nextjs and sv.next_guarded) and not (r.upstream_unknown and unknown_guard):
+            elif has_login and (writes or PRIVATE_RES.search(" ".join(res))) and not (nextjs and sv.next_guarded) and not r.fw_guarded and not (r.upstream_unknown and unknown_guard):
                 put("PF030", r, "critical", "Admin route with no check at all")
         elif manage and not page and signed and not ROLE_GUARD.search(r.guards) and not ADMIN_CHECK.search(body) and (not caller or low.endswith("role")):
             put("PF030", r, "high" if signs_up else "medium", "Managing users is open to everyone who is signed in")
         elif not signed:
             private = PRIVATE_RES.search(what) or (idp and PRIVATE_RES.search(" ".join(res)))
             by_key = re.search(r"\b\w*[pP]ublic\w*\(|[tT]oken|[sS]ecret|accessCode|access_code|api_?[kK]ey", r.own) is not None
-            if has_login and not page and not by_key and not SIGNED_HELPER.search(r.own) and not openp and not (nextjs and sv.next_guarded) and not (r.upstream_unknown and unknown_guard) and not caller and not role:
+            if has_login and not page and not by_key and not SIGNED_HELPER.search(r.own) and not openp and not (nextjs and sv.next_guarded) and not r.fw_guarded and not (r.upstream_unknown and unknown_guard) and not caller and not role:
                 if writes and idp:
                     put("PF031", r, "high", "Rows can be changed or deleted without signing in")
                 elif not writes and private and re.search(r"^(?:all[-_]?|my[-_]?|get[-_]?)*(?:user|customer|order|invoice|payment|patient|employee|message|transaction|account|contract|booking|appointment|member|student|client|lead|conversation|chat)s?(?:[-_]?(?:list|all|history))?$", what, re.I) or \
@@ -829,7 +1010,7 @@ def route_leads(contents: dict[str, str]):
 
         # PF033 to PF035: what the client sent reaches a command, a file path or an outgoing request
         names = request_names(r)
-        plain = sorted(n for n in names if not n.endswith("."))
+        plain = sorted(n for n in names if not n.endswith(".") and n not in r.typed.split(","))
         direct = r"(?:(?:req|request|c\.req)\.(?:body|query|params)\b[\w.?\[\]\"']*|request\.(?:args|form|json|query_params)\b[^\s,)]*" + "".join("|" + re.escape(n) + r"\w+" for n in names if n.endswith(".")) + \
                  (r"|\b(?:" + "|".join(map(re.escape, plain)) + r")\b(?!\s*[:=(])" if plain else "") + ")"
         m = re.search(r"\b(?:exec|execSync|execAsync|execPromise|system|popen|check_output|getoutput)\s*\(\s*(?:`[^`]*\$\{[^}`]*" + direct + r"|f[\"'][^\"'\n]*\{[^}\n]*" + direct + r"|[\"'][^\"'\n]*[\"']\s*(?:\+|%)\s*" + direct + ")|"
@@ -857,6 +1038,10 @@ def route_leads(contents: dict[str, str]):
             put("PF035", r, "low" if REFUSES.search(r.own) or ADMIN_CHECK.search(r.own) or ROLE_GUARD.search(r.guards) else "high", "The server fetches any address the client sends", m.start())
         m = re.search(r"(?<![\w)>])(?:`\s*(?:select|update|delete|insert|with)\b[^`]*?\$\{\s*(?!Number\(|parseInt)[^}`]*?" + direct + r"|[\"']\s*(?:select|update|delete|insert)\b[^\"\n]*?[\"']\s*\+\s*(?!Number\(|parseInt)" + direct +
                       r"|f(?:\"\"\"|\"|')\s*(?:select|update|delete|insert)\b[^\"]*?\{[^}\"]*?" + direct + r")", r.own, re.I)
+        # a table or column name looked up in a fixed list first (`TABLES.get(name) or abort(404)`, `if name not in ALLOWED`)
+        listed = [n for n in plain if re.search(r"\b[A-Z][A-Z_]+(?:\.get\(\s*" + n + r"\b|\[\s*" + n + r"\s*\]|\.(?:includes|has)\(\s*" + n + r"\b)|\b" + n + r"\s+(?:not\s+)?in\s+[A-Z][A-Z_]+\b", r.own)]
+        if m and any(re.search(r"\b" + n + r"\b", m.group(0)) for n in listed):
+            m = None
         if m:
             put("PF011", r, "high", "SQL text is glued together with what the client sends", m.start())
 
@@ -938,6 +1123,11 @@ def scan(root: str) -> tuple[list[Finding], dict]:
         norm = re.sub(r"\s+", " ", ev)
         fp = hashlib.sha1(f"{rule}|{rel}|{norm}".encode()).hexdigest()[:12]
         findings.append(Finding(rule, title, sev, conf, rel, ln, ev, why, fix, fp))
+
+    # IC001-IC012: the files that build and ship the app (Dockerfile, Compose, GitHub Actions, Terraform, Kubernetes)
+    if infra is not None:
+        for row in infra.findings(contents, tracked if tracked is not None else set(files)):
+            add(*row)
 
     # PF003: committed .env
     for rel in (tracked if tracked is not None else contents.keys()):
@@ -1319,7 +1509,8 @@ def scan(root: str) -> tuple[list[Finding], dict]:
 
     # PF029 to PF035 (and PF026): what the routes show, on any backend
     for rule, title, sev, rel, ln, why, fix, ev in route_leads(contents):
-        if not any(f.rule == rule and f.file == rel for f in findings):
+        # one entry per rule, file and kind ("read any row" and "change any row" are two things to fix)
+        if not any(f.rule == rule and f.file == rel and f.title.split(":")[0] == title.split(":")[0] for f in findings):
             add(rule, title, sev, "needs_validation", rel, ln, why, fix, evidence=ev)
 
     # PF004/PF005 across all SQL
