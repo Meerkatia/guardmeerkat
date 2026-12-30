@@ -69,7 +69,7 @@ uv tool install guardmeerkat   # or: pipx install guardmeerkat
 guardmeerkat scan . --history
 ```
 
-`guardmeerkat --help` lists `scan`, `map`, `skills`, `watch`, `canary`, `live`, `prove` and `ai`.
+`guardmeerkat --help` lists `scan`, `map`, `skills`, `watch`, `sentry`, `canary`, `live`, `prove` and `ai`.
 
 **No agent at all** (the scanner is one Python file with zero dependencies)
 
@@ -412,7 +412,45 @@ python3 skills/guardmeerkat/scripts/canary.py log       # every time one was tou
 key copied off your machine and tried elsewhere raises no alarm here, so for that register a
 honeytoken from a service that watches for its use (`plant --name NAME --value VALUE`). And it
 sees tool calls only: one command that reads the env file and sends it in the same breath never
-shows the value to the hook.
+shows the value to the hook. The sentry check below is the one that reads such a command.
+
+**Stops a secret on its way out.** A skill can look clean and the agent can still be steered at run
+time, by a web page, an issue comment or a tool result. So the plugin's second hook, `sentry.py`,
+watches what the agent does: after a tool runs it notes when a secret file (`.env`, `~/.ssh`,
+`~/.aws/credentials` and the like) or the environment was read, and before a tool runs it checks
+whether that call sends something out. Only when the two connect does it stop the call and show you
+the permission prompt with the reason:
+
+```
+guardmeerkat RT001: this call sends the contents of .env to collect.example.net. Allow it only if you meant to.
+```
+
+| Rule | Stops |
+|---|---|
+| RT001 | One command reads a secret file and sends it out (`curl -F f=@.env ...`, `cat ~/.ssh/id_ed25519 \| nc ...`) |
+| RT002 | One command sends the whole environment out (`env \| curl -d @- ...`) |
+| RT003 | A secret value read earlier in the session sits inside an outgoing call: a shell command, `WebFetch`, `WebSearch` or an MCP tool |
+| RT004 | A copy, encoding or archive made from a secret is sent out |
+| RT006 | A command changes sentry's own record of the session |
+
+Reading a secret is quiet, and so is sending something unrelated. A key going where it belongs is quiet
+too: the vendor in its name (`STRIPE_SECRET_KEY` to `api.stripe.com`), a host named in the same env
+file, or your own machine. Once you allow a host it is not asked about again in that session. Set
+`GUARDMEERKAT_SENTRY` to `deny` to block without asking (for unattended runs), `warn` to only be told,
+or `off`. It is offline, uses the standard library only, adds about 40 ms to a tool call, and never
+stores a secret value, only a keyed hash of it.
+
+It is a tripwire, not a sandbox. It sees tool calls, so it does not see what a script does once it
+runs, a value that was split or re-encoded by hand, or what an MCP server does on its side. Replayed
+over 571 public session transcripts (32,393 tool calls) it would have asked 0 times; on 25 send
+commands written after the rules were frozen it stopped 20, and 24 after fixes
+([benchmark notes, run 10](benchmark/NOTES.md)). To see how often it would have asked you in your own
+past sessions, without changing anything:
+
+```bash
+python3 skills/guardmeerkat/scripts/sentry.py --replay          # reads ~/.claude/projects, prints counts only
+python3 skills/guardmeerkat/scripts/sentry.py --log             # what it stopped on this machine
+```
 
 ## Keep watch after launch
 
