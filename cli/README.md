@@ -19,12 +19,14 @@ guardmeerkat scan . --history          # code and config of the app in this fold
 guardmeerkat map .                     # doors and database rules to read by hand
 guardmeerkat skills                    # installed skills, plugins and MCP configs
 guardmeerkat watch                     # only what changed since the last check
+guardmeerkat deps .                    # known malware and vulnerabilities in your lockfiles (asks osv.dev)
 guardmeerkat sentry --replay           # how often the sentry hook would have asked in past Claude Code sessions
 guardmeerkat live https://your-app.example --i-own-this   # read-only, your own deployed app
 guardmeerkat canary plant              # a fake key in this folder's env file, as a tripwire
 ```
 
 `scan` exits with 1 on NO-GO. `--json FILE` writes the full report. The code checks are
-read-only and offline; `live` sends read-only requests to the app you own and nothing else.
+read-only and offline; `live` sends read-only requests to the app you own and nothing else, and
+`deps` sends package names and versions to osv.dev.
 See the [Guardmeerkat repository](https://github.com/Meerkatia/guardmeerkat) for the skill,
 the GitHub Action and the pre-commit hook.

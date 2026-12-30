@@ -4,8 +4,8 @@
 scan.py calls `findings(contents)` and reports what comes back with its other findings.
 
   PF043  text a user saved is put into a page as HTML (stored XSS), or a request value is (reflected XSS)
-  PF044  a payment or identity webhook (Paddle, Lemon Squeezy, PayPal, Polar, Razorpay, Mollie, Paystack,
-         Toss Payments, PortOne, Clerk, GitHub, Shopify) acts on an event without checking who sent it
+  PF044  a payment or identity webhook (Paddle, Lemon Squeezy, PayPal, Polar, Razorpay, Paystack,
+         Toss Payments, PortOne, Clerk, Shopify) acts on an event without checking who sent it
 
   PF047  a tool the AI may call changes or reads rows by an id the model filled in, and never asks who is chatting
 

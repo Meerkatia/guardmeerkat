@@ -509,6 +509,30 @@ Claude Code. SK013's critical case was tested on files written from the publishe
 the worm, not on a repository it infected. PF039 found nothing on this sample, so its false-alarm
 rate is unknown.
 
+## Run 12 (2026-12-30): dependencies, build files, more frameworks, more logic (version 1.0.0)
+
+**What is new.** `deps.py` (lockfiles against osv.dev), `infra.py` (IC001 to IC013), `flows.py` (PF043, PF044, PF047), route readers for
+NestJS, SvelteKit, Nuxt, Remix and Django, and PF045 to PF054. The unseen-app result is in [holdout-4.md](holdout-4.md): it is low, and better than 0.9.0.
+
+**How noisy.** 242 public repositories drawn from GitHub searches on four random days between June and December 2026, 11 groups by
+stack (Next.js with Supabase, NestJS, Express, Django, Flask, two of SvelteKit, Nuxt, Remix, Docker, Terraform), run with both versions:
+
+| | 0.9.0 | 1.0.0 |
+|---|---|---|
+| GO | 185 | 172 |
+| CHECK | 44 | 55 |
+| NO-GO | 13 | 15 |
+
+The two new NO-GOs are a JWT secret written into the code as a fallback, read and real. The new leads were read by hand while the rules were
+written, and about twenty kinds of false alarm were removed that way, so the final rate is in-sample. PF052, PF053 and PF054
+gave no lead on this sample after the fixes: that says they are quiet, not that they are right.
+
+**`deps`.** The lockfile readers were run on real files of every type. The answers were checked against the public OSV data for npm and PyPI
+served from a local copy. CI asks the real osv.dev about one known vulnerable package on every push.
+
+**Not measured.** An agent with 1.0.0 on unseen apps, and any agent number more than once. `liveprobe` LP006 to LP009 on a deployed site.
+`sentry` and `canary` hooks inside a real Claude Code session.
+
 ## Also run on the author's own projects
 
 7 private projects, 14 leads, 0 real problems after reading the code. Those 14 false alarms

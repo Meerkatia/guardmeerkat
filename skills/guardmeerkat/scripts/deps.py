@@ -77,6 +77,11 @@ def npm_lock(text, rel, folder):
     run, dev = _manifest_names(folder)
     out = []
     if isinstance(d.get("packages"), dict):
+        for path, p in d["packages"].items():       # "" is the app, "apps/web" a workspace: what they ask for is asked for by name
+            if "node_modules/" not in path and isinstance(p, dict):
+                run |= set(p.get("dependencies") or {}) | set(p.get("optionalDependencies") or {})
+                dev |= set(p.get("devDependencies") or {})
+        dev -= run
         for path, p in d["packages"].items():
             if not path or not isinstance(p, dict) or p.get("link") or not p.get("version"):
                 continue

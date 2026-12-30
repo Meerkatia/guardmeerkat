@@ -84,6 +84,12 @@ class LockfileTests(unittest.TestCase):
         self.assertTrue(got[("npm", "minimist", "1.2.0")].dev)
         self.assertFalse(got[("npm", "left-pad", "1.3.0")].direct)
 
+    def test_npm_workspace_packages_are_asked_for_by_name(self):
+        lock = {"lockfileVersion": 3, "packages": {"": {"workspaces": ["apps/*"]}, "apps/web": {"dependencies": {"a": "1"}, "devDependencies": {"b": "1"}},
+                                                   "node_modules/a": {"version": "1.0.0"}, "node_modules/b": {"version": "1.0.0", "dev": True}, "node_modules/c": {"version": "1.0.0"}}}
+        got, _, _ = self.names({"package-lock.json": lock})
+        self.assertEqual([(n, bool(p.direct), bool(p.dev)) for (_, n, _), p in sorted(got.items())], [("a", True, False), ("b", True, True), ("c", False, False)])
+
     def test_npm_lock_v1(self):
         got, _, _ = self.names({"package-lock.json": {"lockfileVersion": 1, "dependencies": {"a": {"version": "1.0.0", "dependencies": {"b": {"version": "2.0.0"}}}, "c": {"version": "file:../c"}}}})
         self.assertEqual(set(got), {("npm", "a", "1.0.0"), ("npm", "b", "2.0.0")})

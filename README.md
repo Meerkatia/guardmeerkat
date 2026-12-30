@@ -69,7 +69,7 @@ uv tool install guardmeerkat   # or: pipx install guardmeerkat
 guardmeerkat scan . --history
 ```
 
-`guardmeerkat --help` lists `scan`, `map`, `skills`, `watch`, `sentry`, `canary`, `live`, `prove` and `ai`.
+`guardmeerkat --help` lists `scan`, `map`, `skills`, `watch`, `sentry`, `canary`, `live`, `prove`, `deps` and `ai`.
 
 **No agent at all** (the scanner is one Python file with zero dependencies)
 
@@ -154,17 +154,22 @@ The mistakes that actually get AI-built apps breached in their first week:
 | Public variables | Secrets behind `NEXT_PUBLIC_` / `VITE_` / `EXPO_PUBLIC_`, which are public by definition | PF002 |
 | Database | Supabase tables without Row Level Security, policies that say `using (true)` or only check "is signed in", conditions that are always true however they are written, policies that trust `user_metadata`, and profile rows where users can edit their own `role` | PF004, PF005 |
 | Storage | Supabase views that skip RLS, public storage buckets holding private files, storage policies that let anyone replace or delete files, edge functions anyone can call | PF022–PF024 |
-| Ownership | Server code that fetches a row by an id from the request with the service role key and never checks the owner; on Express, Fastify, Next.js, FastAPI and plain Node servers, routes that hand any signed-in user any row, or answer with no sign-in at all | PF025, PF029, PF031 |
+| Ownership | Server code that fetches a row by an id from the request with the service role key and never checks the owner; on Express, Fastify, Next.js, NestJS, SvelteKit, Nuxt, Remix, FastAPI, Flask, Django and plain Node servers, routes that hand any signed-in user any row, or answer with no sign-in at all | PF025, PF029, PF031 |
 | Admin access | Admin API routes that use the service role key and never look at who is calling; admin routes and user lists with no role check; `security definer` functions that hand back whole rows to any caller | PF027, PF028, PF030 |
 | Request data | The whole request body saved as the row (`role` included), and request values that reach a shell command, a file path, an outgoing request or SQL text | PF011, PF032–PF035 |
+| Injection and output | Text users save that is put into a page as HTML (stored XSS), requests that can change the meaning of a MongoDB query, redirects to an address from the link | PF043, PF049, PF052 |
+| Business rules | Who is acting taken from the request instead of the session, amounts that may be negative, a coupon or balance checked first and changed later, AI tools that change rows by an id the model fills in, server actions with the service role key and no caller check | PF045 to PF048, PF051 |
+| Sign-in | A session cookie scripts can read, passwords kept with a fast hash, tokens from `Math.random()`, answers that carry the server's own secrets | PF050, PF053, PF054 |
 | Pricing | Checkout code that takes the price from the browser | PF026 |
 | Supabase settings | Short passwords with no email confirmation, `security definer` functions without `search_path` (notes) | PF036, PF037 |
 | Attack shortcuts | What an AI attack agent tries first: a request limit counted per `X-Forwarded-For`, a check that steps aside for a User-Agent, GraphQL introspection left on, sign-in that says whether an account exists, source maps built into the site | PF038 to PF042 |
 | Firebase | Firebase rules left open, in test mode, or writable by any signed-in user | PF006 |
-| Payments | Stripe webhooks that never verify the signature | PF007 |
+| Payments | Webhooks that never verify the sender: Stripe, and Paddle, Lemon Squeezy, PayPal, Polar, Razorpay, Paystack, Toss, PortOne, Clerk, Shopify or your own | PF007, PF044 |
 | AI usage | LLM keys in the browser, and AI endpoints with no auth or rate limit (surprise bills) | PF008, PF013 |
 | Server config | Service-role keys reachable from client code, SQL built from strings, auth secrets with a default, open CORS, debug mode | PF009–PF014 |
 | Frameworks | Beyond Supabase: Django `SECRET_KEY` in the repo and `@csrf_exempt`, FastAPI open CORS, Convex functions with no auth check, Clerk middleware that protects nothing, Prisma `$queryRawUnsafe`, secrets inside an Expo app config, tokens accepted without a signature check | PF016–PF021 |
+| Build and deploy files | Secrets built into a container image, databases published to the internet or run with a default password, containers that control the host, GitHub Actions a stranger can take over, public buckets and open ports in Terraform, Kubernetes secrets in git | IC001 to IC013 |
+| Dependencies | Known malware and known vulnerabilities in the exact versions your lockfiles install, asked of [osv.dev](https://osv.dev): `guardmeerkat deps` (a separate command, because it needs the network) | deps |
 | Business logic | Logic bugs no pattern can find, which the agent reads for with eight fixed questions: who is calling, whose row is this, who decided the number, what does the AI model get to choose, where does stored text end up, does the policy actually mention the row | agent review |
 
 ## How it stays honest
@@ -269,6 +274,19 @@ guardmeerkat scan . --rule-out 3c9223e8c31a --because "supabase/migrations/001_i
 
 It goes into `.guardmeerkat-ignore` with its reason, and every later report lists it under "Ruled
 out on purpose" with that reason. A lead you can neither confirm nor rule out stays in the report.
+
+## Check what you install
+
+```bash
+guardmeerkat deps .            # known malware and known vulnerabilities in your lockfiles
+guardmeerkat deps . --list     # show what would be asked, send nothing
+```
+
+It reads npm, pnpm, yarn, bun, pip, Poetry, uv, PDM, Pipenv, Go, Cargo, Bundler, Composer and pub lockfiles
+and asks [osv.dev](https://osv.dev) about each exact version. Package names and versions leave your computer, and nothing
+else. A package listed as malware is NO-GO. A critical or high advisory in something you asked for by name is
+CHECK. The rest are notes, because most advisories deep in the tree cannot be reached from your code. It does not
+tell you whether yours can.
 
 ## Prove it on your own machine
 
@@ -542,7 +560,14 @@ launch-day mistakes were found", not "this app is secure".
   `ai check` was rewritten. On seven new apps it then found 137 of 143, against 122 without
   ([comparison](benchmark/holdout-3-agent.md)). 11 of those 15 more are in one app, most are lesser holes, and the reports list
   2.5 times as many entries. Treat it as a second pair of eyes and not a guarantee.
-- **No dependency audit.** Pair it with `osv-scanner`, and with `gitleaks` for a deeper secret sweep.
+- **On its own the scanner still finds few planted holes.** For 1.0.0 it was run once on 11 more vulnerable apps,
+  frozen before their answers were read: 10 of 56 listed holes on six small products (0.9.0: 5), and 12 of 145 on
+  five scanner fixtures and training labs (0.9.0: 8). What it missed was then used to write rules, so the released
+  version finds more on those apps, and there is no unseen number for it yet ([method and every number](benchmark/holdout-4.md)).
+  The agent numbers above are from 0.8, with one run per app; nobody has repeated them.
+- **Containers, cloud files and dependencies are covered lightly.** `IC` rules are a short list of launch-day mistakes and `deps`
+  asks one database. For operating system packages inside an image and full cloud policies use Trivy or Checkov, and
+  `gitleaks` for a deeper secret sweep.
 - **One reviewer** checked the benchmark results, by reading code only.
 
 For anything that handles money or health data, get a professional review as well.

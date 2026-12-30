@@ -44,6 +44,19 @@
 | PF035 | Server fetches an address from the request | Any host is accepted, private ones included | An allow-list, or a check after the name is resolved |
 | PF036 | `security definer` without `search_path` | A low note: worth fixing, rarely an attack by itself | The function is in a schema clients cannot call |
 | PF037 | Short passwords and no email confirmation in `config.toml` | The hosted project has the same settings (dashboard, or `supabase config push`) | The file is only used by `supabase start` on a laptop |
+| PF043 | Text users can save is put into the page as HTML | A stranger, or another user, can write the text and someone else opens the page | It is cleaned on the way in or out (cite the call), or only staff can write it |
+| PF044 | Payment or account webhook acts without checking the sender | The handler changes paid state from the body alone | The signature is checked in a helper, or the payment is fetched again from the provider (cite it) |
+| PF045 | Who is acting, or which tenant, is taken from the request | The value is used in place of the session's and nothing compares the two | A service that signs its calls, or staff acting for a customer behind a role check |
+| PF046 | An amount with no lower limit | A negative number moves money or stock the other way | A check in a schema, the database column or the payment service |
+| PF047 | An AI tool changes rows by an id the model fills in | The model reads text other people wrote, and the query is not tied to the signed-in user | The tool adds the user from the session to the query |
+| PF048 | A coupon or balance is checked, then changed | Two requests at once both pass the check | A transaction with a lock, a unique constraint, or one conditional update |
+| PF049 | Redirect to an address from the request | Any host is accepted, above all after sign-in | Only paths on the same site |
+| PF050 | An answer carries the server's own secrets | The route is reachable and the value is a real secret | It lists names or whether a value is set, never the value |
+| PF051 | Server action with the service role key and no caller check | The exported function changes rows and nothing in it asks who is calling | The check is in a helper it calls (cite it), or it is a public form |
+| PF052 | Request value can carry MongoDB operators | JSON reaches the filter as it is, above all a password, code or token | It is turned into text first, a schema checks it, or `sanitizeFilter` is on |
+| PF053 | Sign-in cookie without `httpOnly` | The cookie is what signs the user in | It only holds a display value, or a wrapper sets the option |
+| PF054 | Fast password hash, or predictable token | The hash is what is stored, or the token opens an account | The hash is input to bcrypt or a leak check; the value is not a secret |
+| IC001 to IC013 | Dockerfile, Compose, GitHub Actions, Terraform and Kubernetes mistakes | The file is the one used in production | A file for a laptop or a test, or a host that is not reachable from outside |
 
 ## Manual checks
 
