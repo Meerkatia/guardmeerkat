@@ -31,9 +31,10 @@ from dataclasses import dataclass, asdict, field
 
 try:                                    # the checks of build and deploy files live next to this file
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import flows
     import infra
 except ImportError:                     # scan.py copied somewhere by itself still runs
-    infra = None
+    flows = infra = None
 finally:
     sys.path.pop(0)
 
@@ -46,6 +47,7 @@ SKIP_DIRS = {
 }
 TEXT_EXT = {
     ".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs", ".vue", ".svelte", ".astro",
+    ".ejs", ".hbs", ".handlebars", ".njk", ".jinja", ".jinja2", ".j2",
     ".py", ".rb", ".go", ".php", ".java", ".kt", ".swift", ".dart", ".rs",
     ".sql", ".json", ".yml", ".yaml", ".toml", ".env", ".rules", ".html", ".sh",
     ".tf", ".ini", ".cfg", ".conf", ".properties", ".xml", ".plist", ".md", ".prisma",
@@ -1057,7 +1059,42 @@ def route_leads(contents: dict[str, str]):
             if took and not re.search(r"donat|tip\b|top-?_?up|deposit|transfer|budget|debt|\bmin\(|expense|bid\b|offer|quote|wallet|loan", low + r.own[:4000], re.I):
                 put("PF026", r, "high", f"The amount (`{took[0]}`) comes from the request")
 
+        # PF045: who is acting is read from the request, not from the session
+        if writes and not webhook and not openp and not admin and not role and not rls and not unknown and not r.unknown_guard and DB_OP.search(body):
+            whole = [n for n in names if n.endswith(".")]
+            who = r"(?:user_?[iI]d|uid|sender(?:_?[iI]d)?|from_?(?:[uU]ser|[aA]ccount)?_?[iI]d|owner_?[iI]d|author_?[iI]d|created_?[bB]y|customer_?[iI]d|payer_?[iI]d)"
+            acts = [n for n in plain if re.fullmatch(who, n)] + re.findall(r"\b(?:req|request|c\.req)\.body\.(" + who + r")\b", r.own) + [x for w in whole for x in re.findall(r"(?<![\w.])" + re.escape(w) + r"(" + who + r")\b", r.own)]
+            in_path = set(re.findall(r"[:\[](\w+)", path))
+            acts = [n for n in acts if n not in in_path]
+            if acts and (signed or has_login) and not names_caller(r) and not caller and re.search(r"\b" + re.escape(acts[0]) + r"\b", r.own):
+                at = re.search(r"\b" + re.escape(acts[0]) + r"\b", r.own).start()
+                put("PF045", r, "high" if signs_up else "medium", f"Who is acting (`{acts[0]}`) is taken from the request", at)
+
+        # PF046: money or stock moves by an amount nobody checked for a minus sign
+        if writes and not webhook and re.search(r"transfer|withdraw|send|pay|wallet|credit|balance|redeem|bet\b|wager|cart|order|checkout|purchase|tip|refund|points|stock|inventory", low) and not REFUSES.search(r.guards):
+            for n in [n for n in plain if re.fullmatch(r"(?:amount|quantity|qty|points|credits|coins|tokens|stake|bet)", n, re.I)]:
+                moved = re.search(r"(?:decrement|increment)\s*:\s*(?:\w+\()?\s*" + n + r"\b|(?:balance|credits?|points|coins|stock|wallet\w*|total|price)\w*[\])\"']*\s*(?:-=|\+=|[-+*])\s*(?:\w+\()?\s*" + n + r"\b|\b" + n + r"\)?\s*\*\s*\w*\.?(?:price|cost)|\$inc\s*:\s*\{[^}]*-?\s*" + n + r"\b|(?:balance|credits|points|stock)\s*=\s*\w+\s*[-+]\s*(?:\?|\$\d|%s|:\w+)", r.own, re.I)
+                if not moved:
+                    continue
+                bounded = re.search(r"\b" + n + r"\)?\s*(?:<=?|>=?)\s*(?:0|1|MIN|min)\b|\b(?:0|1)\s*(?:<=?|>=?)\s*" + n + r"\b|" + n + r"\b[^\n]*(?:positive|nonnegative|min\(|gt\(|gte\(|gt=|ge=|isInt\(\s*\{\s*(?:min|gt)|Positive)|Math\.(?:abs|max)\([^)]*" + n + r"|\babs\(\s*" + n + r"|isPositive|PositiveInt|validat\w*(?:Amount|Quantity)", r.own + "\n" + r.guards + "\n" + "\n".join(re.findall(r"[^\n]*\b" + n + r"\b[^\n]*(?:positive|min\(|gt\(|gt=|ge=|@Min|@IsPositive)[^\n]*|@(?:Min|IsPositive)\([^\n]*\n(?:\s*@[^\n]*\n)*\s*(?:readonly\s+)?" + n + r"\b", everything)), re.I)
+                if not bounded:
+                    put("PF046", r, "high" if re.search(r"transfer|withdraw|wallet|balance|credit|redeem|bet|points", low) else "medium", f"`{n}` from the request moves money or stock and is never checked for a minus sign", moved.start())
+                    break
+
+        # PF048: read the balance, compare, write it back: two requests at once both pass
+        if writes and not webhook and re.search(r"transfer|withdraw|redeem|coupon|promo|voucher|claim|wallet|spend|purchase|gift", low):
+            chk = re.search(r"(?:\.(?:balance|credits|points|stock|usedCount|used_count|uses|redeemed|used|claimed|isUsed|is_used)\b[^\n;]{0,60}(?:<|>|\)\s*(?:\{|return|throw)))", r.own)
+            if chk and re.search(r"\.(?:update|save|updateOne|update_one|set)\s*\(|\bupdate\s+\w+\s+set\b|db\.commit\(", r.own[chk.end():], re.I) and \
+                    not re.search(r"transaction|FOR\s+UPDATE|with_for_update|select_for_update|atomic|\block\b|Lock\(|mutex|\$inc|updateMany\([^)]*(?:gte|used)|findOneAndUpdate|\.rpc\(|idempoten|F\(\s*[\"']|begin\(|BEGIN\b", body, re.I):
+                put("PF048", r, "low", "A balance or a coupon is checked first and changed after, with nothing holding it in between", chk.start())
+
     text = {
+        "PF045": ("Anyone can put another person's id in the request and act as them: post, pay or change things in their name.",
+                  "Take the id from the session (`session.user.id`, `req.user.id`, `auth.uid()`) and ignore the one in the request."),
+        "PF046": ("A request with `-100` turns a payment around: the sender's balance goes up, or an order costs less than nothing.",
+                  "Refuse anything that is not a positive number before using it (`z.number().int().positive()`, `Field(gt=0)`), and add a check to the column (`check (balance >= 0)`)."),
+        "PF048": ("Two requests sent at the same moment both see the old value, so one coupon or one balance is spent twice.",
+                  "Do both in one step: `update … set used = true where id = $1 and used = false` and check that a row changed, or lock the row inside a transaction."),
         "PF029": ("The handler checks that someone is signed in, then looks the row up by an id from the request. Nothing in it compares the row with the caller, so changing the id reaches other people's rows.",
                   "Add the owner to the query (`where: { id, userId: user.id }`), or compare after loading and answer 404."),
         "PF030": ("The path says admin, but nothing on the way to the handler or in it looks at a role. Hiding the page in the menu protects nothing.",
@@ -1080,7 +1117,7 @@ def route_leads(contents: dict[str, str]):
         hits.sort(key=lambda h: h[0].line)
         r = hits[0][0]
         label = [f"{h[0].method} {h[0].path}" if h[0].method != "ACTION" else h[0].path for h in hits]
-        if rule in ("PF011", "PF026", "PF032", "PF033", "PF034", "PF035"):
+        if rule in ("PF011", "PF026", "PF032", "PF033", "PF034", "PF035", "PF045", "PF046", "PF048"):
             file, line = r.where or file, hits[0][1]
         else:
             line = r.line
@@ -1127,6 +1164,10 @@ def scan(root: str) -> tuple[list[Finding], dict]:
     # IC001-IC012: the files that build and ship the app (Dockerfile, Compose, GitHub Actions, Terraform, Kubernetes)
     if infra is not None:
         for row in infra.findings(contents, tracked if tracked is not None else set(files)):
+            add(*row)
+    # PF043 stored XSS, PF044 webhooks of other payment services
+    if flows is not None:
+        for row in flows.findings(contents):
             add(*row)
 
     # PF003: committed .env
@@ -1978,11 +2019,11 @@ def scan(root: str) -> tuple[list[Finding], dict]:
     # The same finding in many files (a course repo with twenty settings.py) is one thing to fix, not twenty.
     groups: dict = {}
     for f in findings:
-        if f.rule in ("PF012", "PF016", "PF017", "PF018", "PF038"):
-            groups.setdefault((f.rule, f.title, f.confidence), []).append(f)
+        if f.rule in ("PF012", "PF016", "PF017", "PF018", "PF038", "PF043"):
+            groups.setdefault((f.rule, f.title if f.rule != "PF043" else "Text users can save is put into the page as HTML" if "users can save" in f.title else "A value is put into the page as HTML", f.confidence), []).append(f)
     for (rule, title, conf), fs in groups.items():
         if len(fs) > 3:
-            fs.sort(key=lambda f: (f.file, f.line))
+            fs.sort(key=lambda f: (-SEV_ORDER[f.severity], f.file, f.line))
             extra = {id(f) for f in fs[1:]}
             findings[:] = [f for f in findings if id(f) not in extra]
             fs[0].title = f"{title} (in {len(fs)} files)"

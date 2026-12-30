@@ -41,6 +41,7 @@ packages = ["cli/guardmeerkat_cli"]
 [tool.hatch.build.targets.wheel.force-include]
 "skills/guardmeerkat/scripts/scan.py" = "guardmeerkat_cli/scripts/scan.py"
 "skills/guardmeerkat/scripts/deps.py" = "guardmeerkat_cli/scripts/deps.py"
+"skills/guardmeerkat/scripts/flows.py" = "guardmeerkat_cli/scripts/flows.py"
 "skills/guardmeerkat/scripts/infra.py" = "guardmeerkat_cli/scripts/infra.py"
 "skills/guardmeerkat/scripts/reviewmap.py" = "guardmeerkat_cli/scripts/reviewmap.py"
 "skills/guardmeerkat/scripts/skillscan.py" = "guardmeerkat_cli/scripts/skillscan.py"
