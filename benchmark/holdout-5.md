@@ -104,3 +104,25 @@ ef73459d993a6c64ff45e4e2f74845b99c07dc9fb21c1b924bc2d1dba2e26f54  keys/vulnbank.
 7b48f90dc2942d634ce4400e461f5415bd32afc4067e32a7d94037b59324773f  strip/planwright.cjs
 14ca5944fe6295ebe7ab0f895b20a482f00f358a9ff7b8f60d12773844f095cc  strip/vulnbank.cjs
 ```
+
+## Result on set C, and a second change of plan
+
+| | Listed holes | Run 1 to 3 (in no order) | Found in every run | In none |
+|---|---|---|---|---|
+| c1 | 40 | 40, 39, 39 | 39 | 0 |
+| c2 | 78 | 67, 66, 65 | 64 | 10 |
+
+- c1: the one hole that two runs missed is a total that overflows 32 bits.
+- c2: two of the ten are not holes in the code (the key says external XML entities are resolved; Python's ElementTree does not do that, and two reports said so). Four are routes that only return
+  a pretend configuration (mail, Redis or LDAP without encryption, a link scheme). Three are models downloaded from an address in the request and used without checking what arrived: every run reported the
+  same lines for other reasons. One is a PHP version newer than the model knows, listed as open. Found in some runs only: world-writable files, a public GraphQL explorer, a path built from user text, a socket without an origin check.
+- No look-alike was reported. Of 111 different claims on no list 109 were true and 2 could not be told. About 243,000 tokens per run.
+
+**The starting idea was wrong for this model.** The plan was that the reading step misses logic bugs and stored XSS. Over sets A and C every listed stored XSS and every listed access hole of the products was found in every
+run except where the list above says otherwise; what is missed in logic is a repeated request and an overflowing number. It is the scanner alone that misses those kinds.
+
+With Claude Opus 5.6 the comparison of prompts on sets B and D would therefore end at the ceiling and show nothing. Many people run a smaller model. So, decided **before any run on B or D**:
+
+1. The 1.0.0 prompt is run once per app on a1 to a4 and c1 with Claude Sonnet 5.6 and once with Claude Haiku 5.5. Their misses, with the ones above, may change the prompt.
+2. The comparison on B and D is made with the smaller of the two models: 1.0.0 against the changed version, three runs each per app, same grading, same sign test.
+3. The changed version is also run once per app on B and D with Claude Opus 5.6, to see that nothing breaks there. This gives no comparison.
