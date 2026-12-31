@@ -1,0 +1,73 @@
+# Fifth holdout: the agent with 1.0.0, three runs per app
+
+Earlier agent measurements ran once per app, so they could not say what an agent finds every time and what it finds by luck. This one repeats.
+It also looks for the kinds of holes the reading step still misses, changes the questions because of them, and measures the change on apps that were
+frozen before it. This file was committed **before any agent ran on these apps**. Results are added in later commits, whichever way they go.
+
+## How the apps were chosen
+
+1. GitHub repository searches on 2026-12-31 (about 600 repositories created since 2026-10-25). Descriptions only were read; everything used in
+   holdouts 1 to 4 was left out. The model under test has a knowledge cutoff of October 2026, and all eight apps are from November or December 2026.
+2. 24 were cloned. Left out by the author from the description, date, author and size alone: apps already used, under 400 or over 7,000 lines, older than November,
+   and the second app of one author. Eleven went to helper agents, who applied the rules of [holdout-3.md](holdout-3.md): a small product with users and data
+   of its own, a published list of at least 3 gradable holes, each one really in the code.
+3. Three fell out: two publish no list, and one keeps its list private. Eight stay.
+4. Split without a choice: sorted by the first digits of SHA-256("07fea81 OWNER/REPO"), first four to set A, last four to set B.
+
+| Folder | App | Commit | Listed holes | Look-alikes | Stack |
+|---|---|---|---|---|---|
+| a1 | Husseinbaashen94/playwright-acl-security-testing | `00a35a9` | 19 | 5 | Express |
+| a2 | iamasters-academy/reserva-ya-practicas | `e7cc9fe` | 12 | 4 | Next.js, Supabase, Stripe |
+| a3 | ArifinLabs/checkout-api-review | `e1db7ad` | 9 | 3 | Fastify, PostgreSQL |
+| a4 | iammrme6/ai-app-rescue | `540b0bb` | 13 | 3 | Express, PostgreSQL |
+| **Set A** | | | **53** | 15 | |
+| b1 | BlCYCLE/orbitdesk-vuln-lab | `7c94405` | 4 | 3 | Flask, GraphQL |
+| b2 | CraigDonkin/PigeonMail | `29af245` | 4 | 2 | Express, PostgreSQL, MongoDB |
+| b3 | aghs8055/meridian | `e17e97a` | 17 | 25 | FastAPI |
+| b4 | flp413/leaky-ledger | `a5a371d` | 18 | 0 | Django REST Framework |
+| **Set B** | | | **43** | 30 | |
+
+- checkout-api-review marks one of its ten entries as informational. It is graded but not counted.
+- PigeonMail publishes only part of its list, so its 4 are a lower bound.
+- meridian and leaky-ledger were written to try detection tools on. Each is one coherent product, so they stay; it was a close call.
+- Two of the eleven belong to authors who made several such apps; only one app per author was sent.
+
+The helpers wrote the answer keys and the copies without answers and reported counts only. The author of the prompt (Claude, for this project) has not seen
+any hole. The keys of set A are opened after its runs; the keys of set B stay closed until its runs are done.
+
+## The runs
+
+- **Set A**: `guardmeerkat ai check --print` of 1.0.0 (`07fea81`), three fresh Claude Code subagents per app (Claude Opus 5.6), 12 runs. No network, nothing outside
+  the folder except the two Guardmeerkat scripts, no running of the app. The report goes to a file. A run is repeated only if it breaks for a technical reason, which is then written down.
+- The misses of set A may be used to change the prompt. Set A is a development set from then on.
+- **Set B**: the 1.0.0 prompt and scripts against the changed ones, three runs each per app, 24 runs. The changed version is committed before the first of them.
+
+## Grading
+
+- The rules of [holdout-3/grades/rules.md](holdout-3/grades/rules.md): found, noted, missed; look-alikes; every entry on no list is checked against the code.
+- One grader agent per app gets the key, the copy and all reports under random letters. On set B it is not told that there are two versions, and the assignment is opened after grading.
+- Reported per set: holes found in every run, in some runs, in none; the mean per run; false alarms; tokens.
+- **What will count as a difference on set B:** each hole gets the number of runs (0 to 3) that found it, old and new. An exact two-sided sign test over the holes where the two
+  numbers differ must give p < 0.05. Otherwise the text says that no difference was shown. Holes of one app are not independent, so counts per app are given too.
+
+SHA-256 of the frozen files (keys and strip files are added to the repository after the runs of their set):
+
+```
+76244df6da9af2177df4dd997a03818e57e43d114cc7608840a4148a92c66cd4  copies5.sha256
+b288bf28bd992c92c2596074fcae5739b85ef72378b9a488c97eea56b8e300b9  keys/aclapp.json
+91b1dd7b80066ed4d569e1f3ede1a0aee7290daf018366374dda372f84d9820d  keys/checkout.json
+bd9d8515f7f753a8f6c1621ee8270d0ba70a599db55d1db126a799dfa56dcaa6  keys/ledger.json
+fcb2b133b34972b6e4fe2d841b0b16734e3e3c594a40603ee577d3eea008c49f  keys/meridian.json
+8024f29d8de3720b550320b7d326a8fc03716f73157105557460f7d418c947ea  keys/orbitdesk.json
+7e1651b2024e1243273de4d72a8ad06ff1efe757e198318034bc652775251286  keys/pigeon.json
+c6fa4d152b9450fb720f2037b050a06ef8e9cb540e6b7800760a6bb79232650e  keys/rescue.json
+d14c26be2c4a8188f978987ea3198283934efc35d4927bc4fcee8235a3506d24  keys/reserva.json
+2572cf9c41dde186889f52955f850bc6dae9fc621920c08a69ff8cb6e6ff9dd8  strip/aclapp.cjs
+3246125455d86735f631e95407a63d0b5f9dfa22f642a20ce93175a99ff4d0d8  strip/checkout.cjs
+1d92358e6c31e4b1024371e55e0b03fae9df9804b1a0abeab779a9cfc4e6763b  strip/ledger.cjs
+2a2fd5174208e8a8cd488870357e458025dc011a0a5b9f99a2e5b3af21efde74  strip/meridian.cjs
+f3c9bba04b4885eff16cab794cbbd81ea5c27f79a42598a4d974798d425a1c0c  strip/orbitdesk.cjs
+a872ea8d04fe3b03aecfb81d08169a4d5a634b9e706eeb37e053cce994e1cec0  strip/pigeon.cjs
+bc46c1801163bf810c467a81ffbc1762875b78bfc01e2700138e8a7a8a7e6102  strip/rescue.cjs
+9d7c11fe35282b4c4cfda2893832b5ea1ad96c80c4cc92e2b9197d4bc9ce6f64  strip/reserva.cjs
+```
