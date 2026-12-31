@@ -71,3 +71,36 @@ a872ea8d04fe3b03aecfb81d08169a4d5a634b9e706eeb37e053cce994e1cec0  strip/pigeon.c
 bc46c1801163bf810c467a81ffbc1762875b78bfc01e2700138e8a7a8a7e6102  strip/rescue.cjs
 9d7c11fe35282b4c4cfda2893832b5ea1ad96c80c4cc92e2b9197d4bc9ce6f64  strip/reserva.cjs
 ```
+
+## Result on set A, and why large apps were added
+
+Set A left almost nothing to learn from: of its 53 holes the three runs of 1.0.0 found **53, 52 and 52**. 52 were found in every run, one (a repeated refund request
+is paid twice) in one run of three. No look-alike was reported. Of 72 different claims on no list, 71 were true in the code and one could not be told from it; none was wrong.
+Tokens: about 82,000 per run. So on small apps, 450 to 1,100 lines, the questions cannot be improved in a way that this measurement could show.
+
+Four large apps were therefore added **after set A was graded and before any agent ran on them**. The same searches; six cloned training apps of 5,000 lines or more;
+one coherent product is enough here even if it was made for training. Two fell out (their holes live on separate exercise pages). Sorted by the same hash, first two to set C, last two to set D.
+
+| Folder | App | Commit | Listed holes | Look-alikes | Stack | Lines |
+|---|---|---|---|---|---|---|
+| c1 | TMHSDigital/Vulnerable-Application | `66322f4` | 40 | 5 | Express, PHP, Go, Flask, PostgreSQL | 9,095 |
+| c2 | rifkyards/brokenbank | `c165b27` | 78 | 2 | Flask, Java, Next.js, PHP | 13,905 |
+| **Set C** | | | **118** | 7 | | |
+| d1 | BlCYCLE/planwright-saas-lab | `51e440f` | 52 | 9 | Flask | 8,766 |
+| d2 | hackeranonymous000/vulnbank | `186fbab` | 15 | 6 | Express, React, PostgreSQL | 20,763 |
+| **Set D** | | | **67** | 15 | | |
+
+Set C is run like set A (1.0.0, three runs) and may be learned from. The old and the changed prompt are then compared on **sets B and D together** (110 holes), by the rule above.
+brokenbank is a copy of a project that existed before the model's cutoff, so the model may know it; planwright has the same author as b1.
+
+```
+9663de225454487734b1fc7ee2cf653c513218b37940f73011342f88f7a83ce5  copies5-large.sha256
+309f87f4f2d86f7f12efa5c0d4413232204e05363ef9026481f3298cebc2f646  keys/vulnapp.json
+8fd83e15faea9ab67e24c11b56a910630dfced7b31eb42936b4b0c0d7de89fa3  keys/brokenbank.json
+cb1e94004fefe85d40d6572551177d577eb4c09fdc867ec0ef5a056f6a77ae14  keys/planwright.json
+ef73459d993a6c64ff45e4e2f74845b99c07dc9fb21c1b924bc2d1dba2e26f54  keys/vulnbank.json
+8675040623e496c12150d4ca66ce4a7516c8f354a3ec96acdef5f92dd4960fe2  strip/vulnapp.cjs
+05ac193c0e999a7191aa22df12699e9393caead23e9a7a145e5849dcb27137a2  strip/brokenbank.cjs
+7b48f90dc2942d634ce4400e461f5415bd32afc4067e32a7d94037b59324773f  strip/planwright.cjs
+14ca5944fe6295ebe7ab0f895b20a482f00f358a9ff7b8f60d12773844f095cc  strip/vulnbank.cjs
+```
