@@ -38,7 +38,7 @@ except ImportError:                     # scan.py copied somewhere by itself sti
 finally:
     sys.path.pop(0)
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 
 SKIP_DIRS = {
     ".git", "node_modules", "dist", "build", ".next", ".nuxt", ".svelte-kit", ".output",
