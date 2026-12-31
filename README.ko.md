@@ -193,7 +193,7 @@ python3 skills/guardmeerkat/scripts/sentry.py --replay   # ~/.claude/projects를
 
 ## 출시 후에도 지켜봅니다
 
-- **GitHub Action**: `uses: Meerkatia/guardmeerkat@v1.0.0` 한 줄로 확정된 심각한 문제가 있으면 빌드를 실패시킵니다. SARIF로 Security 탭에도 표시할 수 있습니다.
+- **GitHub Action**: `uses: Meerkatia/guardmeerkat@v1.1.0` 한 줄로 확정된 심각한 문제가 있으면 빌드를 실패시킵니다. SARIF로 Security 탭에도 표시할 수 있습니다.
 - **PR에서는 바뀐 파일만, 코멘트 하나로**: `diff: "true"`면 PR이 바꾼 파일만 판정하고, `comment: "true"`면 결과를 PR 코멘트 하나로 올려 푸시할 때마다 고쳐 씁니다(`pull-requests: write` 권한 필요). 내 컴퓨터에서는 `guardmeerkat scan . --diff main`이 같은 일을 합니다.
 - **AI 도구 설정이 바뀐 PR 알림** (v0.9.0부터): PR이 `.claude/settings.json`, `.mcp.json`, Cursor 규칙, `.vscode/tasks.json` 같은 파일을 바꾸면 그 파일에 경고를 달고, 문제가 확정되면 실패시킵니다. `agent-settings: "fail"`이면 그런 변경은 모두 실패시키고, `"off"`면 끕니다.
 - **커밋 전 훅**: pre-commit 프레임워크나 일반 git 훅으로 키가 커밋되기 전에 막습니다.
