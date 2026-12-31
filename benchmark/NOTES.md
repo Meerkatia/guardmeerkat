@@ -589,6 +589,10 @@ found everything but one hole in one run, so no difference was shown.
 The idea this run started from, that the agent misses logic bugs and stored XSS, was wrong. The scanner misses those. The agent missed a refund that a repeated
 request pays twice, a total that overflows, an escape function that forgets quotes, and downloads nobody checks.
 
+**`liveprobe` LP006 to LP009 on a deployed site (2026-12-31).** One run on a site of the author's: 30 read requests in 8 seconds, nothing exposed, no false alarm. That
+shows the checks stay quiet on one real site. A deployed site that does expose an AI tool's files, source maps, an API description or a GraphQL schema has not been tried; those cases are
+covered by local test servers only.
+
 ## Also run on the author's own projects
 
 7 private projects, 14 leads, 0 real problems after reading the code. Those 14 false alarms
