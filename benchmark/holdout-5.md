@@ -126,3 +126,14 @@ With Claude Opus 5.6 the comparison of prompts on sets B and D would therefore e
 1. The 1.0.0 prompt is run once per app on a1 to a4 and c1 with Claude Sonnet 5.6 and once with Claude Haiku 5.5. Their misses, with the ones above, may change the prompt.
 2. The comparison on B and D is made with the smaller of the two models: 1.0.0 against the changed version, three runs each per app, same grading, same sign test.
 3. The changed version is also run once per app on B and D with Claude Opus 5.6, to see that nothing breaks there. This gives no comparison.
+
+## Smaller models, and the change
+
+One run per app on a1 to a4 and c1, 93 listed holes: **Claude Sonnet 5.6 found 93, Claude Haiku 5.5 found 87.** Of the six that Haiku missed, three it had ruled out as fine: an escape function that leaves
+quotes alone, a path check that holds the whole data folder instead of the image folder, and a rule that lets everyone read who is in which team. One it named but left open although all of
+it is in the code (request smuggling). Two were not mentioned: a repeated charge request and the overflowing total.
+
+What was changed (`d0abc37`): questions 2, 3 and 5 follow another person's id, a repeated or huge number and a stored text to the end; the closing list names overflow, repeated requests, sockets, GraphQL, open file rights,
+unencrypted internal connections and unchecked downloads; and a new last step makes the agent attack its own "Checked and fine" and "Still open" lists. One trial with Haiku on a3, a4 and c1, not graded in full: three of
+the six are now reported (the escape function, the charge, the overflow), three are not. The text was then left as it is, and the runs on B and D were started. The two sides get the same extra rules
+(read nothing outside the folder, use no other tools), which now also name messaging and memory tools: one Haiku run had tried to call one, without effect.
