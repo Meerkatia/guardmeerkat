@@ -453,6 +453,22 @@ call that sends it out (rules RT001 to RT004, RT006). What was measured, and wha
 - Not tested against a running Claude Code: how the permission prompt behaves in non-interactive and
   auto modes, whether a subagent shares its parent's session id, and the exact shape of each tool's
   result. The hook reads the result without assuming a shape and falls silent on anything unexpected.
+**On the author's own sessions (2026-12-31).** `--replay` over one person's Claude Code history: 1,730 transcripts, about
+108,000 tool calls, 118 transcripts that read a secret. The fixes were made from this list, so the second column is in-sample.
+
+| Where it went | Asks before | After the fixes | Reading |
+|---|---|---|---|
+| no host in the command text | 15 | 0 | false alarms: a key and an address picked out of one env file |
+| an address ending in `.invalid` | 3 | 3 | right to ask: a secret file sent to a name that cannot exist, so a test |
+| `api.openai.com`, from a credentials file | 3 | 3 | probably false alarms, left as they are |
+| **All** | **21** (0.19 per 1,000 calls) | **6** (0.06) | |
+
+Two shapes are quiet now: a key and an address picked out of one env file (`curl "$URL/..." -H "apikey: $KEY"`), and a saved key in the sign-in header
+of the service that issues it. The first accounts for the 15. The last three are inline Python that reads a credentials file and calls the API; from outside,
+a key put in the header and the whole file put in the body look alike, so it still asks. Two of the three are the same command in a copied transcript, as are
+two of the `.invalid` ones. Only outlines of the commands were seen, never the commands. `--show` prints that outline, without values.
+Known gap found on the way: inline Python that reads a secret file can go unseen when a one-character string comes before the file name.
+
 ## Run 11 (2026-12-28): what an AI attack framework does first
 
 **Why.** ARTEX ([BaaRai/ARTEX](https://github.com/BaaRai/ARTEX)) is an open-source framework that

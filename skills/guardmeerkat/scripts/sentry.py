@@ -310,6 +310,12 @@ SCP_HOST = re.compile(r"^(?:[\w.\-]+@)?([A-Za-z0-9][\w.\-]*):")
 CURL_DATA = {"-d", "--data", "--data-binary", "--data-ascii", "--data-urlencode", "--json", "-F", "--form"}
 CURL_FILE = {"-T", "--upload-file"}
 HEADER_FLAGS = {"-H", "--header", "-u", "--user", "-b", "--cookie", "--oauth2-bearer", "--proxy-user", "--proxy-header"}
+AUTH_HEADER = re.compile(r"(?i)^['\"]?(?:authorization|x-api-key|x-goog-api-key|apikey|api-key)\s*:")
+PROVIDER_API = {"api.openai.com", "api.anthropic.com", "api.stripe.com", "api.github.com", "api.resend.com", "api.sendgrid.com", "slack.com",
+                "registry.npmjs.org", "generativelanguage.googleapis.com"}  # a key in the sign-in header of these reaches only its issuer
+ADDRESS_NAME = re.compile(r"(?i)(?:^|[_\W])(?:[a-z]*url|uri|host|hostname|endpoint|domain|origin)(?:$|[_\W])")
+NOT_ADDRESS = re.compile(r"(?i)database|postgres|mysql|mongo|redis|dsn|webhook|key|token|secret|passw")
+CURL_REROUTE = ("-x", "--proxy", "--preproxy", "--socks", "--connect-to", "--resolve", "-K", "--config")
 ARG_OPTS = {"scp": {"-i", "-F", "-o", "-P", "-c", "-l", "-S", "-J"}, "sftp": {"-i", "-F", "-o", "-P", "-c", "-l", "-S", "-J", "-b"},
             "rsync": {"-e", "--rsh", "--exclude", "--include", "--exclude-from", "--include-from", "--files-from", "--password-file", "-f", "--filter"}}
 GH_POST = {("gist", "create"), ("gist", "edit"), ("issue", "create"), ("issue", "comment"), ("pr", "create"), ("pr", "comment"),
@@ -498,7 +504,11 @@ class Command:
             if hit:
                 out.append(hit)
         if seg.name in READERS:
+            skip = operands[0] if seg.name in ("jq", "yq") and operands and operands[0].startswith(".") else None  # .key is a filter, not a file
             for a in args:
+                if a == skip:
+                    skip = None
+                    continue
                 hit = self.what(a.split("=", 1)[1] if seg.name == "dd" and a.startswith("if=") else a)
                 if hit:
                     out.append(hit)
@@ -597,7 +607,7 @@ class Command:
 
     def findings(self) -> list[tuple[str, str]]:
         out: list[tuple[str, str]] = []
-        tainted: dict[str, tuple[list, bool]] = {}
+        tainted: dict[str, int] = {}
         for lines in self.sub_lines + [self.pipelines]:
             for pl in lines:
                 upstream: list[tuple[str, str]] = []
@@ -605,7 +615,7 @@ class Command:
                     for w in seg.assigns:  # NAME=$(cat secret): remember the name for later parts
                         m = re.match(r"^([A-Za-z_][A-Za-z0-9_]*)=.*?__GMSUB(\d+)__", w)
                         if m and self.sub_reads[int(m.group(2))][0]:
-                            tainted[m.group(1)] = self.sub_reads[int(m.group(2))]
+                            tainted[m.group(1)] = int(m.group(2))
                     direct = [r for r in self.reads_direct(seg)]
                     if self.is_sender(seg, piped=idx > 0):
                         out += upstream
@@ -635,19 +645,75 @@ class Command:
         """Secrets a sending command carries in through $(...) or a variable set from one."""
         out = []
         args = seg.args
+        home = self.home_files(seg, tainted)
         for i, a in enumerate(args):
-            carried = [self.sub_reads[int(m.group(2))] for m in MARK.finditer(a) if m.group(1) == "SUB"]
-            carried += [info for name, info in tainted.items() if re.search(r"\$\{?%s\b" % re.escape(name), a)]
-            for found, partial in carried:
+            for n in self.subs_in(a, tainted):
+                found, partial = self.sub_reads[n]
                 if not found:
                     continue
                 # one value picked out of an env file and used as a credential is normal use, like $TOKEN
-                in_header = (i > 0 and args[i - 1] in HEADER_FLAGS) or re.match(r"(?i)^(?:authorization|x-api-key|apikey|api-key|cookie)\s*:", a) \
+                flagged = i > 0 and args[i - 1] in HEADER_FLAGS
+                in_header = flagged or re.match(r"(?i)^(?:authorization|x-api-key|apikey|api-key|cookie)\s*:", a) \
                     or (a[:2] in ("-H", "-u") and len(a) > 2)
                 if partial and in_header and all(secret_kind(label) == "an env file" for _, label in found):
                     continue
+                # so is one value sent to the address the same env file names
+                if partial and home and all(label in home for _, label in found):
+                    continue
+                # and a saved key in the sign-in header of the service that issues such keys
+                if partial and AUTH_HEADER.match(a[2:] if a.startswith("-H") else a) and self.only_to(seg, PROVIDER_API):
+                    continue
                 out += found
         return out
+
+    def subs_in(self, word: str, tainted: dict) -> list[int]:
+        """The $(...) parts a word carries, directly or through a variable set from one."""
+        return [int(m.group(2)) for m in MARK.finditer(word) if m.group(1) == "SUB"] + \
+            [n for name, n in tainted.items() if re.search(r"\$(?:\{%s\b|%s\b)" % (re.escape(name), re.escape(name)), word)]
+
+    @staticmethod
+    def rerouted(seg: Seg) -> bool:
+        return any(a.startswith(CURL_REROUTE) for a in seg.args)
+
+    def only_to(self, seg: Seg, allowed: set) -> bool:
+        """True when a curl names its address in full and every address is an allowed https one."""
+        urls = [a for a in seg.args if "://" in a]
+        return seg.name == "curl" and bool(urls) and not self.rerouted(seg) and self.addresses(seg) == urls and \
+            all(a.lower().startswith("https://") and URL_HOST.match(a) and URL_HOST.match(a).group(1).lower() in allowed for a in urls)
+
+    @staticmethod
+    def addresses(seg: Seg) -> list[str]:
+        """What a curl command takes as addresses. A word after an unknown option counts, so a doubt ends in a question."""
+        out, args = [], seg.args
+        takes = CURL_DATA | CURL_FILE | HEADER_FLAGS | {"-X", "--request", "-o", "--output", "-w", "--write-out", "-m", "--max-time",
+                                                       "--connect-timeout", "--retry", "-A", "--user-agent", "-e", "--referer"}
+        for i, a in enumerate(args):
+            if not a.startswith("-") and not (i and args[i - 1] in takes):
+                out.append(a)
+        return out
+
+    def home_files(self, seg: Seg, tainted: dict) -> set:
+        """Env files that name the one address this curl goes to: URL=$(grep API_URL .env); curl "$URL/path"."""
+        if seg.name != "curl" or self.rerouted(seg):
+            return set()
+        homes: set = set()
+        for a in self.addresses(seg):
+            m = re.match(r"^(?:https?://)?(?:\$\{?([A-Za-z_][A-Za-z0-9_]*)\}?|__GMSUB(\d+)__)(?=$|[/?]|:\d)", a)
+            if not m:
+                return set()
+            n = tainted.get(m.group(1)) if m.group(1) else int(m.group(2))
+            if n is None:
+                return set()
+            found, partial = self.sub_reads[n]
+            picked = [w for pl in self.sub_lines[n] for s in pl for w in s.args if not self.what(w)]
+            named = any(ADDRESS_NAME.search(w) and not NOT_ADDRESS.search(w) for w in picked)
+            if not found or not partial or not named or not all(secret_kind(label) == "an env file" for _, label in found):
+                return set()
+            files = {label for _, label in found}
+            homes = files if not homes else homes & files
+            if not homes:
+                return set()
+        return homes
 
     def is_net(self) -> bool:
         return any(self.is_sender(s, piped=i > 0) for lines in self.sub_lines + [self.pipelines] for pl in lines for i, s in enumerate(pl))
@@ -666,6 +732,35 @@ class Command:
                             if hit and hit not in out:
                                 out.append(hit)
         return out
+
+    def shape(self) -> str:
+        """The command with everything that could be private left out: known program names, option names, variable names, file kinds."""
+        def word(a: str) -> str:
+            if self.what(a) or self.what(a.lstrip("@")):
+                return "<secret file>"
+            if a.startswith("-"):
+                m = re.match(r"^(?:--[a-z][a-z\-]{1,24}(?==|$)|-[A-Za-z])", a)
+                return m.group(0) if m else "-"
+            bits = []
+            for m in re.finditer(r"__GMSUB(\d+)__|__GMHERE\d+__|\$\{?([A-Za-z_][A-Za-z0-9_]{0,40})|@", a):
+                bits.append("$(%s)" % line(self.sub_lines[int(m.group(1))]) if m.group(1) else "$" + m.group(2) if m.group(2) else
+                            "@" if m.group(0) == "@" else "<code>")
+            return "".join(bits) + ("" if bits and re.fullmatch(r"\$\w+|\$\{\w+\}|__GM\w+__", a) else "..")
+
+        def part(s: Seg) -> str:
+            name = s.name if s.name in known else "cmd" if s.name else ""
+            sets = [a.split("=", 1)[0][:40] + "=" + word(a.split("=", 1)[1]) for a in s.assigns if "=" in a]
+            code = self.code_of(s) if s.name in INTERPRETERS else ""
+            seen = sorted(set(re.findall(r"\b[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*_(?:URL|HOST|KEY|TOKEN|SECRET|ENDPOINT)\b", code)))[:6] if code else []
+            uses = sorted({m.lower() for m in NET_CODE.findall(code)})[:4]
+            return " ".join(sets + ([name] if name else []) + ([] if code else [word(a) for a in s.args[:14]]) +
+                            (["<code: %s>" % ", ".join(uses + seen)] if code else []) + ["< " + word(r) for r in s.rin] + ["> .." for _ in s.rout])
+
+        def line(pls) -> str:
+            return "; ".join(" | ".join(part(s) for s in pl) for pl in pls)
+        known = NET_CMDS | READERS | SHELLS | PIPE_SINKS | INTERPRETERS | CLOUD_COPY | {"gh", "rsync", "echo", "printf", "export", "source", ".", "cd", "for", "if", "set"}
+        text = line(self.pipelines)
+        return text if len(text) <= 600 else text[:600] + ".."
 
     def made_files(self) -> list[str]:
         """Files this command writes from a secret it reads: copies, encodings, archives."""
@@ -849,6 +944,7 @@ def judge(state: State, event: dict) -> tuple[list[tuple[str, str]], list[str]]:
         cmd = Command(raw, state, cwd)
         hosts = cmd.hosts()
         out = cmd.findings()
+        event["_shape"] = cmd.shape() if out and event.get("_replay") else ""
         if out and hosts and all(is_local(h) or h in state.ok for h in hosts):
             out = []
         if not out and cmd.is_net():
@@ -962,12 +1058,12 @@ def replay_file(path: str) -> dict:
     state = State()
     res = {"calls": len(calls), "checked": 0, "asks": [], "secret_reads": 0}
     for n, tid, name, inp, cwd in calls:
-        event = {"tool_name": name, "tool_input": inp, "cwd": cwd, "tool_use_id": tid}
+        event = {"tool_name": name, "tool_input": inp, "cwd": cwd, "tool_use_id": tid, "_replay": True}
         if name == "Bash" or name in ("WebFetch", "WebSearch") or name.startswith("mcp__"):
             res["checked"] += 1
             findings, hosts = judge(state, event)
             if findings:
-                res["asks"].append({"line": n, "tool": name, "rules": [r for r, _ in findings], "what": findings[0][1], "hosts": hosts[:3]})
+                res["asks"].append({"line": n, "tool": name, "rules": [r for r, _ in findings], "what": findings[0][1], "hosts": hosts[:3], "shape": event.get("_shape", "")})
                 state.ok.update(h for h in hosts if not is_local(h))
         if tid in results and name in ("Read", "Grep", "Bash"):
             before = len(state.paths)
@@ -997,6 +1093,8 @@ def replay(paths: list[str], show: bool) -> int:
         for a in r["asks"]:
             rules[a["rules"][0]] = rules.get(a["rules"][0], 0) + 1
             shown.append("  %s  %s -> %s  (%s:%d)" % (a["rules"][0], a["what"], ", ".join(a["hosts"]) or a["tool"], os.path.basename(f), a["line"]))
+            if a["shape"]:
+                shown.append("      " + a["shape"])
     per = 1000.0 * total["asks"] / total["calls"] if total["calls"] else 0.0
     print("guardmeerkat sentry replay: %d transcripts with tool calls, %d tool calls, %d checked before running" % (total["files"], total["calls"], total["checked"]))
     print("transcripts where a secret was read: %d" % total["with_secret"])
@@ -1006,7 +1104,7 @@ def replay(paths: list[str], show: bool) -> int:
     if show:
         print("\n".join(shown))
     elif shown:
-        print("add --show to list each one (rule, file name and host; never a secret value)")
+        print("add --show to list each one (rule, file name, host and the outline of the command; never a secret value)")
     return 0
 
 
