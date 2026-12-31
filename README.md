@@ -460,7 +460,8 @@ stores a secret value, only a keyed hash of it.
 
 It is a tripwire, not a sandbox. It sees tool calls, so it does not see what a script does once it
 runs, a value that was split or encrypted by hand (base64, hex, URL encoding and reversal are undone), or what an MCP server does on its side. Replayed
-over 571 public session transcripts (32,393 tool calls) it would have asked 0 times; on 25 send
+over 571 public session transcripts (32,393 tool calls) it would have asked 0 times, and 6 times over about 108,000 of
+the author's own (21 before two false alarms were fixed from that list); on 25 send
 commands written after the rules were frozen it stopped 20, and 24 after fixes
 ([benchmark notes, run 10](benchmark/NOTES.md)). To see how often it would have asked you in your own
 past sessions, without changing anything:
