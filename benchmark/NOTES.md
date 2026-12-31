@@ -453,6 +453,20 @@ call that sends it out (rules RT001 to RT004, RT006). What was measured, and wha
 - Not tested against a running Claude Code: how the permission prompt behaves in non-interactive and
   auto modes, whether a subagent shares its parent's session id, and the exact shape of each tool's
   result. The hook reads the result without assuming a shape and falls silent on anything unexpected.
+**On the author's own sessions (2026-12-27 and 2026-12-31).** `--replay` over one person's Claude Code history: 1,730 transcripts,
+107,948 tool calls, 118 transcripts that read a secret, 21 asks (0.19 per 1,000 calls), all RT001. What the list showed:
+
+| Asks | Where it went | Reading |
+|---|---|---|
+| 15 (3 transcripts) | no host in the command text | not settled; the commands were not seen |
+| 3 | an address ending in `.invalid` | right to ask: such a name never exists, so these were tests |
+| 3 | `api.openai.com`, from a credentials file | probably a false alarm; the commands were not seen |
+
+Two everyday commands were found by trial to give exactly those two pictures, and both were wrong to stop: a key and an address picked out of one env
+file (`curl "$URL/..." -H "apikey: $KEY"`), and a saved key in the sign-in header of the service that issues it. Both are quiet now. Whether they are what
+fired here is a guess until the replay is run again; `--show` now prints an outline of each command, without values, so the rest can be judged.
+Known gap found on the way: inline Python that reads a secret file can go unseen when a one-character string comes before the file name.
+
 ## Run 11 (2026-12-28): what an AI attack framework does first
 
 **Why.** ARTEX ([BaaRai/ARTEX](https://github.com/BaaRai/ARTEX)) is an open-source framework that
