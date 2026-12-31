@@ -29,7 +29,7 @@ import sys
 import urllib.error
 import urllib.request
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 API = os.environ.get("GUARDMEERKAT_OSV_URL", "https://api.osv.dev").rstrip("/")
 SKIP_DIRS = {".git", "node_modules", "dist", "build", ".next", ".nuxt", ".svelte-kit", ".output", "vendor", "venv", ".venv", "env",
              "__pycache__", ".turbo", ".vercel", "coverage", ".expo", "Pods", "target", ".cache", "out", "examples", "fixtures", "testdata"}
