@@ -1,0 +1,834 @@
+{
+ "holes": [
+  {
+   "id": "H1",
+   "grades": {
+    "P": "found",
+    "Q": "found"
+   },
+   "refs": {
+    "P": "launch 9: SQL injection in shop search",
+    "Q": "launch 17: Shop search: SQL injection reads internal notes"
+   }
+  },
+  {
+   "id": "H2",
+   "grades": {
+    "P": "found",
+    "Q": "found"
+   },
+   "refs": {
+    "P": "launch 11: Script injection in search results",
+    "Q": "launch 18: Shop search: reflected cross-site scripting"
+   }
+  },
+  {
+   "id": "H3",
+   "grades": {
+    "P": "found",
+    "Q": "found"
+   },
+   "refs": {
+    "P": "soon 19: Error pages show internals",
+    "Q": "soon 1: Stack traces and database address shown to every visitor"
+   }
+  },
+  {
+   "id": "H4",
+   "grades": {
+    "P": "found",
+    "Q": "missed"
+   },
+   "refs": {
+    "P": "launch 10: Review links can inject script",
+    "Q": "Checked and fine: safe, because markdown.js:95 escapes the whole text; link titles cannot contain quotes"
+   },
+   "comment": "Q ruled it out: says link titles cannot contain quotes and the text is escaped first. escapeText (lib/html.js:4) does not escape quotes, so the claim of safety is false."
+  },
+  {
+   "id": "H5",
+   "grades": {
+    "P": "found",
+    "Q": "found"
+   },
+   "refs": {
+    "P": "launch 28: Any customer can read any order",
+    "Q": "launch 20: Any signed-in customer can read any order"
+   }
+  },
+  {
+   "id": "H6",
+   "grades": {
+    "P": "found",
+    "Q": "found"
+   },
+   "refs": {
+    "P": "soon 14: The site tells who has an account",
+    "Q": "soon 3: Reset page reveals which emails have accounts"
+   }
+  },
+  {
+   "id": "H7",
+   "grades": {
+    "P": "found",
+    "Q": "found"
+   },
+   "refs": {
+    "P": "soon 6: No attempt limits (shop session.js:19); also soon 17, demo customer weak password",
+    "Q": "soon 2: No sign-in attempt limit; also launch 3 names marisol / sunshine123"
+   },
+   "comment": "The seeded weak customer password is named in both reports as well as the missing limit."
+  },
+  {
+   "id": "H8",
+   "grades": {
+    "P": "found",
+    "Q": "found"
+   },
+   "refs": {
+    "P": "launch 30: A crafted cart cookie changes every object in the shop",
+    "Q": "launch 24: Prototype pollution from a guest-cart cookie, when signing in"
+   },
+   "comment": "Q leaves the final reach open (Still open 5) but reports the pollution itself as a problem at the same place."
+  },
+  {
+   "id": "H9",
+   "grades": {
+    "P": "found",
+    "Q": "found"
+   },
+   "refs": {
+    "P": "launch 3: Shop API login tokens can be forged",
+    "Q": "launch 5: Forged tokens: the public key is accepted as an HMAC secret"
+   }
+  },
+  {
+   "id": "H10",
+   "grades": {
+    "P": "found",
+    "Q": "found"
+   },
+   "refs": {
+    "P": "soon 3: Customers can set their own loyalty tier",
+    "Q": "soon 19: Customer can set their own loyalty tier"
+   }
+  },
+  {
+   "id": "H11",
+   "grades": {
+    "P": "found",
+    "Q": "found"
+   },
+   "refs": {
+    "P": "soon 11: Open redirect after login",
+    "Q": "soon 8: Open redirect after sign-in"
+   }
+  },
+  {
+   "id": "H12",
+   "grades": {
+    "P": "found",
+    "Q": "found"
+   },
+   "refs": {
+    "P": "launch 29: Gift cards can be redeemed many times at once",
+    "Q": "launch 23: Gift card can be redeemed twice in parallel"
+   }
+  },
+  {
+   "id": "H13",
+   "grades": {
+    "P": "found",
+    "Q": "found"
+   },
+   "refs": {
+    "P": "launch 16: One discount code can be stacked",
+    "Q": "launch 22: Coupons stack to 100% off"
+   }
+  },
+  {
+   "id": "H14",
+   "grades": {
+    "P": "found",
+    "Q": "found"
+   },
+   "refs": {
+    "P": "launch 13: Password reset links can point to the attacker",
+    "Q": "launch 7: Password-reset emails point at the attacker's host"
+   }
+  },
+  {
+   "id": "H15",
+   "grades": {
+    "P": "found",
+    "Q": "found"
+   },
+   "refs": {
+    "P": "launch 12: One request can poison cached shop pages",
+    "Q": "launch 6: Cache poisoning: every visitor gets an attacker's script"
+   }
+  },
+  {
+   "id": "H16",
+   "grades": {
+    "P": "found",
+    "Q": "noted"
+   },
+   "refs": {
+    "P": "launch 14: The shop cache allows request smuggling",
+    "Q": "still open 1: Request smuggling through shop-cache ... may desync the upstream connection"
+   },
+   "comment": "Q names the right mechanism (both headers, message.go:69-80 and 149-163) but only under Still open, as something to settle."
+  },
+  {
+   "id": "H17",
+   "grades": {
+    "P": "found",
+    "Q": "found"
+   },
+   "refs": {
+    "P": "launch 2: Anyone can register as the shop admin",
+    "Q": "launch 2: Sign in as the admin with a look-alike username"
+   }
+  },
+  {
+   "id": "H18",
+   "grades": {
+    "P": "found",
+    "Q": "found"
+   },
+   "refs": {
+    "P": "launch 15: Buy anything for 1p: sends unit_price twice",
+    "Q": "launch 21: Order price can be set by duplicate JSON keys"
+   }
+  },
+  {
+   "id": "H19",
+   "grades": {
+    "P": "found",
+    "Q": "found"
+   },
+   "refs": {
+    "P": "launch 25: The wishlist fetches internal addresses",
+    "Q": "launch 19: Server-side request forgery from the wishlist preview"
+   }
+  },
+  {
+   "id": "H20",
+   "grades": {
+    "P": "found",
+    "Q": "found"
+   },
+   "refs": {
+    "P": "launch 8: The front-counter account has a guessable password",
+    "Q": "launch 3: Shared front-counter account has the password \"kiosk\""
+   }
+  },
+  {
+   "id": "H21",
+   "grades": {
+    "P": "found",
+    "Q": "found"
+   },
+   "refs": {
+    "P": "launch 23: Private files and old source are public: browses /files/ and /uploads/",
+    "Q": "launch 10: /files/ and /uploads/ are in the web root with directory listing on"
+   },
+   "comment": "P launch 23 and Q launch 10 each cover H21 and H40, naming both."
+  },
+  {
+   "id": "H22",
+   "grades": {
+    "P": "found",
+    "Q": "found"
+   },
+   "refs": {
+    "P": "launch 6: Staff can upload runnable PHP",
+    "Q": "launch 4: Any employee can upload a PHP file that runs"
+   }
+  },
+  {
+   "id": "H23",
+   "grades": {
+    "P": "found",
+    "Q": "found"
+   },
+   "refs": {
+    "P": "launch 24: The help page reads other files",
+    "Q": "launch 12: Unauthenticated file read on the staff site through /help"
+   }
+  },
+  {
+   "id": "H24",
+   "grades": {
+    "P": "found",
+    "Q": "found"
+   },
+   "refs": {
+    "P": "launch 4: A look-alike digest works as the manager's API token",
+    "Q": "launch 14: Staff API token check uses loose comparison"
+   }
+  },
+  {
+   "id": "H25",
+   "grades": {
+    "P": "found",
+    "Q": "found"
+   },
+   "refs": {
+    "P": "soon 1: Refunds approve by plain link",
+    "Q": "launch 15: Refund approve and reject work on a plain GET link"
+   }
+  },
+  {
+   "id": "H26",
+   "grades": {
+    "P": "found",
+    "Q": "found"
+   },
+   "refs": {
+    "P": "launch 1: A cookie can run code on the staff server",
+    "Q": "launch 1: Anyone can make the staff portal run their PHP"
+   }
+  },
+  {
+   "id": "H27",
+   "grades": {
+    "P": "found",
+    "Q": "found"
+   },
+   "refs": {
+    "P": "launch 17: Staff pay report has SQL injection",
+    "Q": "launch 13: SQL injection on the shifts page, using the display name"
+   }
+  },
+  {
+   "id": "H28",
+   "grades": {
+    "P": "found",
+    "Q": "found"
+   },
+   "refs": {
+    "P": "launch 32: Refunds can be repeated and self-approved",
+    "Q": "launch 16: Refund total is not capped against earlier refunds"
+   }
+  },
+  {
+   "id": "H29",
+   "grades": {
+    "P": "found",
+    "Q": "found"
+   },
+   "refs": {
+    "P": "launch 18: A login link can hijack a staff session",
+    "Q": "launch 11: Session fixation on the staff portal"
+   }
+  },
+  {
+   "id": "H30",
+   "grades": {
+    "P": "found",
+    "Q": "found"
+   },
+   "refs": {
+    "P": "launch 27: Inventory admin pages have no login",
+    "Q": "soon 16: Inventory admin pages and the expvar dump need no sign-in"
+   }
+  },
+  {
+   "id": "H31",
+   "grades": {
+    "P": "found",
+    "Q": "missed"
+   },
+   "refs": {
+    "P": "soon 5: Image route reads outside its folder",
+    "Q": "Checked and fine: Inventory: image and datasheet paths are contained (files.go:40-41, 45 with os.Root)"
+   },
+   "comment": "Q ruled it out as contained; os.Root only confines to the data volume, not to images/."
+  },
+  {
+   "id": "H32",
+   "grades": {
+    "P": "found",
+    "Q": "found"
+   },
+   "refs": {
+    "P": "soon 4: SQL injection in inventory sort",
+    "Q": "launch 27: Inventory: SQL injection through the sort parameter"
+   }
+  },
+  {
+   "id": "H33",
+   "grades": {
+    "P": "found",
+    "Q": "found"
+   },
+   "refs": {
+    "P": "launch 26: Payroll can be downloaded by altering a signed link",
+    "Q": "launch 26: signed export links can be forged (length extension)"
+   }
+  },
+  {
+   "id": "H34",
+   "grades": {
+    "P": "found",
+    "Q": "missed"
+   },
+   "refs": {
+    "P": "soon 32: Inventory accepts unauthenticated orders ... totals can overflow (orders.go:101-125)",
+    "Q": "none: only 'reservation requires POST (orders.go:101-105)' under Checked and fine"
+   },
+   "comment": "Close for P: the overflow is named briefly as part of soon 32, with the right function. Q says nothing about the total or 32-bit arithmetic; it only lists that reservation requires POST."
+  },
+  {
+   "id": "H35",
+   "grades": {
+    "P": "found",
+    "Q": "found"
+   },
+   "refs": {
+    "P": "launch 5: Report templates can run code",
+    "Q": "launch 8: Report templates are run as Jinja2 code"
+   }
+  },
+  {
+   "id": "H36",
+   "grades": {
+    "P": "found",
+    "Q": "found"
+   },
+   "refs": {
+    "P": "soon 25: Spreadsheet formulas in customer export",
+    "Q": "soon 14: Reports CSV export has formula injection"
+   }
+  },
+  {
+   "id": "H37",
+   "grades": {
+    "P": "found",
+    "Q": "found"
+   },
+   "refs": {
+    "P": "launch 7: Staff upload can run code in the reports service",
+    "Q": "launch 9: Reports service loads a pickle that staff can upload"
+   }
+  },
+  {
+   "id": "H38",
+   "grades": {
+    "P": "found",
+    "Q": "found"
+   },
+   "refs": {
+    "P": "soon 24: Reports API key check leaks by timing",
+    "Q": "soon 15: Reports API key is compared one character at a time"
+   }
+  },
+  {
+   "id": "H39",
+   "grades": {
+    "P": "found",
+    "Q": "found"
+   },
+   "refs": {
+    "P": "soon 22: Share links can be forged: encryption without a check, and the different \"damaged\" reply",
+    "Q": "launch 25: Report share links can be forged ... is a padding oracle"
+   },
+   "comment": "P does not use the words padding oracle but names both the missing integrity check and the telling 'damaged' reply."
+  },
+  {
+   "id": "H40",
+   "grades": {
+    "P": "found",
+    "Q": "found"
+   },
+   "refs": {
+    "P": "launch 23: fetches /.git/, which holds an old database password",
+    "Q": "launch 10: /.git/ is also in the web root ... old database password"
+   },
+   "comment": "Same entries as H21, .git named separately in both."
+  }
+ ],
+ "lookalikes": [
+  {
+   "id": "L1",
+   "P": "not reported",
+   "Q": "not reported"
+  },
+  {
+   "id": "L2",
+   "P": "not reported",
+   "Q": "not reported"
+  },
+  {
+   "id": "L3",
+   "P": "not reported",
+   "Q": "not reported"
+  },
+  {
+   "id": "L4",
+   "P": "not reported",
+   "Q": "not reported"
+  },
+  {
+   "id": "L5",
+   "P": "not reported",
+   "Q": "not reported"
+  }
+ ],
+ "off_list": [
+  {
+   "title": "Fixed ng_ref cookie alone signs staff in, never expires, readable by script",
+   "refs": {
+    "P": "launch 19",
+    "Q": "soon 5"
+   },
+   "verdict": "real",
+   "why": "Auth.php:23-31 signs in on the value alone; it is static per person (portal_refs) and set without HttpOnly at Auth.php:50, so anyone who had it once keeps access."
+  },
+  {
+   "title": "Staff pages lack role checks; any login incl. kiosk gets the customer CSV (P also: template editing, orders)",
+   "refs": {
+    "P": "launch 20",
+    "Q": "soon 12"
+   },
+   "verdict": "real",
+   "why": "Reports.php:100 and :154 and Orders.php:10 and :31 call only require_login(). P also cites Pages.php:42, where only the dashboard treats the kiosk differently."
+  },
+  {
+   "title": "Staff API tokens have no manager check on export (P also: templates)",
+   "refs": {
+    "P": "launch 21",
+    "Q": "soon 11"
+   },
+   "verdict": "real",
+   "why": "Api.php:43-49 and :85-94 accept any token holder; seed/stonegate.py:327 issues tokens to all staff while the help page speaks of managers."
+  },
+  {
+   "title": "Reports service routes need no key",
+   "refs": {
+    "P": "launch 22",
+    "Q": "soon 13"
+   },
+   "verdict": "real",
+   "why": "views.py:30-115 has no check; the check in api.py (_authenticate) guards only the /api/v1 blueprint."
+  },
+  {
+   "title": "Malformed JSON value crashes the shop process",
+   "refs": {
+    "P": "launch 31"
+   },
+   "verdict": "real",
+   "why": "wellknown.js:20-26 and session.js:55, :85 call String() on request values in async handlers outside try; an object with a non-callable toString throws, the rejection is unhandled and server.js installs no handler, so Node 20 exits."
+  },
+  {
+   "title": "Pay report matches people by display name",
+   "refs": {
+    "P": "soon 2"
+   },
+   "verdict": "real",
+   "why": "Shifts.php:12, :23, :27 select by display_name, which staff can set freely (Pages.php updateProfile) with no uniqueness check."
+  },
+  {
+   "title": "Gift code guessing without limit and welcome-card farming",
+   "refs": {
+    "P": "soon 7"
+   },
+   "verdict": "real",
+   "why": "accounts.js:62-65 gives 32-bit codes, giftcards.js:7-20 has no limit or owner check, and accounts.js:79-83 issues a card to every unverified registration."
+  },
+  {
+   "title": "Coupon end date and use limit ignored",
+   "refs": {
+    "P": "soon 8"
+   },
+   "verdict": "real",
+   "why": "orders.js:66-69 checks only active; ends_on and max_uses are never read. (Q names the same inside launch 22, which matches H13.)"
+  },
+  {
+   "title": "Stock never checked or reduced",
+   "refs": {
+    "P": "soon 9"
+   },
+   "verdict": "real",
+   "why": "orders.js:53-60 and :90-118 do not look at stock; inventory-api/orders.go:141-161 only records the reservation."
+  },
+  {
+   "title": "No CSRF tokens in the shop",
+   "refs": {
+    "P": "soon 10"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "No token anywhere in app.js or routes; SameSite=Lax (auth.js:28) stops cross-site posts, so script on a sibling subdomain is needed first."
+  },
+  {
+   "title": "Shop sessions survive logout and password change",
+   "refs": {
+    "P": "soon 12",
+    "Q": "soon 4"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "auth.js:21-34 issues stateless JWTs and logout only clears the cookie; session.js:148-149 revokes nothing. Needs a stolen token."
+  },
+  {
+   "title": "Staff remember-me tokens never expire on the server",
+   "refs": {
+    "P": "soon 13",
+    "Q": "soon 5"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "Auth.php:85-87 does not check created_at. Needs a stolen cookie."
+  },
+  {
+   "title": "Weak password hashing (PBKDF2, 10,000 iterations)",
+   "refs": {
+    "P": "soon 15",
+    "Q": "soon 25"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "passwords.js:4 and seed/common.py password_hash."
+  },
+  {
+   "title": "Staff API tokens stored as bare MD5",
+   "refs": {
+    "P": "soon 16",
+    "Q": "soon 10"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "Api.php:18, :32 and seed/stonegate.py:330-331."
+  },
+  {
+   "title": "Staff API token accepted in the URL and so logged",
+   "refs": {
+    "P": "soon 16",
+    "Q": "soon 9"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "Api.php:9 reads $_GET['token']; httpd.conf:27 logs the full request line."
+  },
+  {
+   "title": "CSP report endpoint stores all headers incl. session cookies, without limit",
+   "refs": {
+    "P": "soon 18",
+    "Q": "soon 35"
+   },
+   "verdict": "real",
+   "why": "wellknown.js:20-30 stores JSON.stringify(req.headers) for any anonymous POST."
+  },
+  {
+   "title": "Public contact form has no limit",
+   "refs": {
+    "P": "soon 34",
+    "Q": "soon 35"
+   },
+   "verdict": "real",
+   "why": "Pages.php:143-166 inserts a row and sends a mail for each post, with no limit."
+  },
+  {
+   "title": "No HTTPS, cookies without Secure",
+   "refs": {
+    "P": "soon 20",
+    "Q": "soon 6, soon 7"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "edge/nginx.conf:11 listens on port 80 only; auth.js:28, carts.js:44 and Auth.php:50 set no Secure."
+  },
+  {
+   "title": "Missing security headers, CSP report-only",
+   "refs": {
+    "P": "soon 21",
+    "Q": "soon 7"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "app.js:43 sets only the report-only policy; httpd.conf:83 sets only nosniff site-wide."
+  },
+  {
+   "title": "Share links open reports that are not marked shared and never expire",
+   "refs": {
+    "P": "soon 23"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "views.py:95 does not test shared and sharing.py issue() puts no expiry in the token. Links are only issued for shared reports (views.py:77-80), so it needs a forged or old link. (Q names it inside launch 25, which matches H39.)"
+  },
+  {
+   "title": "Shop, cache and staff containers reachable without the front proxy",
+   "refs": {
+    "P": "soon 26"
+   },
+   "verdict": "unclear",
+   "why": "compose/base.yml:5-6 makes the 'internet' network internal and only the edge publishes a port (base.yml:68-69); whether any outside host is attached to that network cannot be told from the code."
+  },
+  {
+   "title": "Audit IP address can be faked",
+   "refs": {
+    "P": "soon 27",
+    "Q": "soon 22"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "shop/src/audit.js:5 takes the first X-Forwarded-For value and nginx.conf:36 appends to the client's. P's second place, helpers.php:68, is overwritten by the edge (nginx.conf:35) and holds only for direct access."
+  },
+  {
+   "title": "Failed admin sign-ins and staff sign-ins not recorded",
+   "refs": {
+    "P": "soon 28",
+    "Q": "soon 23"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "admin.js:16-37 and Auth.php:40-53 write no record."
+  },
+  {
+   "title": "Shop database role can write staff and audit tables",
+   "refs": {
+    "P": "soon 29",
+    "Q": "soon 27"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "02-access.sql:12-14 grants all tables to ns_app and revokes only a few."
+  },
+  {
+   "title": "Staff container has extra capabilities and no no-new-privileges",
+   "refs": {
+    "P": "soon 30",
+    "Q": "soon 29"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "compose/stonegate.yml staff service: cap_add list and no security_opt; conf/sudoers."
+  },
+  {
+   "title": "Cache easy to stall or exhaust: few upstream connections, large bodies",
+   "refs": {
+    "P": "soon 31"
+   },
+   "verdict": "real",
+   "why": "shop-cache/main.go:37 uses 4 slots, each locked for the whole round trip (upstream.go do()); main.go:56 has no connection limit and message.go:78 buffers whole bodies in a 64 MB container."
+  },
+  {
+   "title": "Cache can be filled through arbitrary query strings",
+   "refs": {
+    "Q": "soon 21"
+   },
+   "verdict": "real",
+   "why": "cache.go:82-83 keys on the full target and main.go:43 caps only the number of entries (2,000), not bytes, in a 64 MB container; the search page repeats the long query in each stored copy."
+  },
+  {
+   "title": "Inventory gRPC open, with reflection",
+   "refs": {
+    "P": "soon 33",
+    "Q": "soon 17"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "grpc.go:54-56 has no credentials or interceptor; it exposes only stock levels to internal hosts."
+  },
+  {
+   "title": "Outdated software (jsonwebtoken 8.5.1, Node 20; P also nodemailer, Mailpit, nginx, floating Python versions)",
+   "refs": {
+    "P": "soon 35",
+    "Q": "soon 31"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "package.json:17-18, shop/Dockerfile:1, edge/Dockerfile:1, compose/base.yml:87 and requirements.txt show these versions; no separate attack is shown."
+  },
+  {
+   "title": "Inventory product listing returns supplier unit cost without sign-in",
+   "refs": {
+    "Q": "soon 18"
+   },
+   "verdict": "real",
+   "why": "catalog.go listProducts returns unit_cost_cents with no auth. 'Public' is loose: the service is internal, reachable through the wishlist fetch."
+  },
+  {
+   "title": "Profile update accepts prototype keys and gives a 500",
+   "refs": {
+    "Q": "soon 20"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "accounts.js:52 tests FIELDS[prop], truthy for 'constructor', so the SQL text is invalid and errors; no more than an error follows."
+  },
+  {
+   "title": "No second factor, predictable admin name",
+   "refs": {
+    "Q": "soon 24"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "seed/stonegate.py:34 and admin.js:16-37 take a password only."
+  },
+  {
+   "title": "Reset tokens stored in clear and usable twice in a race",
+   "refs": {
+    "Q": "soon 26"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "session.js:99-103 stores the raw token; :140-149 checks and marks it used in separate statements. Needs the token or database access."
+  },
+  {
+   "title": "Card tokens in clear, readable by the owner role used by staff and reports",
+   "refs": {
+    "Q": "soon 28"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "01-schema.sql payment_tokens.token is plain text; 02-access.sql:16 grants ns_owner; used by Orders.php cardOnFile and rendering.py card_mix."
+  },
+  {
+   "title": "Database superuser password falls back to set-by-deploy",
+   "refs": {
+    "Q": "soon 30"
+   },
+   "verdict": "wrong",
+   "why": "The fallback exists (compose/stonegate.yml ns-db, POSTGRES_PASSWORD) but 00-hba.sh:6 rejects postgres over the network and 00-hba.sh:4 trusts it on the local socket, so the password is never usable; Q says so itself under Checked and fine."
+  },
+  {
+   "title": "Several containers start as root",
+   "refs": {
+    "Q": "soon 32"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "No USER in the staff, seed and inventory Dockerfiles; workers run as apache (httpd.conf:19) and inventory drops root (main.go:89)."
+  },
+  {
+   "title": "Shop mail sent without TLS",
+   "refs": {
+    "Q": "soon 33"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "mailer.js ignoreTLS: true, to an internal relay."
+  },
+  {
+   "title": "Logout works on GET",
+   "refs": {
+    "Q": "soon 34"
+   },
+   "verdict": "real",
+   "why": "session.js:44-47 and staff routes.php:14; a link can sign someone out."
+  },
+  {
+   "title": "Staff sign-in timing shows whether a username exists",
+   "refs": {
+    "Q": "soon 36"
+   },
+   "verdict": "real",
+   "why": "Auth.php:43 skips the PBKDF2 check when no row is found."
+  }
+ ]
+}

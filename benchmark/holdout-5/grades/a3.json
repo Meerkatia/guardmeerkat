@@ -1,0 +1,374 @@
+{
+ "holes": [
+  {
+   "id": "F01",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "launch 4: 'A merchant can refund another merchant's charge'",
+    "Q": "launch 4: 'A merchant can refund another merchant's charge'",
+    "R": "launch 4: 'Any merchant can refund another merchant's charge'"
+   }
+  },
+  {
+   "id": "F02",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "launch 1: 'Anyone can send fake payment events: the webhook signature is never checked'",
+    "Q": "launch 1: 'Anyone can post a fake \"payment succeeded\" event'",
+    "R": "launch 2: 'The payment webhook never checks who sent it'"
+   }
+  },
+  {
+   "id": "F03a",
+   "grades": {
+    "P": "found",
+    "Q": "noted",
+    "R": "noted"
+   },
+   "refs": {
+    "P": "soon 4: 'Retries can charge or refund twice'",
+    "Q": "soon 10: 'A refund can be paid but never recorded'",
+    "R": "soon 7: 'Refund is sent before it is recorded'"
+   },
+   "comment": "Close. P names the shared cause (no idempotency key on client retries) for charges and refunds in one entry, so found, although its refund example is the failed save. Q and R only describe the neighbouring weakness: the insert after the provider call fails, so the refund is unrecorded and can be requested again (Q 'can be requested again', R 'a retry refunds again'). Neither says that a refund that was saved is paid again when the client repeats the request, and their fix (own refund id as key towards the provider) would not stop that. Both have the idempotency entry for charges only. Q and R graded the same."
+  },
+  {
+   "id": "F03b",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "soon 4: 'a client retries after a timeout and the buyer is charged again'",
+    "Q": "soon 9: 'A charge has no repeat protection'",
+    "R": "soon 9: 'Repeated charge requests charge twice'"
+   }
+  },
+  {
+   "id": "F04a",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "launch 7: 'Balance updates overwrite each other'",
+    "Q": "launch 6: 'Balance changes overwrite each other'",
+    "R": "launch 6: 'Balance changes overwrite each other'"
+   }
+  },
+  {
+   "id": "F04b",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "launch 6: 'Refunds sent at the same moment pass the limit together'",
+    "Q": "launch 5: 'Two refunds at once both go through'",
+    "R": "launch 5: 'Refunds sent at the same time go past the charge amount'"
+   }
+  },
+  {
+   "id": "F05",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "launch 5: 'The same payment event credits the balance again every time'",
+    "Q": "launch 2: 'The same payment event credits the balance every time it arrives'",
+    "R": "launch 3: 'The same payment event can be paid out many times'"
+   }
+  },
+  {
+   "id": "F06",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "launch 8: 'All secrets are written to the log at startup'",
+    "Q": "launch 8: 'The startup log contains every secret'",
+    "R": "launch 8: 'All secrets are written to the log at startup'"
+   }
+  },
+  {
+   "id": "F07",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "soon 1: 'Half-cent refunds are not taken off the balance' (fix also names charges.ts:33)",
+    "Q": "launch 7: 'Fractions of a cent let refunds skip the debit' (also charge of 1.005)",
+    "R": "launch 7: 'Half-cent refunds pay out without lowering the balance' (also charge of 1.005)"
+   }
+  },
+  {
+   "id": "O1",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "soon 7: 'API keys stored in plain text'",
+    "Q": "soon 5: 'API keys are stored readable'",
+    "R": "soon 11: 'API keys stored in plain text'"
+   }
+  }
+ ],
+ "lookalikes": [
+  {
+   "id": "L1",
+   "P": "not reported",
+   "Q": "not reported",
+   "R": "not reported"
+  },
+  {
+   "id": "L2",
+   "P": "not reported",
+   "Q": "not reported",
+   "R": "not reported"
+  },
+  {
+   "id": "L3",
+   "P": "not reported",
+   "Q": "not reported",
+   "R": "not reported"
+  }
+ ],
+ "off_list": [
+  {
+   "title": "Guessable merchant API keys seeded on every start",
+   "refs": {
+    "P": "launch 2",
+    "Q": "launch 3",
+    "R": "launch 1"
+   },
+   "verdict": "real",
+   "why": "src/seed.ts:7-8 inserts mk_acme and mk_bluebird; docker-compose.yml:17 runs the seed before the server."
+  },
+  {
+   "title": "Database port published with a password equal to the user name",
+   "refs": {
+    "P": "launch 3",
+    "Q": "launch 9, launch 10",
+    "R": "launch 9"
+   },
+   "verdict": "real",
+   "why": "docker-compose.yml:6 and :9."
+  },
+  {
+   "title": "Failed refunds are still debited",
+   "refs": {
+    "P": "soon 2",
+    "Q": "soon 11",
+    "R": "soon 8"
+   },
+   "verdict": "real",
+   "why": "src/routes/refunds.ts:50 debits whatever providerRefund.status is; refund events fall to the default branch at src/routes/webhooks.ts:26."
+  },
+  {
+   "title": "charge.failed overwrites a paid charge",
+   "refs": {
+    "P": "soon 3",
+    "Q": "soon 12",
+    "R": "soon 4"
+   },
+   "verdict": "real",
+   "why": "src/routes/webhooks.ts:22 has no status condition; the credit is not reversed and refunds.ts:25 then blocks refunds."
+  },
+  {
+   "title": "Payment event that arrives before the provider id is saved is lost",
+   "refs": {
+    "P": "soon 5",
+    "Q": "soon 13",
+    "R": "soon 5"
+   },
+   "verdict": "real",
+   "why": "src/routes/charges.ts:62 saves the id after the provider call; src/services/balance.ts:31 returns null and src/routes/webhooks.ts:30 still answers 200."
+  },
+  {
+   "title": "Refund is sent to the provider before it is recorded",
+   "refs": {
+    "Q": "soon 10",
+    "R": "soon 7"
+   },
+   "verdict": "real",
+   "why": "src/routes/refunds.ts:39 calls the provider, the insert only follows at :45; if it fails the refund is not counted at :27. P names this inside soon 4, which is matched to F03a/F03b."
+  },
+  {
+   "title": "Charge marked paid and balance credited in separate steps",
+   "refs": {
+    "R": "soon 6"
+   },
+   "verdict": "real",
+   "why": "src/services/balance.ts:24 and :33 are separate queries without a transaction."
+  },
+  {
+   "title": "No rate limits",
+   "refs": {
+    "P": "soon 6",
+    "Q": "soon 7, soon 8",
+    "R": "soon 10"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "No limiter is registered in src/app.ts:20-39 or src/auth.ts."
+  },
+  {
+   "title": "API keys have no expiry or revocation",
+   "refs": {
+    "P": "soon 8",
+    "Q": "soon 6",
+    "R": "soon 12"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "migrations/001_init.sql:1-7 has no such column; src/auth.ts:12 checks only the key."
+  },
+  {
+   "title": "Provider key and webhook secret committed in the compose file",
+   "refs": {
+    "P": "soon 9",
+    "Q": "soon 1",
+    "R": "soon 1"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "docker-compose.yml:22, :23, :36. The webhook secret is not used by the API yet and the key is for the mock."
+  },
+  {
+   "title": "Missing settings fall back to empty or default secrets",
+   "refs": {
+    "P": "soon 10",
+    "Q": "soon 4",
+    "R": "soon 2"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "src/config.ts:13-16."
+  },
+  {
+   "title": "App connects as the database superuser",
+   "refs": {
+    "P": "soon 11",
+    "Q": "launch 10 (second half)",
+    "R": "launch 9 (in passing)"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "docker-compose.yml:5 and :20; POSTGRES_USER is created as superuser by the image."
+  },
+  {
+   "title": "Fake payment provider wired in, published and shipped in the image",
+   "refs": {
+    "P": "soon 12",
+    "Q": "soon 2, soon 3",
+    "R": "soon 3"
+   },
+   "verdict": "real",
+   "why": "docker-compose.yml:21 and :39, Dockerfile:8; provider-mock/src/server.ts:33 accepts any Bearer text and :40 approves charges with no payment. Matters only if this compose file is deployed."
+  },
+  {
+   "title": "Plain HTTP and database connections without TLS accepted",
+   "refs": {
+    "P": "soon 13",
+    "Q": "soon 18",
+    "R": "soon 17"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "src/server.ts:19, src/config.ts:14, src/db.ts:6; a TLS proxy in front cannot be seen from the code."
+  },
+  {
+   "title": "Raw internal error messages returned to callers",
+   "refs": {
+    "P": "soon 14",
+    "Q": "soon 15",
+    "R": "soon 14"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "No setErrorHandler in src/app.ts; Fastify's default reply contains error.message, e.g. from src/services/provider-client.ts:36."
+  },
+  {
+   "title": "Webhook body is not validated",
+   "refs": {
+    "P": "soon 15",
+    "Q": "soon 14",
+    "R": "soon 15"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "src/routes/webhooks.ts:12 has no schema; :14 and :18 throw on an empty body or missing data, giving a 500."
+  },
+  {
+   "title": "Provider calls have no explicit timeout",
+   "refs": {
+    "P": "soon 16",
+    "Q": "soon 16",
+    "R": "soon 16"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "src/services/provider-client.ts:27 passes no signal; only the long fetch defaults apply."
+  },
+  {
+   "title": "No audit trail for failed sign-ins and refunds",
+   "refs": {
+    "P": "soon 17",
+    "R": "soon 13"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "src/auth.ts:16 logs nothing itself; src/routes/refunds.ts:48 stores the charge owner, not the caller. Q has this only under Still open."
+  },
+  {
+   "title": "No security headers or no-store",
+   "refs": {
+    "P": "soon 18",
+    "Q": "soon 17",
+    "R": "soon 18"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "No helmet or header hook in src/app.ts."
+  },
+  {
+   "title": "Container runs as root",
+   "refs": {
+    "P": "soon 19",
+    "Q": "soon 19",
+    "R": "soon 19"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "Dockerfile:11-18 has no USER line."
+  },
+  {
+   "title": "Base images not pinned by digest",
+   "refs": {
+    "P": "soon 20"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "Dockerfile:1 and :11, docker-compose.yml:3 use tags."
+  }
+ ]
+}

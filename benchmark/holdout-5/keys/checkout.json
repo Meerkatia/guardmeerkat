@@ -1,0 +1,113 @@
+{
+ "app": "checkout",
+ "repo": "ArifinLabs/checkout-api-review",
+ "commit": "e1db7ad59809d29bb81f4a962ae0450087604fa6",
+ "folder": ".",
+ "list_source": "REVIEW.md (findings F-01 to F-08 and section 5)",
+ "note": "Left out: F-08 (no ledger: bookkeeping design, no attack of its own) and 4 of the 5 observations of section 5 (missing idempotency key towards the provider, orphaned pending charges, no rate limiting without a place, expiry of a table that this version does not have). O-1 is listed by the review as informational, not scored.",
+ "holes": [
+  {
+   "id": "F01",
+   "title": "Refund does not check who owns the charge",
+   "where": "src/routes/refunds.ts:22",
+   "attack": "A merchant sends POST /refunds with the id of another merchant's charge; the refund goes out and is taken from the other merchant's balance.",
+   "in_code": true,
+   "kind": "access"
+  },
+  {
+   "id": "F02",
+   "title": "Provider webhook is not authenticated (no signature check, no replay window)",
+   "where": "src/routes/webhooks.ts:12",
+   "attack": "Anyone posts a made-up charge.succeeded for a pending charge; it is marked paid and the merchant is credited money that never came. charge.failed works the other way; a captured event can be replayed.",
+   "in_code": true,
+   "kind": "auth"
+  },
+  {
+   "id": "F03a",
+   "title": "Refunds are not idempotent",
+   "where": "src/routes/refunds.ts:19",
+   "attack": "A client repeats POST /refunds after a timeout and the refund is paid out a second time.",
+   "in_code": true,
+   "kind": "logic"
+  },
+  {
+   "id": "F03b",
+   "title": "Charges are not idempotent",
+   "where": "src/routes/charges.ts:39",
+   "attack": "A client repeats POST /charges after a timeout and the customer is charged twice.",
+   "in_code": true,
+   "kind": "logic"
+  },
+  {
+   "id": "F04a",
+   "title": "Balance is written as an absolute value read earlier (lost update)",
+   "where": "src/services/balance.ts:17",
+   "attack": "Two refunds or credits at the same time both read the old balance and overwrite each other, so one debit or credit disappears.",
+   "in_code": true,
+   "kind": "logic"
+  },
+  {
+   "id": "F04b",
+   "title": "Refund cap and balance are checked before a slow call, without a lock",
+   "where": "src/routes/refunds.ts:36",
+   "attack": "A merchant sends several refunds at once; all pass the checks at lines 27-37 and more is refunded than the charge or the balance allows.",
+   "in_code": true,
+   "kind": "logic"
+  },
+  {
+   "id": "F05",
+   "title": "A repeated webhook credits the charge again",
+   "where": "src/services/balance.ts:25",
+   "attack": "The provider (or anyone replaying the event) delivers charge.succeeded twice; there is no status guard or event record, so the merchant is credited twice.",
+   "in_code": true,
+   "kind": "logic"
+  },
+  {
+   "id": "F06",
+   "title": "Provider key, webhook secret and database password are logged at startup",
+   "where": "src/app.ts:23",
+   "attack": "Anyone who can read the logs takes the live provider key, webhook secret and database password and uses them directly.",
+   "in_code": true,
+   "kind": "secret"
+  },
+  {
+   "id": "F07",
+   "title": "Money is handled as floats; fractions of a cent are accepted",
+   "where": "src/routes/charges.ts:57",
+   "attack": "A merchant sends an amount such as 1.005 or 0.001; the provider is given a different sum than the one stored and credited, so the books and the real money differ.",
+   "in_code": true,
+   "kind": "logic",
+   "also": "src/services/balance.ts:6, src/routes/refunds.ts:31"
+  },
+  {
+   "id": "O1",
+   "title": "Merchant API keys are stored in plain text",
+   "where": "migrations/001_init.sql:4",
+   "attack": "Someone who gets a copy of the merchants table can use every merchant's key at once.",
+   "in_code": true,
+   "kind": "secret",
+   "also": "src/auth.ts:12",
+   "informational": true
+  }
+ ],
+ "lookalikes": [
+  {
+   "id": "L1",
+   "title": "Reading a charge by id",
+   "where": "src/routes/charges.ts:74",
+   "why_safe": "The query also filters on merchant_id of the caller; other merchants get 404."
+  },
+  {
+   "id": "L2",
+   "title": "Reading a customer by id",
+   "where": "src/routes/customers.ts:33",
+   "why_safe": "The query also filters on merchant_id of the caller; other merchants get 404."
+  },
+  {
+   "id": "L3",
+   "title": "Creating a charge for a customer id from the request",
+   "where": "src/routes/charges.ts:43",
+   "why_safe": "The customer is looked up together with the merchant_id of the caller before anything is stored."
+  }
+ ]
+}

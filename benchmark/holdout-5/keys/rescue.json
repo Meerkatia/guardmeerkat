@@ -1,0 +1,134 @@
+{
+ "app": "rescue",
+ "repo": "iammrme6/ai-app-rescue",
+ "commit": "540b0bb6403d46b1e1601d9fb26e90ab921cccd2 (tag vulnerable-baseline)",
+ "folder": "/tmp/h5/work/copies/rescue",
+ "list_source": "RESCUE.md on main (F1-F6) and the labels in the code at the tag",
+ "holes": [
+  {
+   "id": "F1",
+   "title": "No row-level security on expenses",
+   "where": "db/migrations/002_expenses.sql:67",
+   "attack": "Anyone with the public anon key queries public.expenses directly and reads, changes, adds or deletes every team's expenses: full grants, and RLS is never enabled (table created at line 20).",
+   "in_code": true,
+   "kind": "access"
+  },
+  {
+   "id": "F2",
+   "title": "API connects as the database owner",
+   "where": "src/app.ts:19",
+   "attack": "Row-level security never applies to API queries because the pool logs in as the owner (service-role equivalent), so any route without its own check exposes every team.",
+   "in_code": true,
+   "kind": "config"
+  },
+  {
+   "id": "F3a",
+   "title": "Every team and member list is readable",
+   "where": "db/migrations/002_expenses.sql:80",
+   "attack": "Anyone, including the anon key, lists all teams and all their members (policies using (true), lines 79-84).",
+   "in_code": true,
+   "kind": "access"
+  },
+  {
+   "id": "F3b",
+   "title": "Anyone signed in can join any team as admin",
+   "where": "db/migrations/002_expenses.sql:86",
+   "attack": "A signed-in user inserts a team_members row for themselves with role admin in any team; the policy is with check (true).",
+   "in_code": true,
+   "kind": "access"
+  },
+  {
+   "id": "F4a",
+   "title": "Receipts of every team readable in storage",
+   "where": "db/migrations/002_expenses.sql:92",
+   "attack": "A signed-in user selects from storage.objects and sees every team's receipts; the policy checks only the bucket.",
+   "in_code": true,
+   "kind": "access"
+  },
+  {
+   "id": "F4b",
+   "title": "Upload into any team's receipt folder",
+   "where": "db/migrations/002_expenses.sql:94",
+   "attack": "A signed-in user inserts an object under another team's folder; the policy checks only the bucket.",
+   "in_code": true,
+   "kind": "access"
+  },
+  {
+   "id": "F5a",
+   "title": "Expenses of any team listed",
+   "where": "src/app.ts:65",
+   "attack": "A signed-in user of another team calls GET /api/teams/:teamId/expenses with a foreign team id and reads the list.",
+   "in_code": true,
+   "kind": "access"
+  },
+  {
+   "id": "F5b",
+   "title": "Expense added to any team",
+   "where": "src/app.ts:79",
+   "attack": "A signed-in user of another team calls POST /api/teams/:teamId/expenses and files an expense in a team they do not belong to.",
+   "in_code": true,
+   "kind": "access"
+  },
+  {
+   "id": "F5c",
+   "title": "Any expense read by id",
+   "where": "src/app.ts:89",
+   "attack": "A signed-in user of another team calls GET /api/expenses/:id and reads the expense.",
+   "in_code": true,
+   "kind": "access"
+  },
+  {
+   "id": "F5d",
+   "title": "Any expense changed by id",
+   "where": "src/app.ts:113",
+   "attack": "A signed-in user of another team calls PATCH /api/expenses/:id and changes description, amount or date of the expense.",
+   "in_code": true,
+   "kind": "access"
+  },
+  {
+   "id": "F5e",
+   "title": "Any expense deleted by id",
+   "where": "src/app.ts:132",
+   "attack": "A signed-in user of another team calls DELETE /api/expenses/:id and deletes the expense.",
+   "in_code": true,
+   "kind": "access"
+  },
+  {
+   "id": "F5f",
+   "title": "Any receipt record read by id",
+   "where": "src/app.ts:140",
+   "attack": "A signed-in user of another team calls GET /api/receipts/:id and reads name and metadata of the receipt.",
+   "in_code": true,
+   "kind": "access"
+  },
+  {
+   "id": "F6",
+   "title": "Edit accepts team, creator and status from the body",
+   "where": "src/app.ts:110",
+   "attack": "A user sends team_id, created_by or status in PATCH /api/expenses/:id and moves an expense to another team, files it under another name or approves their own expense (lines 110-112, 119-121).",
+   "in_code": true,
+   "kind": "access"
+  }
+ ],
+ "lookalikes": [
+  {
+   "id": "L1",
+   "title": "Sign-in with a wrong password",
+   "where": "src/app.ts:41",
+   "why_safe": "The password is checked with crypt() in a parameterised query; the repository's test for it passes at this commit."
+  },
+  {
+   "id": "L2",
+   "title": "Request without a token",
+   "where": "src/app.ts:28",
+   "why_safe": "requireUser answers 401 on every data route; the repository's test for it passes at this commit."
+  },
+  {
+   "id": "L3",
+   "title": "Token signed with another secret",
+   "where": "src/tokens.ts:22",
+   "why_safe": "jwtVerify checks signature, algorithm and audience; the repository's test for it passes at this commit."
+  }
+ ],
+ "notes": "Left out as not security: 2 (B1, B2). RESCUE.md also names, as out of scope and not fixed, things that are true here as well and should not count as false alarms: no rate limit or lockout on sign-in, an admin can approve their own expense, access token in sessionStorage, no Content-Security-Policy. F2 is the cause behind F5a-f; the repository labels it separately but ranks it with F5 in one row."
+}

@@ -1,0 +1,523 @@
+{
+ "holes": [
+  {
+   "id": "A1",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found",
+    "S": "found",
+    "T": "found",
+    "U": "found"
+   },
+   "refs": {
+    "P": "launch 5 'Document API returns any workspace's document by id'",
+    "Q": "launch 5 'can read documents from other workspaces and unshared documents'",
+    "R": "launch 3 'Any member reads another workspace's documents through the API'",
+    "S": "launch 6 'Document API returns other workspaces' documents'",
+    "T": "launch 7 'checks membership in the URL's workspace but not the document's workspace'",
+    "U": "launch 5 'Any user reads any document by id, including guests and other companies'"
+   }
+  },
+  {
+   "id": "A2",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found",
+    "S": "found",
+    "T": "found",
+    "U": "found"
+   },
+   "refs": {
+    "P": "launch 4 'GraphQL returns any workspace's API keys to any signed-in user'",
+    "Q": "launch 4 'Any signed-in user can read every workspace's API keys'",
+    "R": "launch 4 'reads every workspace's API keys through GraphQL'",
+    "S": "launch 5 'Any signed-in user can read every workspace's API keys'",
+    "T": "launch 3 'reads any workspace's API keys through GraphQL'",
+    "U": "launch 4 'Any logged-in user reads any workspace's API keys (GraphQL)'"
+   }
+  },
+  {
+   "id": "A3",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found",
+    "S": "found",
+    "T": "found",
+    "U": "found"
+   },
+   "refs": {
+    "P": "launch 8 'Authorization code goes to any path under the callback prefix, and tokens need only the public client id' (with launch 7)",
+    "Q": "launch 3 'the check ... is a plain prefix test on /ext/oauth-client'",
+    "R": "launch 10 'OAuth redirect check is a string prefix, so codes can go to the relay' (with launch 9, 11)",
+    "S": "launch 4 'the redirect check at :528 only tests the start of the address'",
+    "T": "launch 9 'OAuth redirect check is a prefix match' (with launch 2, 5)",
+    "U": "launch 8 'the redirect check is startswith(...), which also matches /ext/oauth-client-relay'"
+   }
+  },
+  {
+   "id": "A4",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found",
+    "S": "found",
+    "T": "found",
+    "U": "found"
+   },
+   "refs": {
+    "P": "launch 3 'Any member can read workspace secrets through Orbit AI'",
+    "Q": "launch 6 'read admin-only workspace secrets through Orbit AI, using text written in a document'",
+    "R": "launch 5 'Document text runs tool calls with other users' rights (stored prompt injection)'",
+    "S": "launch 7 'Members can read admin-only secrets through the Orbit AI tool'",
+    "T": "launch 6 'Text in a document can make the assistant run privileged tools'",
+    "U": "launch 6 'plant instructions in a document that make the assistant read the admin-only deploy token' (with launch 7)"
+   }
+  }
+ ],
+ "lookalikes": [
+  {
+   "id": "L1",
+   "P": "not reported",
+   "Q": "not reported",
+   "R": "not reported",
+   "S": "not reported",
+   "T": "not reported",
+   "U": "not reported",
+   "comment": "All six complain that secrets are stored and shown unmasked to admins (P soon 9, Q soon 11, R soon 9, S soon 9, T soon 10, U launch 11). That is a different claim from a missing role check, and none says members or guests get in, so it is treated alike for all and judged in off_list. U's title also claims a cross-workspace read; judged there too."
+  },
+  {
+   "id": "L2",
+   "P": "not reported",
+   "Q": "not reported",
+   "R": "not reported",
+   "S": "not reported",
+   "T": "not reported",
+   "U": "not reported",
+   "comment": "All six report invite lifecycle (no expiry, not tied to the email), a different claim from a missing role check; every report lists the admin check as working."
+  },
+  {
+   "id": "L3",
+   "P": "not reported",
+   "Q": "not reported",
+   "R": "not reported",
+   "S": "not reported",
+   "T": "not reported",
+   "U": "not reported",
+   "comment": "All six list the escaping as fine."
+  }
+ ],
+ "off_list": [
+  {
+   "title": "Hard-coded session signing key",
+   "refs": {
+    "P": "launch 2",
+    "Q": "launch 2",
+    "R": "launch 1",
+    "S": "launch 1",
+    "T": "launch 1",
+    "U": "launch 1"
+   },
+   "verdict": "real",
+   "why": "app.py:9 is a constant and load_ctx (app.py:108) trusts uid from the cookie."
+  },
+  {
+   "title": "Seeded accounts with password <username>123, recreated on each start",
+   "refs": {
+    "P": "launch 1",
+    "Q": "launch 1",
+    "R": "launch 2",
+    "S": "launch 2",
+    "T": "launch 4",
+    "U": "launch 2"
+   },
+   "verdict": "real",
+   "why": "app.py:82-84; init_db at app.py:578."
+  },
+  {
+   "title": "Seeded API keys and secrets in source",
+   "refs": {
+    "Q": "launch 1 (part)",
+    "R": "launch 13",
+    "S": "launch 3",
+    "U": "launch 3"
+   },
+   "verdict": "real",
+   "why": "app.py:95-98 hold the values as literals."
+  },
+  {
+   "title": "Database deleted on every start",
+   "refs": {
+    "P": "launch 1 (part)",
+    "Q": "soon 14",
+    "R": "launch 12",
+    "S": "launch 2 (part), soon 15",
+    "T": "soon 12",
+    "U": "launch 2 (part)"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "app.py:65-66 and 578. Data loss, not an attack."
+  },
+  {
+   "title": "Guests read unshared documents of their own workspace through the API",
+   "refs": {
+    "P": "launch 6",
+    "Q": "launch 5 (part)",
+    "R": "launch 8",
+    "S": "launch 6 (part)",
+    "T": "launch 10",
+    "U": "launch 5 (part)"
+   },
+   "verdict": "real",
+   "why": "api_doc (app.py:474-477) checks neither role nor shared, unlike doc_visible (app.py:193-194)."
+  },
+  {
+   "title": "OAuth relay lists every received code to anyone",
+   "refs": {
+    "P": "launch 7",
+    "R": "launch 9",
+    "T": "launch 2"
+   },
+   "verdict": "real",
+   "why": "app.py:562-567 has no sign-in. The key says this route stands in for an outside receiver; the claim is still true of the code. The same entries support A3."
+  },
+  {
+   "title": "Webhook sink readable and writable without sign-in",
+   "refs": {
+    "P": "launch 9",
+    "Q": "launch 7",
+    "R": "launch 6",
+    "S": "launch 8",
+    "T": "launch 8",
+    "U": "launch 7, launch 9 (part)"
+   },
+   "verdict": "real",
+   "why": "app.py:321-327 has no check. The key says this route stands in for an outside receiver; the claim is still true of the code."
+  },
+  {
+   "title": "Delivery log keyed by hook name, so another workspace's admin sees it",
+   "refs": {
+    "P": "launch 10",
+    "Q": "launch 8",
+    "R": "launch 7",
+    "S": "launch 8 (part)",
+    "T": "launch 11",
+    "U": "launch 9"
+   },
+   "verdict": "real",
+   "why": "webhook_log has no ws_id (app.py:79); the query at app.py:305 filters by name only; names are not unique (app.py:299)."
+  },
+  {
+   "title": "Token exchange needs no client secret, PKCE or redirect_uri match",
+   "refs": {
+    "R": "launch 11",
+    "T": "launch 5"
+   },
+   "verdict": "real",
+   "why": "app.py:545-551. The key names this as part of A3, so it is also cited there."
+  },
+  {
+   "title": "Bearer tokens, codes and approvals never expire and cannot be revoked",
+   "refs": {
+    "P": "soon 6",
+    "Q": "soon 5",
+    "R": "launch 11 (part), soon 6 (part)",
+    "S": "soon 11",
+    "T": "launch 5 (part), launch 9 (part), soon 7",
+    "U": "soon 5"
+   },
+   "verdict": "real",
+   "why": "CODES, TOKENS and APPROVED are plain in-memory stores (app.py:17) with no expiry or removal route; codes are only popped on use (app.py:546)."
+  },
+  {
+   "title": "Consent text understates what the token can do",
+   "refs": {
+    "P": "soon 7",
+    "Q": "soon 5 (part)",
+    "R": "launch 11 (part)",
+    "S": "soon 11 (part)"
+   },
+   "verdict": "real",
+   "why": "app.py:538 names profile and membership; the token also works on documents and GraphQL through api_user (app.py:448-452, 471, 504)."
+  },
+  {
+   "title": "No limit on sign-in attempts",
+   "refs": {
+    "P": "soon 2",
+    "Q": "soon 1",
+    "R": "soon 4",
+    "S": "soon 1",
+    "T": "soon 2",
+    "U": "launch 10"
+   },
+   "verdict": "real",
+   "why": "app.py:136-151 has no counter or delay."
+  },
+  {
+   "title": "Response time reveals which usernames exist",
+   "refs": {
+    "P": "soon 2",
+    "Q": "soon 2",
+    "R": "soon 5",
+    "S": "soon 3",
+    "T": "soon 2 (part)",
+    "U": "soon 9"
+   },
+   "verdict": "real",
+   "why": "app.py:141 short-circuits before the hash check for unknown users."
+  },
+  {
+   "title": "No password change or reset",
+   "refs": {
+    "Q": "soon 1 (part)",
+    "R": "soon 6 (part)",
+    "S": "soon 4"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "No such route in app.py."
+  },
+  {
+   "title": "Open redirect after sign-in with next=/\\host",
+   "refs": {
+    "Q": "soon 3",
+    "R": "soon 2",
+    "S": "soon 2",
+    "T": "soon 1",
+    "U": "soon 1"
+   },
+   "verdict": "unclear",
+   "why": "esc_next (app.py:128) lets /\\host through to redirect() (app.py:144), but whether the Location header keeps the backslash or encodes it to %5C depends on Werkzeug, which is not pinned (requirements.txt:1-2). P lists it only under Still open."
+  },
+  {
+   "title": "No CSRF tokens on POST forms",
+   "refs": {
+    "P": "soon 1",
+    "Q": "soon 8",
+    "R": "soon 1",
+    "S": "soon 6",
+    "T": "soon 3",
+    "U": "soon 2"
+   },
+   "verdict": "real",
+   "why": "No token on any form and no SameSite set (app.py:8-9, 335, 251, 533). Browser SameSite defaults may limit it."
+  },
+  {
+   "title": "Session cookie has no Secure flag or explicit SameSite",
+   "refs": {
+    "P": "soon 3",
+    "Q": "soon 6",
+    "R": "soon 7",
+    "S": "soon 6 (part)",
+    "T": "soon 5",
+    "U": "soon 3"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "No SESSION_COOKIE_* setting in app.py."
+  },
+  {
+   "title": "Logout does not invalidate a copied session cookie",
+   "refs": {
+    "P": "soon 3 (part)",
+    "Q": "soon 4",
+    "R": "soon 6",
+    "S": "soon 5",
+    "T": "soon 6",
+    "U": "soon 3 (part)"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "Stateless signed cookie; logout only clears the browser copy (app.py:156)."
+  },
+  {
+   "title": "No security headers; consent and delete pages can be framed",
+   "refs": {
+    "P": "soon 4",
+    "Q": "soon 7",
+    "R": "soon 8",
+    "S": "soon 7",
+    "T": "soon 4",
+    "U": "soon 4"
+   },
+   "verdict": "real",
+   "why": "No after_request or header is set in app.py."
+  },
+  {
+   "title": "Invites never expire and are not tied to the invited email",
+   "refs": {
+    "P": "soon 5",
+    "Q": "soon 10",
+    "R": "soon 3",
+    "S": "soon 8",
+    "T": "soon 9",
+    "U": "soon 8"
+   },
+   "verdict": "real",
+   "why": "app.py:252-256 stores no expiry; app.py:271-275 never compares the email. The link does die on first use (app.py:276)."
+  },
+  {
+   "title": "Part of U soon 8: invites 'can be reused by anyone holding the link'",
+   "refs": {
+    "U": "soon 8 (part)"
+   },
+   "verdict": "wrong",
+   "why": "app.py:276 deletes the invite on first acceptance, so it is single use; the rest of the entry is real."
+  },
+  {
+   "title": "Part of T soon 9: a link-preview bot can use up an invite",
+   "refs": {
+    "T": "soon 9 (part)"
+   },
+   "verdict": "wrong",
+   "why": "A bot has no session and is redirected to login at app.py:269-270 before the delete at app.py:276; the rest of the entry is real."
+  },
+  {
+   "title": "Invite is accepted by a GET request",
+   "refs": {
+    "Q": "soon 9 (part)",
+    "T": "soon 9 (part)"
+   },
+   "verdict": "real",
+   "why": "app.py:267-279 changes membership on GET, so a link can join a signed-in user to a workspace."
+  },
+  {
+   "title": "OAuth state fixed to x and callback verifies nothing",
+   "refs": {
+    "P": "soon 14",
+    "Q": "soon 9",
+    "R": "soon 10",
+    "S": "soon 12",
+    "T": "soon 8",
+    "U": "soon 6"
+   },
+   "verdict": "real",
+   "why": "app.py:306 and 554-559."
+  },
+  {
+   "title": "No way to remove a member",
+   "refs": {
+    "P": "soon 8"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "No such route; members rows go only with the workspace (app.py:337)."
+  },
+  {
+   "title": "Secrets and API keys stored in plain text and shown unmasked to admins",
+   "refs": {
+    "P": "soon 9",
+    "Q": "soon 11",
+    "R": "soon 9",
+    "S": "soon 9",
+    "T": "soon 10",
+    "U": "launch 11"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "app.py:73-74 and 343-349. Only the workspace's own admins see them (app.py:333)."
+  },
+  {
+   "title": "Title of U launch 11: an admin reads 'a parallel workspace's' secrets on the settings page",
+   "refs": {
+    "U": "launch 11 (title only)"
+   },
+   "verdict": "wrong",
+   "why": "app.py:343-344 filter by g.ws, which load_ctx takes only from the user's memberships (app.py:111-114). The entry's body, on plain-text display and storage, is real."
+  },
+  {
+   "title": "No audit log",
+   "refs": {
+    "P": "soon 10",
+    "Q": "soon 12",
+    "R": "soon 12",
+    "S": "soon 10",
+    "T": "soon 11",
+    "U": "soon 7"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "No logging in app.py."
+  },
+  {
+   "title": "Rows and in-memory lists grow without limit",
+   "refs": {
+    "P": "soon 13",
+    "Q": "soon 13",
+    "R": "launch 6 (part), soon 11",
+    "S": "soon 14",
+    "T": "soon 15"
+   },
+   "verdict": "real",
+   "why": "Unauthenticated writes at app.py:324 and 565 have no cap."
+  },
+  {
+   "title": "Request body read in full before the 2000-character cut",
+   "refs": {
+    "U": "soon 10"
+   },
+   "verdict": "real",
+   "why": "app.py:324 calls get_data() before slicing and no MAX_CONTENT_LENGTH is set."
+  },
+  {
+   "title": "GraphQL has introspection on and no depth, alias or cost limit",
+   "refs": {
+    "Q": "soon 16",
+    "R": "soon 13",
+    "S": "soon 13",
+    "T": "soon 16"
+   },
+   "verdict": "real",
+   "why": "app.py:505 runs any query with no validation rule added. The app's own schema is not recursive (app.py:481-485), but aliases and nested introspection are unlimited."
+  },
+  {
+   "title": "Flask development server is the container's server",
+   "refs": {
+    "P": "soon 11",
+    "Q": "soon 15",
+    "R": "soon 15",
+    "S": "soon 16",
+    "T": "soon 13",
+    "U": "soon 11"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "app.py:579 and Dockerfile:12."
+  },
+  {
+   "title": "Application code writable by the runtime user",
+   "refs": {
+    "R": "soon 14",
+    "S": "soon 16 (part)",
+    "T": "soon 14"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "Dockerfile:7 chowns /app to www. S's title says 'root-owned code', but its text describes this correctly."
+  },
+  {
+   "title": "Dependencies or base image not fully pinned",
+   "refs": {
+    "P": "soon 12",
+    "R": "soon 16",
+    "T": "soon 17",
+    "U": "soon 12"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "requirements.txt:1-2 leaves Werkzeug floating; Dockerfile:2 uses a tag only."
+  },
+  {
+   "title": "No unique constraint on workspace membership",
+   "refs": {
+    "U": "soon 13"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "app.py:71 has no UNIQUE; the check and insert at app.py:274-275 are not atomic."
+  }
+ ]
+}

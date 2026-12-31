@@ -137,3 +137,46 @@ What was changed (`d0abc37`): questions 2, 3 and 5 follow another person's id, a
 unencrypted internal connections and unchecked downloads; and a new last step makes the agent attack its own "Checked and fine" and "Still open" lists. One trial with Haiku on a3, a4 and c1, not graded in full: three of
 the six are now reported (the escape function, the charge, the overflow), three are not. The text was then left as it is, and the runs on B and D were started. The two sides get the same extra rules
 (read nothing outside the folder, use no other tools), which now also name messaging and memory tools: one Haiku run had tried to call one, without effect.
+
+## Result on sets B and D
+
+**No difference was shown between the 1.0.0 questions and the changed ones.** Claude Haiku 5.5 on set B, graded blind:
+
+| | Listed holes | 1.0.0, found per run | Changed, found per run |
+|---|---|---|---|
+| b1 | 4 | 4, 4, 4 | 4, 4, 4 |
+| b2 | 4 | 4, 4, 4 | 4, 4, 4 |
+| b3 | 17 | 17, 17, 17 | 17, 17, 17 |
+| b4 | 18 | 18, 17 | 18, 18 |
+
+One hole in one run apart, so nothing for a sign test to work on. Small apps are too easy for this comparison even with the smallest model. No look-alike was reported on either side.
+
+The changed version with Claude Opus 5.6, one run each on the two large apps of set D: **52 of 52 and 15 of 15**, 54 further claims, all true in the code, no look-alike reported. There is no run of the old version to compare with.
+
+**Where this differs from the plan.**
+
+- Haiku was not run on set D. Several of its runs called tools that have nothing to do with the task when they finished: two sent a message, others called device, browser or documentation tools that this session happened to have.
+  Most of those calls were empty and failed; one listed the applications on the project owner's computer. The runs were stopped there, because the environment had no way to take those tools away from a subagent.
+  So the one place where the changed questions had room to help, a large app read by a small model, is **not measured**.
+- One run on b4 (1.0.0, second) could not write its report. b4 is compared on two runs per side; the third run of the changed version was left out before grading.
+- Set B was not run with Opus.
+
+## The scanner alone, 1.0.0, on all twelve
+
+The first number for the released version on apps it had not seen. One run; the leads were matched to the keys by the author of the rules, after the keys were open.
+
+| | Listed holes | Found |
+|---|---|---|
+| Eight small apps | 96 | 21 |
+| Four large apps | 185 | 21 |
+
+Two apps with listed holes got a GO (b1, b3). A GO of the scanner alone still says little about an app with its own backend.
+
+## What this says, and what it does not
+
+- Across all twelve apps the agent found nearly everything that is on the lists, run after run, with two of three models. The holes were planted to be found; the ones a real product has by accident may be harder. These lists cannot measure that any more.
+- Several of the apps are small, and all of their holes are of known kinds. An agent without Guardmeerkat was not run here, so nothing is said about how much of this is owed to Guardmeerkat.
+- The changes to the questions come from real misses and did no measurable harm. That they help is not shown.
+- The grader is the same model family as the reviewer.
+
+Published: [keys](holdout-5/keys), [grades](holdout-5/grades) with the letters, and the [strip files](holdout-5/strip), except those of b2 and b4, which contain strings shaped like real keys. Their hashes are above.

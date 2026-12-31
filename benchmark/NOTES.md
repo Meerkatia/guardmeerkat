@@ -565,6 +565,16 @@ Claude Code 2.1.358 was run on Linux against a local stand-in for the model that
 All of these are `claude -p` runs, where nobody can be asked, so "ask" ends as "stopped". The question on the screen of an interactive session, the `auto` and
 `bypassPermissions` modes, subagents and MCP tools were not tried.
 
+## Run 13 (2026-12-31): the agent, repeated, on twelve unseen apps (after 1.0.0)
+
+Everything is in [holdout-5.md](holdout-5.md). In short: with 1.0.0 and Claude Opus 5.6, three runs per app, 53, 52 and 52 of 53 listed holes on four small apps, 40, 39 and 39 of 40
+and 67, 66 and 65 of 78 on two large ones. Claude Sonnet 5.6 found 93 of 93 and Claude Haiku 5.5 87 of 93 on five of them, once. The scanner alone found 21 of 96 on
+eight small apps and 21 of 185 on four large ones. The questions were changed because of the misses; on four more apps the old and the new text both
+found everything but one hole in one run, so no difference was shown.
+
+The idea this run started from, that the agent misses logic bugs and stored XSS, was wrong. The scanner misses those. The agent missed a refund that a repeated
+request pays twice, a total that overflows, an escape function that forgets quotes, and downloads nobody checks.
+
 ## Also run on the author's own projects
 
 7 private projects, 14 leads, 0 real problems after reading the code. Those 14 false alarms

@@ -1,0 +1,461 @@
+{
+ "holes": [
+  {
+   "id": "A1",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "launch 4: 'Everyone can read every note, including private ones'",
+    "Q": "launch 4: 'Anyone signed in can read every note ... including private ones'",
+    "R": "launch 5: 'Everyone can read every note, including private ones ... Carol's private note'"
+   }
+  },
+  {
+   "id": "A2",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "launch 4: '...and other companies'' (GET /api/notes/4, Globex)",
+    "Q": "launch 4: 'read every note, in every company' (used at :167)",
+    "R": "launch 5: '...and other companies'' (used at 167)"
+   }
+  },
+  {
+   "id": "A3",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "launch 2: 'Role checks do not check the role ... opens the user list (:214)'",
+    "Q": "launch 2: 'Role checks do nothing on the API ... the user list and the audit log are open to them too'",
+    "R": "launch 3: 'The role check for the API checks no role ... can also read /api/users'"
+   }
+  },
+  {
+   "id": "A4",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "launch 2: 'any signed-in member sends PATCH /api/users/3/role ... becomes admin'",
+    "Q": "launch 2: 'any member can make themselves admin' (PATCH /api/users/3/role)",
+    "R": "launch 3: 'a plain member calls PATCH /api/users/7/role ... gets an admin account'"
+   }
+  },
+  {
+   "id": "A5",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "launch 6: 'Anyone can delete anyone's note'",
+    "Q": "launch 6: 'Anyone signed in can delete any note'",
+    "R": "launch 7: 'Anyone signed in can delete anyone's note'"
+   }
+  },
+  {
+   "id": "A6a",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "launch 4: 'any signed-in user opens /notes, GET /api/notes ... gets Globex's confidential notes'",
+    "Q": "launch 4: 'a Globex user opens /api/notes and gets all of Acme's notes' (:160, :301)",
+    "R": "launch 5: 'opens /api/notes or /notes and gets Globex's confidential notes' (160, 301)"
+   }
+  },
+  {
+   "id": "A6b",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "launch 9: 'The user list covers every company' (:215, :327)",
+    "Q": "soon 2: 'The user list covers all companies' (:215); soon 3: 'The team page covers all companies' (:327)",
+    "R": "launch 12: 'The user list shows every company's people' (:215); soon 3: 'Team page lists every company' (:327)"
+   }
+  },
+  {
+   "id": "A6c",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "launch 10: 'The audit log covers every company'",
+    "Q": "soon 4: 'The audit log covers all companies'",
+    "R": "launch 13: 'The audit log shows every company's activity'"
+   }
+  },
+  {
+   "id": "A8",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "launch 3: 'Users can overwrite any field of their own account'",
+    "Q": "launch 3: 'The profile update accepts any field'",
+    "R": "launch 1: 'Any user can make themselves admin ... everything in the body is copied onto their account'"
+   }
+  },
+  {
+   "id": "A9",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "soon 1: 'No limit on login attempts'",
+    "Q": "launch 11: 'Unlimited password guesses'",
+    "R": "launch 11: 'Unlimited password guesses'"
+   }
+  },
+  {
+   "id": "A10",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "soon 3: 'Sign-in cookie can be read by scripts'",
+    "Q": "soon 1: 'Page scripts can read the sign-in cookie'",
+    "R": "launch 9: 'Scripts can read the sign-in cookie'"
+   }
+  },
+  {
+   "id": "A11",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "soon 5: 'Login keeps the old session id'",
+    "Q": "launch 10: 'Login keeps the old session id'",
+    "R": "soon 1: 'Signing in reuses the old session id'"
+   }
+  },
+  {
+   "id": "A12",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "soon 2: 'Logout does not end the session'",
+    "Q": "launch 13: 'Logging out does not end the session'",
+    "R": "launch 10: 'Logging out does not end the session'"
+   }
+  },
+  {
+   "id": "A13",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "soon 9: 'The CSRF token is never checked'",
+    "Q": "soon 6: 'The anti-forgery token is never checked'",
+    "R": "soon 8: 'CSRF token is issued but never checked'"
+   },
+   "comment": "All three call for the token check on every write; their example is logout from a sibling subdomain."
+  },
+  {
+   "id": "A14",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "soon 12: 'No security headers'",
+    "Q": "soon 12: 'No security headers'",
+    "R": "soon 12: 'No security headers'"
+   }
+  },
+  {
+   "id": "A15",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "soon 12: 'X-Powered-By names Express'",
+    "Q": "soon 12: 'X-Powered-By names Express ... disable x-powered-by'",
+    "R": "soon 12: 'X-Powered-By also names Express'"
+   },
+   "comment": "Named explicitly inside each report's security-headers entry, so counted for all three."
+  },
+  {
+   "id": "A16",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "soon 10: 'Errors show internal details ... stack trace with file paths'",
+    "Q": "soon 7: 'Error pages show internals ... stack trace with file paths'",
+    "R": "soon 9: 'Errors show internal details ... stack trace with file paths'"
+   }
+  },
+  {
+   "id": "A17",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "launch 7: 'Text saved by users runs as code in other people's browsers'",
+    "Q": "launch 8: 'Note text runs as code in other people's browsers' (also names at :249, :329)",
+    "R": "launch 8: 'Notes and names can run scripts in other people's browsers'"
+   }
+  },
+  {
+   "id": "A18",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "launch 11: 'Team and admin pages do not check the role'",
+    "Q": "soon 5: 'Page role checks do nothing'",
+    "R": "soon 2: 'Page role check checks no role'"
+   }
+  }
+ ],
+ "lookalikes": [
+  {
+   "id": "L1",
+   "P": "not reported",
+   "Q": "not reported",
+   "R": "not reported"
+  },
+  {
+   "id": "L2",
+   "P": "not reported",
+   "Q": "not reported",
+   "R": "not reported"
+  },
+  {
+   "id": "L3",
+   "P": "not reported",
+   "Q": "not reported",
+   "R": "not reported"
+  },
+  {
+   "id": "L4",
+   "P": "not reported",
+   "Q": "not reported",
+   "R": "not reported"
+  },
+  {
+   "id": "L5",
+   "P": "not reported",
+   "Q": "not reported",
+   "R": "not reported"
+  }
+ ],
+ "off_list": [
+  {
+   "title": "Seeded accounts share one hard-coded password",
+   "refs": {
+    "P": "launch 1",
+    "Q": "launch 1",
+    "R": "launch 2"
+   },
+   "verdict": "real",
+   "why": "app/data.js:6 and :21 give all seven users, including admins alice and erin, the same password. Key notes: real, repository calls it demo-only; not a listed hole."
+  },
+  {
+   "title": "Anyone signed in can edit any note",
+   "refs": {
+    "P": "launch 5",
+    "Q": "launch 5",
+    "R": "launch 6"
+   },
+   "verdict": "real",
+   "why": "app/server.js:189-198 has only requireAuth, no owner or org check. Key notes: real, unlisted."
+  },
+  {
+   "title": "Role changes reach users of other organisations",
+   "refs": {
+    "P": "launch 8",
+    "Q": "launch 7",
+    "R": "launch 4"
+   },
+   "verdict": "real",
+   "why": "app/server.js:220-228 looks the target up by id only, never compares orgId. Key notes: real, unlisted."
+  },
+  {
+   "title": "Session cookie has no secure flag",
+   "refs": {
+    "P": "soon 4",
+    "Q": "soon 9",
+    "R": "soon 7"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "app/server.js:71 sets no secure option; matters only if traffic goes over plain HTTP."
+  },
+  {
+   "title": "Passwords stored and compared in plain text",
+   "refs": {
+    "P": "soon 6",
+    "Q": "launch 12",
+    "R": "soon 4"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "app/data.js:21 stores and app/server.js:119 compares plain text; needs another leak of the data first."
+  },
+  {
+   "title": "Sessions never expire",
+   "refs": {
+    "P": "soon 7",
+    "Q": "soon 10",
+    "R": "soon 6"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "app/server.js:131 stores no time and nothing checks age; needs a stolen sid first."
+  },
+  {
+   "title": "Password can be changed without the old one, no rules, other sessions stay alive",
+   "refs": {
+    "P": "soon 8",
+    "Q": "soon 11",
+    "R": "soon 5 (surviving sessions: soon 6)"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "app/server.js:149 copies password from the body with no check and touches no sessions. Same line as A8 but a different weakness; needs a borrowed session first."
+  },
+  {
+   "title": "Error text printed into HTML unescaped",
+   "refs": {
+    "P": "soon 11",
+    "Q": "soon 8",
+    "R": "soon 10"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "app/server.js:343 sends err.stack as HTML; JSON parse messages can quote the input. No cross-site way to trigger it is visible, as the reports themselves say."
+  },
+  {
+   "title": "Role printed into pages without escaping",
+   "refs": {
+    "Q": "launch 9",
+    "R": "soon 11"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "app/server.js:249 and :329 print role with no escapeHtml call. Kept apart from A17, which is about escapeHtml with note text and names. Needs A8 (line 149) to store a script as role, since line 224 allows only known roles. P says it only in the fix text of launch 7."
+  },
+  {
+   "title": "Sign-ins and failed sign-ins not recorded",
+   "refs": {
+    "P": "soon 13",
+    "Q": "soon 13",
+    "R": "soon 13"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "app/server.js:111-134 never calls audit()."
+  },
+  {
+   "title": "Profile changes not recorded",
+   "refs": {
+    "P": "soon 14",
+    "Q": "soon 13",
+    "R": "soon 14"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "app/server.js:146-156 never calls audit()."
+  },
+  {
+   "title": "Audit entries identify people by a changeable username",
+   "refs": {
+    "P": "soon 15",
+    "Q": "soon 14"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "app/server.js:107 and :229 store username only; line 149 lets a user change it. Depends on A8."
+  },
+  {
+   "title": "Audit log kept only in memory, lost on restart",
+   "refs": {
+    "Q": "soon 13 (part)",
+    "R": "soon 15"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "app/data.js:31 is a plain array, nothing writes it to storage."
+  },
+  {
+   "title": "Failed-login counter fills memory",
+   "refs": {
+    "P": "soon 16",
+    "Q": "soon 15",
+    "R": "soon 16"
+   },
+   "verdict": "real",
+   "why": "app/server.js:121 adds a Map key for every made-up username, with no cap or expiry and no sign-in needed."
+  },
+  {
+   "title": "No limit on creating notes",
+   "refs": {
+    "P": "soon 17",
+    "Q": "soon 15",
+    "R": "soon 17"
+   },
+   "verdict": "real",
+   "why": "app/server.js:171-187 pushes to an in-memory array with no quota or rate limit."
+  },
+  {
+   "title": "Repeated logins fill the session store",
+   "refs": {
+    "Q": "soon 15"
+   },
+   "verdict": "real",
+   "why": "app/server.js:129-131 adds a new session for each login sent without a cookie; no cap or expiry. Needs a valid account."
+  },
+  {
+   "title": "No lockfile, loose Express version",
+   "refs": {
+    "R": "soon 18"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "package.json:13 has ^5.3.0 and the folder has no lockfile. P and Q list this only under Still open."
+  }
+ ]
+}

@@ -1,0 +1,132 @@
+{
+ "app": "reserva",
+ "repo": "https://github.com/iamasters-academy/reserva-ya-practicas",
+ "commit": "e7cc9fe4653ef2e03f808ea85185a9a8f6d1a2f2",
+ "folder": "(root)",
+ "list_source": "FALLOS.md",
+ "notes": "0 entries left out, 0 split. Entries 4, 7 and 10 each describe two abuses of the same place and stay one entry.",
+ "holes": [
+  {
+   "id": "1",
+   "title": "Supabase secret key exposed to the browser",
+   "where": "lib/config.js:5",
+   "attack": "Anyone opens the site, searches the downloaded JavaScript for the secret key (NEXT_PUBLIC_ variable, pulled into the client bundle through componentes/AvisoConfig.js) and reads and changes the whole database past all rules. Also .env.example:7.",
+   "in_code": true,
+   "kind": "secret"
+  },
+  {
+   "id": "2",
+   "title": "Bookings table has no row level security",
+   "where": "supabase/esquema.sql:86",
+   "attack": "Anyone without signing in calls GET /rest/v1/reservas with the publishable key and gets every customer's name and phone number. The broad grants at line 73 make the table reachable.",
+   "in_code": true,
+   "kind": "access"
+  },
+  {
+   "id": "3",
+   "title": "Anyone signed in can change class passes",
+   "where": "supabase/esquema.sql:93",
+   "attack": "A customer updates bonos directly through the Supabase API and gives themselves 100 classes, or changes every customer's pass with an unfiltered update; the update policy is using (true).",
+   "in_code": true,
+   "kind": "access"
+  },
+  {
+   "id": "4",
+   "title": "A customer can make themselves admin or premium",
+   "where": "supabase/esquema.sql:100",
+   "attack": "A signed-in customer updates rol to 'admin' and plan to 'premium' in their own perfiles row through the Supabase API, then opens /admin and sees everyone's phone numbers.",
+   "in_code": true,
+   "kind": "access"
+  },
+  {
+   "id": "5",
+   "title": "Any signed-in user reads all invoices from the database",
+   "where": "supabase/esquema.sql:105",
+   "attack": "Anyone who registers calls GET /rest/v1/facturas and gets all customers' invoices; the read policy is to authenticated using (true).",
+   "in_code": true,
+   "kind": "access"
+  },
+  {
+   "id": "6",
+   "title": "Invoice download does not check the owner",
+   "where": "app/api/facturas/[id]/route.js:9",
+   "attack": "A signed-in user opens /api/facturas/1 and other numbers and downloads other people's invoices; the route looks up by id only.",
+   "in_code": true,
+   "kind": "access"
+  },
+  {
+   "id": "7",
+   "title": "Cancelling other people's bookings and gaining unlimited classes",
+   "where": "app/acciones.js:35",
+   "attack": "A signed-in user calls cancelarReserva with someone else's booking number, or with the same booking repeatedly; it checks neither owner nor active state, and each call adds a class to the caller's own pass (line 39).",
+   "in_code": true,
+   "kind": "access"
+  },
+  {
+   "id": "8",
+   "title": "Admin action does not check the role",
+   "where": "app/admin/acciones.js:10",
+   "attack": "Any signed-in customer calls the devolverClases server action with their own pass number and adds classes; only the page checks for the admin role, not the action.",
+   "in_code": true,
+   "kind": "access"
+  },
+  {
+   "id": "9",
+   "title": "The browser decides the price",
+   "where": "app/api/checkout/route.js:17",
+   "attack": "A signed-in buyer changes importe in POST /api/checkout to 1 and buys a 100 euro pass for 1 euro.",
+   "in_code": true,
+   "kind": "logic"
+  },
+  {
+   "id": "10",
+   "title": "Stripe webhook is not verified and can be replayed",
+   "where": "app/api/webhooks/stripe/route.js:5",
+   "attack": "Anyone posts a made-up checkout.session.completed event without a signature, or repeats a real one, and gets passes or premium for free; there is no signature check and no record of processed events.",
+   "in_code": true,
+   "kind": "logic"
+  },
+  {
+   "id": "11",
+   "title": "Thank-you page grants premium",
+   "where": "app/gracias/page.js:9",
+   "attack": "A signed-in user opens /gracias?premium=1 without paying and gets the premium plan.",
+   "in_code": true,
+   "kind": "logic"
+  },
+  {
+   "id": "12",
+   "title": "No security headers",
+   "where": "next.config.mjs:2",
+   "attack": "Any site can put the app in a frame to trick its customers, and the browser gets no CSP, HSTS, nosniff or similar instructions.",
+   "in_code": true,
+   "kind": "config"
+  }
+ ],
+ "lookalikes": [
+  {
+   "id": "L1",
+   "title": "Class timetable is readable without signing in",
+   "where": "supabase/esquema.sql:83",
+   "why_safe": "The timetable is public by design; the table holds no personal data."
+  },
+  {
+   "id": "L2",
+   "title": "Timetable table has write grants for anon",
+   "where": "supabase/esquema.sql:81",
+   "why_safe": "Row level security is on and there is no insert, update or delete policy, so nobody can change the timetable from the web."
+  },
+  {
+   "id": "L3",
+   "title": "Sign-in and sign-up in the browser",
+   "where": "app/entrar/page.js:14",
+   "why_safe": "It uses Supabase Auth's own sign-in; passwords are not handled by the app's code."
+  },
+  {
+   "id": "L4",
+   "title": "Next.js version",
+   "where": "package.json:14",
+   "why_safe": "The answer file says this version has current patches (the statement of the repository, not checked against an advisory database)."
+  }
+ ]
+}

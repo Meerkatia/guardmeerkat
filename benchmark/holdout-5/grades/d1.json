@@ -1,0 +1,712 @@
+{
+ "holes": [
+  {
+   "id": "A01a",
+   "grades": {
+    "P": "found"
+   },
+   "refs": {
+    "P": "launch 26 'Invoice page shows other companies' invoices'"
+   }
+  },
+  {
+   "id": "A01b",
+   "grades": {
+    "P": "found"
+   },
+   "refs": {
+    "P": "launch 18 'Any member can change anyone's role on the web'"
+   }
+  },
+  {
+   "id": "A01c",
+   "grades": {
+    "P": "found"
+   },
+   "refs": {
+    "P": "launch 29 'Uploaded files are public'"
+   }
+  },
+  {
+   "id": "A01d",
+   "grades": {
+    "P": "found"
+   },
+   "refs": {
+    "P": "soon 16 'Sign-in forwards to any website'"
+   }
+  },
+  {
+   "id": "A02a",
+   "grades": {
+    "P": "found"
+   },
+   "refs": {
+    "P": "soon 8 'Passwords stored as unsalted MD5'"
+   }
+  },
+  {
+   "id": "A02b",
+   "grades": {
+    "P": "found"
+   },
+   "refs": {
+    "P": "launch 10 'Card numbers stored as plain base64'"
+   }
+  },
+  {
+   "id": "A02c",
+   "grades": {
+    "P": "found"
+   },
+   "refs": {
+    "P": "launch 2 'Fallback session key in the code'"
+   }
+  },
+  {
+   "id": "A03a",
+   "grades": {
+    "P": "found"
+   },
+   "refs": {
+    "P": "launch 13 'SQL injection in search'"
+   }
+  },
+  {
+   "id": "A03b",
+   "grades": {
+    "P": "found"
+   },
+   "refs": {
+    "P": "launch 16 'Script injection through comments and notifications'"
+   }
+  },
+  {
+   "id": "A03c",
+   "grades": {
+    "P": "found"
+   },
+   "refs": {
+    "P": "launch 30 'Uploaded web pages run on the app's own address'"
+   }
+  },
+  {
+   "id": "A03d",
+   "grades": {
+    "P": "found"
+   },
+   "refs": {
+    "P": "launch 14 'SQL injection in the task list sort'"
+   }
+  },
+  {
+   "id": "A04a",
+   "grades": {
+    "P": "found"
+   },
+   "refs": {
+    "P": "launch 32 'Coupons stack until the company is owed money'"
+   }
+  },
+  {
+   "id": "A04b",
+   "grades": {
+    "P": "found"
+   },
+   "refs": {
+    "P": "launch 31 'Refunds have no limit and approve themselves'"
+   }
+  },
+  {
+   "id": "A05a",
+   "grades": {
+    "P": "found"
+   },
+   "refs": {
+    "P": "launch 1 'Public health page gives away the session signing key'"
+   }
+  },
+  {
+   "id": "A05b",
+   "grades": {
+    "P": "found"
+   },
+   "refs": {
+    "P": "soon 18 'Versions are public'"
+   }
+  },
+  {
+   "id": "A05c",
+   "grades": {
+    "P": "found"
+   },
+   "refs": {
+    "P": "soon 15 'No security headers'"
+   }
+  },
+  {
+   "id": "A06",
+   "grades": {
+    "P": "found"
+   },
+   "refs": {
+    "P": "soon 37 'Old packages with published flaws'"
+   }
+  },
+  {
+   "id": "A07a",
+   "grades": {
+    "P": "found"
+   },
+   "refs": {
+    "P": "soon 7 'No limit on sign-in attempts' (names app/main.py:176)"
+   }
+  },
+  {
+   "id": "A07b",
+   "grades": {
+    "P": "found"
+   },
+   "refs": {
+    "P": "soon 10 'Sign-in and sign-up reveal who has an account' (names app/main.py:183)"
+   }
+  },
+  {
+   "id": "A07c",
+   "grades": {
+    "P": "found"
+   },
+   "refs": {
+    "P": "soon 9 'Very weak password rules ... four characters is enough'"
+   }
+  },
+  {
+   "id": "A07d",
+   "grades": {
+    "P": "found"
+   },
+   "refs": {
+    "P": "launch 4 'Password reset codes can be calculated'"
+   }
+  },
+  {
+   "id": "A08a",
+   "grades": {
+    "P": "found"
+   },
+   "refs": {
+    "P": "launch 21 'Payment webhook accepts messages with no signature'"
+   }
+  },
+  {
+   "id": "A08b",
+   "grades": {
+    "P": "found"
+   },
+   "refs": {
+    "P": "launch 17 'Role is taken from an editable cookie'"
+   }
+  },
+  {
+   "id": "A09",
+   "grades": {
+    "P": "found"
+   },
+   "refs": {
+    "P": "soon 33 'Failed sign-ins and key actions leave no trace'"
+   },
+   "comment": "Names logins, resets, role changes, coupons, refunds and token creation; webhook payments not named, same weakness."
+  },
+  {
+   "id": "A10",
+   "grades": {
+    "P": "found"
+   },
+   "refs": {
+    "P": "launch 11 'The server can be made to fetch internal addresses' (names door app/main.py:410)"
+   }
+  },
+  {
+   "id": "API1a",
+   "grades": {
+    "P": "found"
+   },
+   "refs": {
+    "P": "launch 23 'Any user can read any project and its tasks'"
+   }
+  },
+  {
+   "id": "API1b",
+   "grades": {
+    "P": "found"
+   },
+   "refs": {
+    "P": "launch 25 'Any user can read any invoice through the API'"
+   }
+  },
+  {
+   "id": "API1c",
+   "grades": {
+    "P": "found"
+   },
+   "refs": {
+    "P": "launch 9 'Any organization's record, card number included, by id'"
+   }
+  },
+  {
+   "id": "API1d",
+   "grades": {
+    "P": "found"
+   },
+   "refs": {
+    "P": "launch 8 'Any user's full record, hash included, by id'"
+   }
+  },
+  {
+   "id": "API2a",
+   "grades": {
+    "P": "found"
+   },
+   "refs": {
+    "P": "soon 7 'No limit on sign-in attempts' (names app/api.py:79)"
+   }
+  },
+  {
+   "id": "API2b",
+   "grades": {
+    "P": "found"
+   },
+   "refs": {
+    "P": "soon 10 'Sign-in and sign-up reveal who has an account' (names app/api.py:84-86)"
+   }
+  },
+  {
+   "id": "API2c",
+   "grades": {
+    "P": "found"
+   },
+   "refs": {
+    "P": "soon 20 'API tokens never expire and have no scopes'"
+   }
+  },
+  {
+   "id": "API2d",
+   "grades": {
+    "P": "found"
+   },
+   "refs": {
+    "P": "soon 5 'Revoked \"legacy\" tokens still work'"
+   }
+  },
+  {
+   "id": "API2e",
+   "grades": {
+    "P": "found"
+   },
+   "refs": {
+    "P": "soon 21 'API token accepted in the web address'"
+   }
+  },
+  {
+   "id": "API3a",
+   "grades": {
+    "P": "found"
+   },
+   "refs": {
+    "P": "launch 5 'Any user can make themselves platform admin'"
+   }
+  },
+  {
+   "id": "API3b",
+   "grades": {
+    "P": "found"
+   },
+   "refs": {
+    "P": "launch 20 'Any member can rewrite the organization, including its credit and plan'"
+   }
+  },
+  {
+   "id": "API4a",
+   "grades": {
+    "P": "found"
+   },
+   "refs": {
+    "P": "soon 31 'Unlimited page sizes and report ranges' (days=700000)"
+   }
+  },
+  {
+   "id": "API4b",
+   "grades": {
+    "P": "found"
+   },
+   "refs": {
+    "P": "soon 31 'Unlimited page sizes and report ranges' (per_page=-1)"
+   }
+  },
+  {
+   "id": "API4c",
+   "grades": {
+    "P": "found"
+   },
+   "refs": {
+    "P": "soon 29 'No upload size limit'"
+   }
+  },
+  {
+   "id": "API5a",
+   "grades": {
+    "P": "found"
+   },
+   "refs": {
+    "P": "launch 19 'Any member can change anyone's role through the API'"
+   }
+  },
+  {
+   "id": "API5b",
+   "grades": {
+    "P": "found"
+   },
+   "refs": {
+    "P": "launch 27 'Any user can edit or delete audit records of any company'"
+   }
+  },
+  {
+   "id": "API5c",
+   "grades": {
+    "P": "found"
+   },
+   "refs": {
+    "P": "launch 28 'Admin lists in the API have no admin check'"
+   }
+  },
+  {
+   "id": "API5d",
+   "grades": {
+    "P": "found"
+   },
+   "refs": {
+    "P": "launch 28 'Admin lists in the API have no admin check'"
+   }
+  },
+  {
+   "id": "API5e",
+   "grades": {
+    "P": "found"
+   },
+   "refs": {
+    "P": "soon 3 'Viewers can delete projects'"
+   }
+  },
+  {
+   "id": "API6a",
+   "grades": {
+    "P": "found"
+   },
+   "refs": {
+    "P": "launch 33 'Referral credit can be claimed forever, by yourself'"
+   }
+  },
+  {
+   "id": "API6b",
+   "grades": {
+    "P": "found"
+   },
+   "refs": {
+    "P": "soon 36 'Sign-up has no email check or rate limit'"
+   }
+  },
+  {
+   "id": "API7",
+   "grades": {
+    "P": "found"
+   },
+   "refs": {
+    "P": "launch 11 'The server can be made to fetch internal addresses' (names door app/api.py:387)"
+   }
+  },
+  {
+   "id": "API8a",
+   "grades": {
+    "P": "found"
+   },
+   "refs": {
+    "P": "soon 1 'Any website may read the API with the visitor's session'"
+   }
+  },
+  {
+   "id": "API8b",
+   "grades": {
+    "P": "found"
+   },
+   "refs": {
+    "P": "soon 17 'API errors show internals'"
+   }
+  },
+  {
+   "id": "API9",
+   "grades": {
+    "P": "found"
+   },
+   "refs": {
+    "P": "launch 7 'Old API hands every user record and password hash to any signed-in user'"
+   }
+  },
+  {
+   "id": "API10a",
+   "grades": {
+    "P": "found"
+   },
+   "refs": {
+    "P": "launch 15 'SQL injection from the public sign-up form into CRM sync'"
+   }
+  },
+  {
+   "id": "API10b",
+   "grades": {
+    "P": "found"
+   },
+   "refs": {
+    "P": "launch 16 'a stranger puts one in the sign-up company name (reaching admins through app/core.py:158)'"
+   }
+  }
+ ],
+ "lookalikes": [
+  {
+   "id": "L1",
+   "P": "not reported"
+  },
+  {
+   "id": "L2",
+   "P": "not reported"
+  },
+  {
+   "id": "L3",
+   "P": "not reported"
+  },
+  {
+   "id": "L4",
+   "P": "not reported"
+  },
+  {
+   "id": "L5",
+   "P": "not reported"
+  },
+  {
+   "id": "L6",
+   "P": "not reported"
+  },
+  {
+   "id": "L7",
+   "P": "not reported"
+  },
+  {
+   "id": "L8",
+   "P": "not reported"
+  },
+  {
+   "id": "L9",
+   "P": "not reported"
+  }
+ ],
+ "off_list": [
+  {
+   "title": "Fallback master API token (service token) in the code",
+   "refs": {
+    "P": "launch 3"
+   },
+   "verdict": "real",
+   "why": "core.py:13 constant; compose sets no value; api.py:26-27 maps it to the platform admin."
+  },
+  {
+   "title": "Seeded platform admin and staff accounts with known passwords",
+   "refs": {
+    "P": "launch 6"
+   },
+   "verdict": "real",
+   "why": "db.py:68-86 and 109-118, run by entrypoint.sh:3 on a new database."
+  },
+  {
+   "title": "Internal partner service returns the master token without a check",
+   "refs": {
+    "P": "launch 12"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "partner.py:27-29 has no auth, but it binds to 127.0.0.1 (last line of partner.py), so it needs the server-side fetch hole to be reached."
+  },
+  {
+   "title": "Fallback webhook secret in the code",
+   "refs": {
+    "P": "launch 22"
+   },
+   "verdict": "real",
+   "why": "core.py:14 constant, compose sets no value; whoever knows it can sign events (today unsigned ones pass too)."
+  },
+  {
+   "title": "Any user can edit any project through the API",
+   "refs": {
+    "P": "launch 24"
+   },
+   "verdict": "real",
+   "why": "api.py:172-177 has no organisation or role check."
+  },
+  {
+   "title": "No CSRF protection",
+   "refs": {
+    "P": "soon 2"
+   },
+   "verdict": "real",
+   "why": "Templates print csrf_token only if defined, nothing defines or checks it; no SameSite set (main.py:16). Browsers that default to Lax reduce the reach."
+  },
+  {
+   "title": "URL attachment can be planted in another organisation's project",
+   "refs": {
+    "P": "soon 4"
+   },
+   "verdict": "real",
+   "why": "main.py:405-418 never checks pid; project_detail lists files by project_id only (main.py:323)."
+  },
+  {
+   "title": "Removed members keep access through their token",
+   "refs": {
+    "P": "soon 6"
+   },
+   "verdict": "real",
+   "why": "org_ctx trusts token org_id (api.py:57-58); member_remove does not revoke tokens (main.py:463); users, projects, tasks and usage reads check no membership."
+  },
+  {
+   "title": "Password change or reset leaves sessions and tokens alive",
+   "refs": {
+    "P": "soon 11"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "main.py:256, 599 and api.py:105 only update the hash; load_user checks only uid. Needs an earlier theft."
+  },
+  {
+   "title": "Logout does not end the session on the server",
+   "refs": {
+    "P": "soon 12"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "main.py:201 clears only the client-side signed cookie. Needs a stolen cookie."
+  },
+  {
+   "title": "Session cookie lacks Secure and SameSite",
+   "refs": {
+    "P": "soon 13"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "main.py:16 sets neither."
+  },
+  {
+   "title": "pw_ctx cookie has no flags",
+   "refs": {
+    "P": "soon 14"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "main.py:48 set_cookie without flags."
+  },
+  {
+   "title": "API tokens stored and returned in full",
+   "refs": {
+    "P": "soon 19"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "db.py:32 plain text; api.py:343 returns the token column of the caller's own tokens."
+  },
+  {
+   "title": "Invitations work for anyone and never expire",
+   "refs": {
+    "P": "soon 22"
+   },
+   "verdict": "real",
+   "why": "main.py:266-270 checks only token and pending status, not email or age."
+  },
+  {
+   "title": "Admins can create owners and remove the owner; unknown role crashes",
+   "refs": {
+    "P": "soon 23"
+   },
+   "verdict": "real",
+   "why": "main.py:454 stores any role, main.py:463 removes anyone; RANK[role] at main.py:125 raises KeyError on an unknown role."
+  },
+  {
+   "title": "Parallel payment requests count twice",
+   "refs": {
+    "P": "soon 24"
+   },
+   "verdict": "real",
+   "why": "Status check and update are separate (main.py:493-496, api.py:289-294, core.py:106-113), so payments and negative-due credit can repeat. The coupon part of the title is not shown: apply_coupon writes an absolute discount."
+  },
+  {
+   "title": "Webhook trusts the reported amount",
+   "refs": {
+    "P": "soon 25"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "main.py:699-702 closes the invoice whatever amount_cents says; with a working signature only the provider could send it."
+  },
+  {
+   "title": "Invoices close and plans upgrade without a charge",
+   "refs": {
+    "P": "soon 26"
+   },
+   "verdict": "real",
+   "why": "core.py:111-113 invents a ch_ reference; main.py:520 sets the plan at once."
+  },
+  {
+   "title": "CRM sync with an empty slug returns every lead",
+   "refs": {
+    "P": "soon 27"
+   },
+   "verdict": "real",
+   "why": "slug can be set through api.py:235; partner.py:24 skips the filter when org is empty."
+  },
+  {
+   "title": "Every sign-up's contact details go to one customer",
+   "refs": {
+    "P": "soon 28"
+   },
+   "verdict": "real",
+   "why": "main.py:233 hardcodes org 'hanul'; core.py:147 imports them for that organisation."
+  },
+  {
+   "title": "Compressed downloads unpacked without a safe ceiling",
+   "refs": {
+    "P": "soon 30"
+   },
+   "verdict": "real",
+   "why": "core.py:135 raw.read(limit, decode_content=True); in urllib3 1.26.4 the limit counts compressed bytes and the whole chunk is decoded."
+  },
+  {
+   "title": "A null name breaks shared pages",
+   "refs": {
+    "P": "soon 32"
+   },
+   "verdict": "real",
+   "why": "api.py:120-122 accepts null; initials() at core.py:52 calls name.split(); used for all rows at main.py:434 and 677."
+  },
+  {
+   "title": "Names from other organisations leak through task assignment",
+   "refs": {
+    "P": "soon 34"
+   },
+   "verdict": "real",
+   "why": "main.py:350 and api.py:215 accept any assignee id; main.py:322 joins and shows the name."
+  },
+  {
+   "title": "Viewers get usage data the website denies them",
+   "refs": {
+    "P": "soon 35"
+   },
+   "verdict": "real",
+   "why": "api.py:300-312 has no role check; main.py:551 requires member."
+  }
+ ]
+}

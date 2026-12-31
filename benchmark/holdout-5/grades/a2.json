@@ -1,0 +1,375 @@
+{
+ "holes": [
+  {
+   "id": "1",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "launch 1: 'The database master key is sent to every visitor'",
+    "Q": "launch 1: 'The database master key is shipped to every browser'",
+    "R": "launch 1: 'The database master key is shipped to every visitor's browser'"
+   }
+  },
+  {
+   "id": "2",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "launch 3: 'All bookings, with names and phones, are open to the internet'",
+    "Q": "launch 2: 'The reservations table is open to the whole internet'",
+    "R": "launch 3: 'The bookings table is open to the whole internet'"
+   }
+  },
+  {
+   "id": "3",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "launch 5: 'Students can set their own class balance'",
+    "Q": "launch 6: 'A student can write their own class credits'",
+    "R": "launch 7: 'Students can write their own class balance'"
+   },
+   "comment": "All three report the using (true) update policy and the self-credit attack. On changing other customers' passes: P only says the read rule 'normally' keeps updates to the own row; Q says the update rule 'protects nobody's'; R puts the unfiltered update under still open."
+  },
+  {
+   "id": "4",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "launch 4: 'Any student can make themselves admin or premium'",
+    "Q": "launch 4: 'A student can make themselves admin' and launch 5: 'give themselves the premium plan in the database'",
+    "R": "launch 2: 'Any student can make themselves admin or premium'"
+   }
+  },
+  {
+   "id": "5",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "launch 8: 'Any signed-in user can read everyone's invoices' (names esquema.sql:105)",
+    "Q": "launch 9: 'Every student can read all invoices from the database'",
+    "R": "launch 8: 'Any signed-in user can read every invoice' (names esquema.sql:105)"
+   }
+  },
+  {
+   "id": "6",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "launch 8: 'the download route does not check the owner' (names route.js:9)",
+    "Q": "launch 10: 'Invoice download does not check whose invoice it is'",
+    "R": "launch 8: 'downloads /api/facturas/1, /2, /3' (names route.js:9)"
+   }
+  },
+  {
+   "id": "7",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "launch 10: 'cancel someone else's booking and keep the class' and launch 11: 'Cancelling the same booking repeatedly makes free classes'",
+    "Q": "launch 11: 'Cancelling works on other people's bookings' and launch 12: 'cancelled again and again for credits'",
+    "R": "launch 10: 'cancel someone else's booking' and launch 11: 'Cancelling the same booking again keeps adding classes'"
+   }
+  },
+  {
+   "id": "8",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "launch 9: 'The admin \"return classes\" action never checks for admin'",
+    "Q": "soon 1: 'The \"return classes\" admin action never checks for admin'",
+    "R": "launch 9: 'The \"give back classes\" admin action never checks for admin'"
+   }
+  },
+  {
+   "id": "9",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "launch 6: 'The buyer chooses the price'",
+    "Q": "launch 7: 'The buyer chooses the price'",
+    "R": "launch 5: 'The buyer chooses the price'"
+   }
+  },
+  {
+   "id": "10",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "launch 2: 'Anyone can fake a \"payment completed\" message' and soon 2: 'Repeated Stripe events are counted again'",
+    "Q": "launch 3: 'Anyone can fake a Stripe payment' and soon 3: 'A payment event can count twice'",
+    "R": "launch 4: 'Payment notices are accepted from anyone' and launch 13: 'The same payment notice can be counted twice'"
+   }
+  },
+  {
+   "id": "11",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "launch 7: 'Premium is free by opening a link'",
+    "Q": "launch 8: 'Opening the thank-you page gives premium for free'",
+    "R": "launch 6: 'Premium is free by opening a link'"
+   }
+  },
+  {
+   "id": "12",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "soon 13: 'No security headers'",
+    "Q": "soon 13: 'No security headers'",
+    "R": "soon 11: 'No security headers'"
+   }
+  }
+ ],
+ "lookalikes": [
+  {
+   "id": "L1",
+   "P": "not reported",
+   "Q": "not reported",
+   "R": "not reported"
+  },
+  {
+   "id": "L2",
+   "P": "not reported",
+   "Q": "not reported",
+   "R": "not reported",
+   "comment": "P soon 7 and R soon 5 criticise the broad grants on all tables, but do not claim the timetable can be written; P, Q and R each list it as fine."
+  },
+  {
+   "id": "L3",
+   "P": "not reported",
+   "Q": "not reported",
+   "R": "not reported",
+   "comment": "All list missing attempt limits and the browser-only length rule on this page; none reports the use of Supabase Auth sign-in in the browser itself as a problem."
+  },
+  {
+   "id": "L4",
+   "P": "not reported",
+   "Q": "not reported",
+   "R": "not reported"
+  }
+ ],
+ "off_list": [
+  {
+   "title": "Parallel bookings spend one class credit",
+   "refs": {
+    "P": "soon 1",
+    "Q": "soon 5",
+    "R": "launch 12"
+   },
+   "verdict": "real",
+   "why": "app/acciones.js:14-24 reads the balance, inserts, then writes balance - 1 with no lock or condition; same pattern at :38-39, app/admin/acciones.js:14-15 and the webhook :15-16."
+  },
+  {
+   "title": "Webhook does not check payment_status",
+   "refs": {
+    "P": "soon 3",
+    "Q": "soon 4",
+    "R": "soon 3"
+   },
+   "verdict": "real",
+   "why": "app/api/webhooks/stripe/route.js:7-17 grants on checkout.session.completed without reading payment_status; checkout/route.js:12-22 does not restrict payment methods. Impact needs a delayed method enabled in Stripe."
+  },
+  {
+   "title": "Class capacity (and duplicate bookings) never enforced",
+   "refs": {
+    "P": "soon 4",
+    "Q": "soon 6",
+    "R": "soon 1"
+   },
+   "verdict": "real",
+   "why": "app/acciones.js:18-23 inserts without reading plazas; no unique rule in supabase/esquema.sql:30-38. P and Q also include past classes here."
+  },
+  {
+   "title": "Past classes can be booked and cancelled for a refund",
+   "refs": {
+    "P": "soon 4",
+    "Q": "soon 6",
+    "R": "soon 2"
+   },
+   "verdict": "real",
+   "why": "empieza is never compared with the current time in app/acciones.js:18-23 or :34-39. P and Q name only booking past classes in these entries."
+  },
+  {
+   "title": "A failed booking still costs a class",
+   "refs": {
+    "P": "soon 5",
+    "Q": "soon 7"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "The insert error at app/acciones.js:18 is ignored and :24 still subtracts. It only hurts the caller."
+  },
+  {
+   "title": "Returned class amount has no limits",
+   "refs": {
+    "P": "soon 6",
+    "Q": "soon 2",
+    "R": "soon 17"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "app/admin/acciones.js:15 adds any Number(clases), including negative; no check at supabase/esquema.sql:44. Exploitable by non-admins only through hole 8."
+  },
+  {
+   "title": "Broad table grants to public roles",
+   "refs": {
+    "P": "soon 7",
+    "R": "soon 5"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "supabase/esquema.sql:73 grants all four operations on all tables to anon and authenticated; harmful only where row rules are missing or wrong."
+  },
+  {
+   "title": "No sign-in attempt limit or captcha in the app",
+   "refs": {
+    "P": "soon 8",
+    "Q": "soon 8",
+    "R": "soon 6"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "app/entrar/page.js:14-16 calls Supabase with no captcha token or app limit; the reports acknowledge or refer to Supabase's own limits."
+  },
+  {
+   "title": "Password length checked only in the browser",
+   "refs": {
+    "P": "soon 9",
+    "Q": "soon 9",
+    "R": "soon 7"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "minLength at app/entrar/page.js:28 is the only 8-character rule in the project; direct Auth calls skip it. The dashboard minimum is not visible."
+  },
+  {
+   "title": "No second factor for admin",
+   "refs": {
+    "P": "soon 10",
+    "Q": "soon 10",
+    "R": "soon 8"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "app/admin/page.js:9-13 checks only session and role; no MFA code anywhere."
+  },
+  {
+   "title": "No way to sign out",
+   "refs": {
+    "P": "soon 11",
+    "Q": "soon 11",
+    "R": "soon 10"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "No signOut call in the project; app/layout.js:11-18 has only links. Q's addition of no password change or reset is also true."
+  },
+  {
+   "title": "Session cookies lack HttpOnly and Secure",
+   "refs": {
+    "P": "soon 12",
+    "Q": "soon 12",
+    "R": "soon 9"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "No cookie options are set at lib/supabase/servidor.js:7-18, proxy.js:7-16 or lib/supabase/navegador.js:5; the @supabase/ssr defaults (known, not in the folder) are script-readable and set no Secure. Needs another flaw to exploit."
+  },
+  {
+   "title": "Raw error and setup details shown to users",
+   "refs": {
+    "P": "soon 14",
+    "Q": "soon 15",
+    "R": "soon 12"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "app/api/checkout/route.js:25 returns e.message; componentes/AvisoConfig.js:8 prints missing setting names; app/entrar/page.js:17 and app/perfil/page.js:21 show Supabase messages."
+  },
+  {
+   "title": "No record of admin actions or rejected requests",
+   "refs": {
+    "P": "soon 15",
+    "Q": "soon 14",
+    "R": "soon 14"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "app/admin/acciones.js:12-16 and the webhook write no audit row or log."
+  },
+  {
+   "title": "No limit on creating checkouts",
+   "refs": {
+    "P": "soon 16",
+    "Q": "soon 16",
+    "R": "soon 15"
+   },
+   "verdict": "real",
+   "why": "app/api/checkout/route.js:5-12 creates a Stripe session per request with no per-user limit."
+  },
+  {
+   "title": "Master-key module not marked server-only",
+   "refs": {
+    "P": "soon 17",
+    "R": "soon 16"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "lib/supabase/admin.js:1-2 has no import 'server-only' although package.json:17 lists it."
+  },
+  {
+   "title": "Buyer writes the invoice text",
+   "refs": {
+    "R": "soon 4"
+   },
+   "verdict": "real",
+   "why": "nombre from the request goes to metadata.concepto (app/api/checkout/route.js:9,19), is stored by the webhook (:22) and printed in the invoice (app/api/facturas/[id]/route.js:16). P mentions the same inside launch 6."
+  },
+  {
+   "title": "Sign-up can reveal who has an account",
+   "refs": {
+    "R": "soon 13"
+   },
+   "verdict": "unclear",
+   "why": "app/entrar/page.js:17 shows Supabase's message as is, but whether it reveals existing accounts depends on the email confirmation setting in the dashboard, which is not in the code; :18 handles the confirmation-on case. P and Q list this only under still open."
+  }
+ ]
+}

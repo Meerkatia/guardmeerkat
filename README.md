@@ -564,8 +564,11 @@ launch-day mistakes were found", not "this app is secure".
 - **On its own the scanner still finds few planted holes.** For 1.0.0 it was run once on 11 more vulnerable apps,
   frozen before their answers were read: 10 of 56 listed holes on six small products (0.9.0: 5), and 12 of 145 on
   five scanner fixtures and training labs (0.9.0: 8). What it missed was then used to write rules, so the released
-  version finds more on those apps, and there is no unseen number for it yet ([method and every number](benchmark/holdout-4.md)).
-  The agent numbers above are from 0.8, with one run per app; nobody has repeated them.
+  version finds more on those apps ([method and every number](benchmark/holdout-4.md)). The released 1.0.0, on
+  twelve further apps: 21 of 96 on eight small ones, 21 of 185 on four large ones ([method](benchmark/holdout-5.md)).
+- **With an agent, repeated.** On six of those twelve apps an agent with 1.0.0 ran three times each: 156 to 159 of 171 listed holes per
+  run. Planted holes are made to be found, so expect less on a real product. No run without Guardmeerkat was made there, and a
+  later change to the questions showed no measurable difference.
 - **Containers, cloud files and dependencies are covered lightly.** `IC` rules are a short list of launch-day mistakes and `deps`
   asks one database. For operating system packages inside an image and full cloud policies use Trivy or Checkov, and
   `gitleaks` for a deeper secret sweep.

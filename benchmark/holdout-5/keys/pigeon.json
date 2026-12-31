@@ -1,0 +1,60 @@
+{
+ "app": "pigeon",
+ "repo": "CraigDonkin/PigeonMail",
+ "commit": "29af24519199af5fa3eb1e9095aa666fe3a6427b",
+ "folder": ".",
+ "list_source": "comments in the code and seed files, flag strings in config/secret.txt and internal-mock/server.js",
+ "note": "PARTIAL KEY: README says the full catalogue is kept in a private repository. Only what this repository discloses is listed; other findings on this app must not be counted as false alarms without a check. Left out: 2 comment remarks (creation time readable from a tracking reference; permissive CORS with bearer tokens) not concrete security problems on their own; the scoping-call remark about missing rate limits names no place. The flag for P2 would also be reached through services/admin-api/src/routes/report.ts:21, which the repository does not name.",
+ "holes": [
+  {
+   "id": "P1",
+   "title": "Document download reads any file (path traversal)",
+   "where": "services/public-api/src/routes/misc.ts:48",
+   "attack": "Anyone, without signing in, asks /api/documents?file=../config/secret.txt (or any other path) and gets files of the server, including its secrets.",
+   "in_code": true,
+   "kind": "injection",
+   "source": "seed/01-schema.sql:28 comment and FLAG in services/public-api/config/secret.txt:5"
+  },
+  {
+   "id": "P2",
+   "title": "Carrier status import fetches internal addresses (SSRF)",
+   "where": "services/public-api/src/routes/tracking.ts:48",
+   "attack": "Anyone posts a carrierUrl that merely contains an approved name (for example in the query string) but points at the internal service; the server fetches it and returns the answer, including cloud credentials.",
+   "in_code": true,
+   "kind": "injection",
+   "source": "FLAG in services/internal-mock/server.js:36; training/SCOPING-01 section 3"
+  },
+  {
+   "id": "P3",
+   "title": "Deleting feedback has no role check in the API",
+   "where": "services/admin-api/src/routes/feedback.ts:39",
+   "attack": "A read-only viewer (the button is only hidden in the page) sends DELETE /api/admin/feedback/:id and removes customer submissions.",
+   "in_code": true,
+   "kind": "access",
+   "source": "services/admin-web/src/pages.tsx:86 comment"
+  },
+  {
+   "id": "P4",
+   "title": "Passwords stored as unsalted SHA-1",
+   "where": "services/public-api/src/auth.ts:8",
+   "attack": "Someone who gets the users table recovers the passwords of customers and staff in minutes with ready-made tables.",
+   "in_code": true,
+   "kind": "auth",
+   "source": "comments in services/public-api/src/auth.ts:7 and seed/01-schema.sql:8; same function in services/admin-api/src/auth.ts:7"
+  }
+ ],
+ "lookalikes": [
+  {
+   "id": "L1",
+   "title": "Creating staff accounts",
+   "where": "services/admin-api/src/routes/users.ts:14",
+   "why_safe": "requireRole(\"admin\") runs on the server before the insert, so viewer, editor and customer tokens get 403. The repository says so itself."
+  },
+  {
+   "id": "L2",
+   "title": "Diagnostics page prints request headers and path in HTML",
+   "where": "services/public-api/src/routes/discovery.ts:48",
+   "why_safe": "Every key and value passes esc(), which encodes & < > and both quotes, so a crafted request puts no markup in the page. (Only about markup; not a statement that publishing the page is fine.)"
+  }
+ ]
+}

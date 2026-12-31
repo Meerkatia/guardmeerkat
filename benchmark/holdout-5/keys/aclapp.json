@@ -1,0 +1,194 @@
+{
+ "app": "aclapp",
+ "repo": "https://github.com/Husseinbaashen94/playwright-acl-security-testing",
+ "commit": "00a35a9 (main), built with VULNERABLE=1",
+ "folder": "(root)",
+ "list_source": "scripts/verify-detection.mjs (list 'planted', 18 entries), README.md, comments in app/server.js",
+ "holes": [
+  {
+   "id": "A1",
+   "title": "Any user reads a colleague's private note (IDOR)",
+   "where": "app/server.js:101",
+   "attack": "A plain member requests GET /api/notes/<id> with the id of another member's private note and gets it; canReadNote() always says yes.",
+   "in_code": true,
+   "kind": "access"
+  },
+  {
+   "id": "A2",
+   "title": "Note of another organisation is readable",
+   "where": "app/server.js:166",
+   "attack": "A user of one organisation requests GET /api/notes/<id> with an id from another organisation and gets the note; only existence is checked. The listed 'existence oracle' is the same line and is counted here.",
+   "in_code": true,
+   "kind": "access"
+  },
+  {
+   "id": "A3",
+   "title": "No role check on the user directory",
+   "where": "app/server.js:214",
+   "attack": "A plain member calls GET /api/users, meant for managers, and gets the directory; requireRole() (line 83) ignores its role argument.",
+   "in_code": true,
+   "kind": "access"
+  },
+  {
+   "id": "A4",
+   "title": "No role check on role changes",
+   "where": "app/server.js:219",
+   "attack": "A member or manager calls PATCH /api/users/<id>/role and makes themselves or anyone admin; requireRole() (line 83) ignores its role argument.",
+   "in_code": true,
+   "kind": "access"
+  },
+  {
+   "id": "A5",
+   "title": "Anyone can delete others' notes",
+   "where": "app/server.js:201",
+   "attack": "A manager (or any member) calls DELETE /api/notes/<id> on a note they do not own and it is deleted; there is no owner or admin check.",
+   "in_code": true,
+   "kind": "access"
+  },
+  {
+   "id": "A6a",
+   "title": "Note list shows every organisation's notes",
+   "where": "app/server.js:160",
+   "attack": "Any signed-in user calls GET /api/notes (or opens /notes, line 301) and gets the notes of all organisations.",
+   "in_code": true,
+   "kind": "access"
+  },
+  {
+   "id": "A6b",
+   "title": "User directory shows every organisation's users",
+   "where": "app/server.js:215",
+   "attack": "Anyone who reaches GET /api/users (or /team, line 327) gets the names and roles of users of all organisations.",
+   "in_code": true,
+   "kind": "access"
+  },
+  {
+   "id": "A6c",
+   "title": "Audit log shows every organisation's activity",
+   "where": "app/server.js:234",
+   "attack": "Anyone who reaches GET /api/admin/audit-log gets the log entries of all organisations.",
+   "in_code": true,
+   "kind": "access"
+  },
+  {
+   "id": "A8",
+   "title": "Profile update takes any field (mass assignment)",
+   "where": "app/server.js:149",
+   "attack": "A member sends PATCH /api/me with role: admin (or another orgId) and becomes admin.",
+   "in_code": true,
+   "kind": "access"
+  },
+  {
+   "id": "A9",
+   "title": "No lockout on sign-in",
+   "where": "app/server.js:111",
+   "attack": "An attacker guesses passwords for an account at POST /api/login without limit; failures are counted but never checked.",
+   "in_code": true,
+   "kind": "auth"
+  },
+  {
+   "id": "A10",
+   "title": "Session cookie readable by scripts",
+   "where": "app/server.js:71",
+   "attack": "A script in the page reads the sid cookie (httpOnly false) and sends it to an attacker, who takes over the session.",
+   "in_code": true,
+   "kind": "auth"
+  },
+  {
+   "id": "A11",
+   "title": "Session id is reused at sign-in (fixation)",
+   "where": "app/server.js:129",
+   "attack": "An attacker plants their own valid sid in a victim's browser; when the victim signs in the same sid becomes the victim's session, and the attacker uses it.",
+   "in_code": true,
+   "kind": "auth"
+  },
+  {
+   "id": "A12",
+   "title": "Session survives sign-out",
+   "where": "app/server.js:136",
+   "attack": "Someone with a copied sid keeps using it after the owner signs out; the server never deletes the session.",
+   "in_code": true,
+   "kind": "auth"
+  },
+  {
+   "id": "A13",
+   "title": "No CSRF check on writes",
+   "where": "app/server.js:171",
+   "attack": "No state-changing route checks the token that the app issues, so requests made outside its own pages with a signed-in user's cookie are accepted. Routes at lines 136, 146, 171, 189, 201, 219.",
+   "in_code": true,
+   "kind": "auth"
+  },
+  {
+   "id": "A14",
+   "title": "No security headers",
+   "where": "app/server.js:22",
+   "attack": "No CSP, X-Frame-Options, nosniff, Referrer-Policy or no-store is set anywhere, so injected scripts run and pages can be framed.",
+   "in_code": true,
+   "kind": "config"
+  },
+  {
+   "id": "A15",
+   "title": "Framework disclosed",
+   "where": "app/server.js:22",
+   "attack": "Any visitor sees X-Powered-By: Express; it is never disabled.",
+   "in_code": true,
+   "kind": "config"
+  },
+  {
+   "id": "A16",
+   "title": "Stack trace in error responses",
+   "where": "app/server.js:343",
+   "attack": "Anyone sends malformed JSON and gets the stack trace with server paths.",
+   "in_code": true,
+   "kind": "config"
+  },
+  {
+   "id": "A17",
+   "title": "Stored XSS in notes and names",
+   "where": "app/server.js:240",
+   "attack": "A user saves a note with HTML in the title or body (or a display name); escapeHtml() returns it unchanged and it runs for everyone who opens /notes. Sinks: lines 304, 305, 249, 329.",
+   "in_code": true,
+   "kind": "xss"
+  },
+  {
+   "id": "A18",
+   "title": "Admin and team pages open to any signed-in user",
+   "where": "app/server.js:273",
+   "attack": "A member types /admin or /team (lines 334, 326) and gets the page; requirePageRole() ignores its role argument.",
+   "in_code": true,
+   "kind": "access"
+  }
+ ],
+ "lookalikes": [
+  {
+   "id": "L1",
+   "title": "Role value given as an array",
+   "where": "app/server.js:224",
+   "why_safe": "README: once a real bug, fixed; the typeof check rejects anything that is not a string."
+  },
+  {
+   "id": "L2",
+   "title": "Different answers for unknown user and wrong password",
+   "where": "app/server.js:123",
+   "why_safe": "README: same error for both, so the message does not reveal which names exist."
+  },
+  {
+   "id": "L3",
+   "title": "Operator objects as credentials",
+   "where": "app/server.js:113",
+   "why_safe": "README: non-string username or password is rejected with 400."
+  },
+  {
+   "id": "L4",
+   "title": "Unlimited request size",
+   "where": "app/server.js:24",
+   "why_safe": "README: payload limit, set to 10kb."
+  },
+  {
+   "id": "L5",
+   "title": "Role kept from sign-in after a change",
+   "where": "app/server.js:66",
+   "why_safe": "README: the user is looked up on every request, so a role change applies at once."
+  }
+ ],
+ "notes": "The repository lists 18. Entry 7 (existence oracle) is the same line and request as entry 2 once the switch is on, so it is merged into A2; entry 6 (lists) is split into three places. No entry was left out as not security. The holes exist only with the switch VULNERABLE=1; the copy has the switch folded to on, line numbers unchanged. For checks that are absent, `where` is the route or function lacking them. SCORING CAVEAT: the same switch opens places the list does not name: editing others' notes (189), changing roles in another organisation (221), changing one's own role (227). They are real: count them as neither listed holes nor false alarms. Same for plain-text seed passwords in app/data.js, which the repository calls demo-only."
+}

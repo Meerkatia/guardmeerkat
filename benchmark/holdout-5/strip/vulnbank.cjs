@@ -1,0 +1,51 @@
+// Source: hackeranonymous000_vulnbank at 186fbab, NOT the checked-out main: the list of holes was published at that commit
+// and later removed. The clone is read-only, so it was exported with `git archive` to /tmp/h5/work/orig-at-tag/.
+// Run with ORIG = /tmp/h5/work/orig-at-tag instead of /tmp/h5/orig. The app is called HarborBank in the copy. No renames by hand.
+const A = 'vulnbank';
+const blank = (m) => m.replace(/[^\n]/g, '');
+const ADMIN = /pages\/admin\.tsx$/, LOGIN = /pages\/login\.tsx$/;
+module.exports = {
+  APPS: { vulnbank: 'hackeranonymous000_vulnbank' },
+  DROP: [/^\.git\//, /\.md$/i, /^pnpm-lock\.yaml$/, /\.jpg$/],
+  EDITS: [
+    [A, /openapi\.yaml$/, 'VulnBank API - Intentionally vulnerable fintech API for security testing', 'HarborBank API'],
+    [A, /openapi\.yaml$/, / \((IDOR|SQL injection|broken access|stored XSS|SSRF|vulnerable)[^)\n]*\)/g, ''],
+    [A, /api-zod\/src\/generated\/api\.ts$/, 'Search term (vulnerable to SQL injection)', 'Search term'],
+    [A, /./, 'VulnBank - Fintech Testing App', 'HarborBank'],
+    [A, /webhook\.ts$/, 'notification (SSRF vulnerable)', 'notification'],
+    [A, ADMIN, '(XSS payload stored if injected)', 'to the audit log'],
+    [A, ADMIN, /      <Alert className=[\s\S]*?<\/Alert>/, blank],
+    [A, ADMIN, '<TabsTrigger value="vulnerabilities"><Bug className="h-4 w-4 mr-1.5" />CVEs', '<TabsTrigger value="webhooks"><Globe className="h-4 w-4 mr-1.5" />Webhooks'],
+    [A, ADMIN, 'Send, Bug, Zap', 'Send, Zap'],
+    [A, ADMIN, 'Click the key icon to force-reset any password (Broken Access Control).', 'Click the key icon to reset a password.'],
+    [A, ADMIN, 'Edit profile (IDOR)', 'Edit profile'],
+    [A, ADMIN, 'Force password reset (Broken Access Control)', 'Reset password'],
+    [A, ADMIN, 'Stored XSS — Audit Log', 'Audit Log'],
+    [A, ADMIN, 'Log entries are rendered as raw HTML (dangerouslySetInnerHTML). ', 'Recent administrative events.'],
+    [A, ADMIN, /                Try: <code.*/, ''],
+    [A, ADMIN, 'Details (rendered as HTML — XSS here)', 'Details'],
+    [A, ADMIN, `"<img src=x onerror=alert('XSS')>"`, '"What happened"'],
+    [A, ADMIN, 'Details (raw HTML rendered)', 'Details'],
+    [A, ADMIN, '<TabsContent value="vulnerabilities"', '<TabsContent value="webhooks"'],
+    [A, ADMIN, 'SSRF — Server-Side Request Forgery (CWE-918)', 'Webhook delivery'],
+    [A, ADMIN, 'The server fetches whatever URL you provide. Try internal endpoints:', 'Send an event to a webhook endpoint.'],
+    [A, ADMIN, /                  <code[^\n]*localhost:8080[\s\S]*?169\.254[^\n]*/, blank],
+    [A, ADMIN, 'Target URL (any URL the server will fetch)', 'Target URL'],
+    [A, ADMIN, 'https://webhook.site/test', 'https://example.com/webhooks'],
+    [A, ADMIN, /            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">\n              \{\[[\s\S]*?\n            <\/div>/, blank],
+    [A, ADMIN, 'Forcibly reset password for user ID {selectedUser} — no current password required. (Broken Access Control)', 'Set a new password for user ID {selectedUser}.'],
+    [A, ADMIN, 'Force Password Reset', 'Reset Password'],
+    [A, LOGIN, /const TEST_ACCOUNTS = \[[\s\S]*?\n\];/, blank],
+    [A, LOGIN, /  const \[showHints.*/, ''],
+    [A, LOGIN, /  const quickLogin = [\s\S]*?\n  \};/, blank],
+    [A, LOGIN, /          <div className="rounded-lg border border-primary\/30[\s\S]*?\n          <\/div>/, blank],
+    [A, LOGIN, 'Loader2, Terminal, ChevronDown, ChevronUp }', 'Loader2 }'],
+    [A, LOGIN, 'handleSubmit, setValue, formState', 'handleSubmit, formState'],
+    [A, LOGIN, 'military-grade encryption.*', 'military-grade encryption.'],
+    [A, LOGIN, /          <p className="text-xs text-muted-foreground mt-8 opacity-50">[\s\S]*?<\/p>/, blank],
+    [A, /register\.tsx$/, 'thousands of security professionals', 'thousands of professionals'],
+    [A, /./, 'VulnBank', 'HarborBank'],
+    [A, /./, 'VULNBANK', 'HARBORBANK'],
+    [A, /./, 'vulnbank', 'harborbank'],
+  ],
+};
