@@ -53,6 +53,13 @@ jobs:
           "$gm" map "$GITHUB_WORKSPACE/examples/tablemate" > /dev/null
           "$gm" skills "$GITHUB_WORKSPACE/skills"
           HOME="$RUNNER_TEMP/home" "$gm" watch
+          "$gm" deps "$GITHUB_WORKSPACE/examples/tablemate" --list
+      - name: The dependency check gets a real answer from osv.dev
+        run: |
+          mkdir -p "$RUNNER_TEMP/old" && cd "$RUNNER_TEMP/old"
+          echo '{"name":"old","lockfileVersion":3,"packages":{"":{"dependencies":{"lodash":"4.17.15"}},"node_modules/lodash":{"version":"4.17.15"}}}' > package-lock.json
+          if "$RUNNER_TEMP/venv/bin/guardmeerkat" deps . --fail-on check > out.txt; then cat out.txt; echo "::error::expected CHECK"; exit 1; fi
+          cat out.txt; grep -q "HIGH .*lodash 4.17.15" out.txt
   action:
     runs-on: ubuntu-latest
     steps:

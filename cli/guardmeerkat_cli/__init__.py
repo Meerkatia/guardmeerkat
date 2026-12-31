@@ -1,7 +1,7 @@
 """The guardmeerkat command line: each scanner of the Guardmeerkat skill as a subcommand.
 
 `guardmeerkat scan` is the skill's scan.py, `map` is reviewmap.py, `skills` is skillscan.py,
-`watch` is watch.py, `live` is liveprobe.py, `prove` is prove.py and `ai` is ai.py. The wheel carries the skill's `scripts` folder
+`watch` is watch.py, `sentry` is sentry.py, `live` is liveprobe.py, `prove` is prove.py and `ai` is ai.py. The wheel carries the skill's `scripts` folder
 unchanged, so the command and the skill run the same code.
 """
 import runpy
@@ -14,8 +14,10 @@ SCRIPTS = _HERE / "scripts" if (_HERE / "scripts").is_dir() else _HERE.parents[1
 COMMANDS = {
     "scan": ("scan.py", "pre-launch check of an app's code and config (GO / NO-GO)"),
     "map": ("reviewmap.py", "list the app's doors and database rules to read by hand"),
+    "deps": ("deps.py", "known vulnerabilities and known malware in what the app installs (asks osv.dev)"),
     "skills": ("skillscan.py", "check skills, plugins and MCP configs, installed or in a folder"),
     "watch": ("watch.py", "check only the skills, plugins and MCP configs that changed"),
+    "sentry": ("sentry.py", "stop a tool call that sends out a secret the agent just read (hook, --replay, --log)"),
     "canary": ("canary.py", "plant a fake key in your env file; a tool call that carries it stops and asks (plant, list, remove, log)"),
     "live": ("liveprobe.py", "read-only check of your own deployed app (needs --i-own-this)"),
     "prove": ("prove.py", "replay a stranger's requests on your local Supabase database, rolled back"),

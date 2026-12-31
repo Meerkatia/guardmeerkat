@@ -24,7 +24,7 @@ SOURCE = ROOT / "skills" / "guardmeerkat"
 PLUGIN = ROOT / "directory" / "guardmeerkat"
 SKILL = PLUGIN / "skills" / "guardmeerkat"
 MANIFEST = PLUGIN / ".claude-plugin" / "plugin.json"
-COMMANDS = {"scan": "scan", "reviewmap": "map", "skillscan": "skills", "watch": "watch", "liveprobe": "live"}
+COMMANDS = {"scan": "scan", "reviewmap": "map", "skillscan": "skills", "watch": "watch", "liveprobe": "live", "deps": "deps"}
 # Sentences of SKILL.md about the bundled scripts and hooks, and what the directory skill says
 # instead. Each must appear exactly once, so editing one in skills/guardmeerkat fails the
 # check until this table follows it.

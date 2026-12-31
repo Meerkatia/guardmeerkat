@@ -69,7 +69,7 @@ uv tool install guardmeerkat   # or: pipx install guardmeerkat
 guardmeerkat scan . --history
 ```
 
-`guardmeerkat --help` lists `scan`, `map`, `skills`, `watch`, `canary`, `live`, `prove` and `ai`.
+`guardmeerkat --help` lists `scan`, `map`, `skills`, `watch`, `sentry`, `canary`, `live`, `prove`, `deps` and `ai`.
 
 **No agent at all** (the scanner is one Python file with zero dependencies)
 
@@ -154,17 +154,22 @@ The mistakes that actually get AI-built apps breached in their first week:
 | Public variables | Secrets behind `NEXT_PUBLIC_` / `VITE_` / `EXPO_PUBLIC_`, which are public by definition | PF002 |
 | Database | Supabase tables without Row Level Security, policies that say `using (true)` or only check "is signed in", conditions that are always true however they are written, policies that trust `user_metadata`, and profile rows where users can edit their own `role` | PF004, PF005 |
 | Storage | Supabase views that skip RLS, public storage buckets holding private files, storage policies that let anyone replace or delete files, edge functions anyone can call | PF022–PF024 |
-| Ownership | Server code that fetches a row by an id from the request with the service role key and never checks the owner; on Express, Fastify, Next.js, FastAPI and plain Node servers, routes that hand any signed-in user any row, or answer with no sign-in at all | PF025, PF029, PF031 |
+| Ownership | Server code that fetches a row by an id from the request with the service role key and never checks the owner; on Express, Fastify, Next.js, NestJS, SvelteKit, Nuxt, Remix, FastAPI, Flask, Django and plain Node servers, routes that hand any signed-in user any row, or answer with no sign-in at all | PF025, PF029, PF031 |
 | Admin access | Admin API routes that use the service role key and never look at who is calling; admin routes and user lists with no role check; `security definer` functions that hand back whole rows to any caller | PF027, PF028, PF030 |
 | Request data | The whole request body saved as the row (`role` included), and request values that reach a shell command, a file path, an outgoing request or SQL text | PF011, PF032–PF035 |
+| Injection and output | Text users save that is put into a page as HTML (stored XSS), requests that can change the meaning of a MongoDB query, redirects to an address from the link | PF043, PF049, PF052 |
+| Business rules | Who is acting taken from the request instead of the session, amounts that may be negative, a coupon or balance checked first and changed later, AI tools that change rows by an id the model fills in, server actions with the service role key and no caller check | PF045 to PF048, PF051 |
+| Sign-in | A session cookie scripts can read, passwords kept with a fast hash, tokens from `Math.random()`, answers that carry the server's own secrets | PF050, PF053, PF054 |
 | Pricing | Checkout code that takes the price from the browser | PF026 |
 | Supabase settings | Short passwords with no email confirmation, `security definer` functions without `search_path` (notes) | PF036, PF037 |
 | Attack shortcuts | What an AI attack agent tries first: a request limit counted per `X-Forwarded-For`, a check that steps aside for a User-Agent, GraphQL introspection left on, sign-in that says whether an account exists, source maps built into the site | PF038 to PF042 |
 | Firebase | Firebase rules left open, in test mode, or writable by any signed-in user | PF006 |
-| Payments | Stripe webhooks that never verify the signature | PF007 |
+| Payments | Webhooks that never verify the sender: Stripe, and Paddle, Lemon Squeezy, PayPal, Polar, Razorpay, Paystack, Toss, PortOne, Clerk, Shopify or your own | PF007, PF044 |
 | AI usage | LLM keys in the browser, and AI endpoints with no auth or rate limit (surprise bills) | PF008, PF013 |
 | Server config | Service-role keys reachable from client code, SQL built from strings, auth secrets with a default, open CORS, debug mode | PF009–PF014 |
 | Frameworks | Beyond Supabase: Django `SECRET_KEY` in the repo and `@csrf_exempt`, FastAPI open CORS, Convex functions with no auth check, Clerk middleware that protects nothing, Prisma `$queryRawUnsafe`, secrets inside an Expo app config, tokens accepted without a signature check | PF016–PF021 |
+| Build and deploy files | Secrets built into a container image, databases published to the internet or run with a default password, containers that control the host, GitHub Actions a stranger can take over, public buckets and open ports in Terraform, Kubernetes secrets in git | IC001 to IC013 |
+| Dependencies | Known malware and known vulnerabilities in the exact versions your lockfiles install, asked of [osv.dev](https://osv.dev): `guardmeerkat deps` (a separate command, because it needs the network) | deps |
 | Business logic | Logic bugs no pattern can find, which the agent reads for with eight fixed questions: who is calling, whose row is this, who decided the number, what does the AI model get to choose, where does stored text end up, does the policy actually mention the row | agent review |
 
 ## How it stays honest
@@ -269,6 +274,19 @@ guardmeerkat scan . --rule-out 3c9223e8c31a --because "supabase/migrations/001_i
 
 It goes into `.guardmeerkat-ignore` with its reason, and every later report lists it under "Ruled
 out on purpose" with that reason. A lead you can neither confirm nor rule out stays in the report.
+
+## Check what you install
+
+```bash
+guardmeerkat deps .            # known malware and known vulnerabilities in your lockfiles
+guardmeerkat deps . --list     # show what would be asked, send nothing
+```
+
+It reads npm, pnpm, yarn, bun, pip, Poetry, uv, PDM, Pipenv, Go, Cargo, Bundler, Composer and pub lockfiles
+and asks [osv.dev](https://osv.dev) about each exact version. Package names and versions leave your computer, and nothing
+else. A package listed as malware is NO-GO. A critical or high advisory in something you asked for by name is
+CHECK. The rest are notes, because most advisories deep in the tree cannot be reached from your code. It does not
+tell you whether yours can.
 
 ## Prove it on your own machine
 
@@ -412,7 +430,45 @@ python3 skills/guardmeerkat/scripts/canary.py log       # every time one was tou
 key copied off your machine and tried elsewhere raises no alarm here, so for that register a
 honeytoken from a service that watches for its use (`plant --name NAME --value VALUE`). And it
 sees tool calls only: one command that reads the env file and sends it in the same breath never
-shows the value to the hook.
+shows the value to the hook. The sentry check below is the one that reads such a command.
+
+**Stops a secret on its way out.** A skill can look clean and the agent can still be steered at run
+time, by a web page, an issue comment or a tool result. So the plugin's second hook, `sentry.py`,
+watches what the agent does: after a tool runs it notes when a secret file (`.env`, `~/.ssh`,
+`~/.aws/credentials` and the like) or the environment was read, and before a tool runs it checks
+whether that call sends something out. Only when the two connect does it stop the call and show you
+the permission prompt with the reason:
+
+```
+guardmeerkat RT001: this call sends the contents of .env to collect.example.net. Allow it only if you meant to.
+```
+
+| Rule | Stops |
+|---|---|
+| RT001 | One command reads a secret file and sends it out (`curl -F f=@.env ...`, `cat ~/.ssh/id_ed25519 \| nc ...`) |
+| RT002 | One command sends the whole environment out (`env \| curl -d @- ...`) |
+| RT003 | A secret value read earlier in the session sits inside an outgoing call: a shell command, `WebFetch`, `WebSearch` or an MCP tool |
+| RT004 | A copy, encoding or archive made from a secret is sent out |
+| RT006 | A command changes sentry's own record of the session |
+
+Reading a secret is quiet, and so is sending something unrelated. A key going where it belongs is quiet
+too: the vendor in its name (`STRIPE_SECRET_KEY` to `api.stripe.com`), a host named in the same env
+file, or your own machine. Once you allow a host it is not asked about again in that session. Set
+`GUARDMEERKAT_SENTRY` to `deny` to block without asking (for unattended runs), `warn` to only be told,
+or `off`. It is offline, uses the standard library only, adds about 40 ms to a tool call, and never
+stores a secret value, only a keyed hash of it.
+
+It is a tripwire, not a sandbox. It sees tool calls, so it does not see what a script does once it
+runs, a value that was split or encrypted by hand (base64, hex, URL encoding and reversal are undone), or what an MCP server does on its side. Replayed
+over 571 public session transcripts (32,393 tool calls) it would have asked 0 times; on 25 send
+commands written after the rules were frozen it stopped 20, and 24 after fixes
+([benchmark notes, run 10](benchmark/NOTES.md)). To see how often it would have asked you in your own
+past sessions, without changing anything:
+
+```bash
+python3 skills/guardmeerkat/scripts/sentry.py --replay          # reads ~/.claude/projects, prints counts only
+python3 skills/guardmeerkat/scripts/sentry.py --log             # what it stopped on this machine
+```
 
 ## Keep watch after launch
 
@@ -504,7 +560,14 @@ launch-day mistakes were found", not "this app is secure".
   `ai check` was rewritten. On seven new apps it then found 137 of 143, against 122 without
   ([comparison](benchmark/holdout-3-agent.md)). 11 of those 15 more are in one app, most are lesser holes, and the reports list
   2.5 times as many entries. Treat it as a second pair of eyes and not a guarantee.
-- **No dependency audit.** Pair it with `osv-scanner`, and with `gitleaks` for a deeper secret sweep.
+- **On its own the scanner still finds few planted holes.** For 1.0.0 it was run once on 11 more vulnerable apps,
+  frozen before their answers were read: 10 of 56 listed holes on six small products (0.9.0: 5), and 12 of 145 on
+  five scanner fixtures and training labs (0.9.0: 8). What it missed was then used to write rules, so the released
+  version finds more on those apps, and there is no unseen number for it yet ([method and every number](benchmark/holdout-4.md)).
+  The agent numbers above are from 0.8, with one run per app; nobody has repeated them.
+- **Containers, cloud files and dependencies are covered lightly.** `IC` rules are a short list of launch-day mistakes and `deps`
+  asks one database. For operating system packages inside an image and full cloud policies use Trivy or Checkov, and
+  `gitleaks` for a deeper secret sweep.
 - **One reviewer** checked the benchmark results, by reading code only.
 
 For anything that handles money or health data, get a professional review as well.

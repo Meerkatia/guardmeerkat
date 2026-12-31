@@ -45,6 +45,17 @@ If Python is missing, skip to step 2 and do the checks in `references/checks.md`
 Read `/tmp/guardmeerkat.json`. Each lead has `rule`, `severity`, `confidence`
 (`confirmed` or `needs_validation`), `file`, `line`, `evidence`, `fix`, `fingerprint`.
 
+**Packages.** If the project has a lockfile, offer the dependency check. It is the only part of the app check that uses
+the network: package names and versions go to osv.dev, no code. Run it when the user agrees, or asked about
+dependencies in the first place:
+
+```bash
+python3 "${CLAUDE_SKILL_DIR:-.}/scripts/deps.py" . --json /tmp/guardmeerkat-deps.json
+```
+
+A package listed as malware is a NO-GO. For an advisory, say whether the app uses the affected part before
+you call it a problem. Without this step, write "dependencies" under **Not checked**.
+
 ### 2. Verify every lead
 
 The scanner is fast and literal. You are the verifier. For each lead, open the file and decide:
