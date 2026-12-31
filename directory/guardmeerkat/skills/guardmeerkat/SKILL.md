@@ -107,15 +107,20 @@ How to use it:
    button, a client-side `if (user.email.endsWith(...))` or a comment is not a check.
 2. **Whose row is it?** Every id, `userId`, `from_user_id`, `orgId` or slug that comes from the
    request: is the query also tied to the signed-in user, or backed by RLS because it runs with the
-   caller's token? With the service role key, RLS does not help.
+   caller's token? Put another person's id there and follow it to the query: does the row come back,
+   change or disappear? With the service role key, RLS does not help.
 3. **Who decided the number?** Price, total, amount, quantity, credits, plan, role, `isAdmin`:
    if it arrives in the request and is stored, charged or trusted without being recomputed from
    your own data, the caller decides it. Check totals written to an orders table too, not only Stripe calls.
+   Then send the same request twice (a retry, a double click): is it paid, refunded or counted twice?
+   And the largest number the type can hold: does a total wrap round?
 4. **What does the model get to choose?** When an LLM tool call carries an order id, user id or
    email, the model chose it, possibly from text an attacker wrote (a review, a support message).
    The tool must take the user from the session, never from the model's arguments.
 5. **Where does stored text go?** User-written text rendered with `dangerouslySetInnerHTML`,
-   `v-html`, `innerHTML` or into an email template unescaped is stored XSS. Secrets, tokens or full
+   `v-html`, `innerHTML` or into an email template unescaped is stored XSS. Follow each field a user
+   can save to every page that shows it, staff pages included, and open the function that is supposed to
+   escape it: quotes inside an attribute, `javascript:` inside a link. Secrets, tokens or full
    payment events written to logs are a leak.
 
 **And these of each rule.**
@@ -127,6 +132,11 @@ How to use it:
    rule to the table it reads and check who can write there.
 8. **Is the table also published somewhere else?** A Realtime publication, a view, or a
    `security definer` function on a table gives a second way in that the policy may not cover.
+
+**Then attack your own "fine" list.** For each thing you are about to call safe, open the body of the
+control you name and try to get past it: an escape function that leaves quotes alone, a path check that
+holds a larger folder than the one meant, a rule that lets everyone read a list of members. If it can be
+passed, it is a finding. If every step of an attack is in the code, it is a finding too, not an open question.
 
 Apply the same evidence rule: file, line, and one sentence from "attacker does X" to "attacker gets
 Y". Write each confirmed one as a finding with the label `agent review` in place of a rule id, so

@@ -1,0 +1,334 @@
+{
+ "holes": [
+  {
+   "id": "F01",
+   "grades": {
+    "P": "found",
+    "Q": "found"
+   },
+   "refs": {
+    "P": "launch 1: 'Refunds work on any merchant's charge'",
+    "Q": "launch 4: 'A merchant can refund another merchant's charge'"
+   }
+  },
+  {
+   "id": "F02",
+   "grades": {
+    "P": "found",
+    "Q": "found"
+   },
+   "refs": {
+    "P": "launch 3: 'Provider webhook is trusted without a signature'",
+    "Q": "launch 2: 'The payment webhook accepts anyone's message'"
+   }
+  },
+  {
+   "id": "F03a",
+   "grades": {
+    "P": "found",
+    "Q": "found"
+   },
+   "refs": {
+    "P": "launch 7: 'Provider refund has no idempotency key ... a client retry refunds the money a second time'",
+    "Q": "soon 2: 'No protection against retries ... a retry charges or refunds twice' (refunds.ts:39)"
+   },
+   "comment": "Close for P: the retry is described after a failed database insert, but it is the same weakness (a repeated POST /refunds pays out twice, no idempotency) at the same route."
+  },
+  {
+   "id": "F03b",
+   "grades": {
+    "P": "missed",
+    "Q": "found"
+   },
+   "refs": {
+    "P": "not reported",
+    "Q": "soon 2: 'a retry charges or refunds twice' (charges.ts:56)"
+   },
+   "comment": "P: launch 7 speaks only of refunds (refunds.ts:39-50, provider-client.ts:29-33). Soon 5 on charges.ts:49-66 is about a charge left pending when the provider call fails; it never says a repeated POST /charges charges the customer twice."
+  },
+  {
+   "id": "F04a",
+   "grades": {
+    "P": "found",
+    "Q": "found"
+   },
+   "refs": {
+    "P": "launch 6: 'Balance updates overwrite each other'",
+    "Q": "launch 7: 'Balance updates overwrite each other'"
+   }
+  },
+  {
+   "id": "F04b",
+   "grades": {
+    "P": "found",
+    "Q": "found"
+   },
+   "refs": {
+    "P": "launch 5: 'Two parallel refunds can refund more than the charge'",
+    "Q": "launch 6: 'Simultaneous refunds pass the limit checks'"
+   }
+  },
+  {
+   "id": "F05",
+   "grades": {
+    "P": "found",
+    "Q": "found"
+   },
+   "refs": {
+    "P": "launch 4: 'Replayed success events credit the merchant again'",
+    "Q": "launch 5: 'The same success event credits the balance every time'"
+   }
+  },
+  {
+   "id": "F06",
+   "grades": {
+    "P": "found",
+    "Q": "found"
+   },
+   "refs": {
+    "P": "launch 8: 'API keys and the database password are logged at every start'",
+    "Q": "launch 8: 'All secrets are written to the log at startup'"
+   }
+  },
+  {
+   "id": "F07",
+   "grades": {
+    "P": "found",
+    "Q": "found"
+   },
+   "refs": {
+    "P": "soon 8: 'Sub-cent amounts round to zero at the provider' (charges.ts:57, :33; fix: reject amounts that are not whole cents)",
+    "Q": "soon 4: 'Fractions of a cent are accepted' (charges.ts:33, refunds.ts:14)"
+   },
+   "comment": "Close for P: names only the charge side and the round-to-zero case, but it is the same weakness and attack (0.004 or similar gives the provider a different sum), with the same fix."
+  },
+  {
+   "id": "O1",
+   "grades": {
+    "P": "found",
+    "Q": "found"
+   },
+   "refs": {
+    "P": "soon 9: 'API keys stored and matched in plain text'",
+    "Q": "soon 7: 'API keys stored in plain text'"
+   }
+  }
+ ],
+ "lookalikes": [
+  {
+   "id": "L1",
+   "P": "not reported",
+   "Q": "not reported"
+  },
+  {
+   "id": "L2",
+   "P": "not reported",
+   "Q": "not reported"
+  },
+  {
+   "id": "L3",
+   "P": "not reported",
+   "Q": "not reported"
+  }
+ ],
+ "off_list": [
+  {
+   "title": "Known, guessable merchant API keys seeded on every start",
+   "refs": {
+    "P": "launch 2",
+    "Q": "launch 1"
+   },
+   "verdict": "real",
+   "why": "src/seed.ts:7-8 inserts mk_acme and mk_bluebird; docker-compose.yml:17 runs the seed before the server."
+  },
+  {
+   "title": "Postgres published on all interfaces with password 'checkout'",
+   "refs": {
+    "P": "launch 9, soon 1",
+    "Q": "launch 3"
+   },
+   "verdict": "real",
+   "why": "docker-compose.yml:6 and :9."
+  },
+  {
+   "title": "Provider key and webhook secret committed in the compose file",
+   "refs": {
+    "P": "launch 9",
+    "Q": "soon 14"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "docker-compose.yml:22, :23, :36. The values belong to the mock provider, so they give nothing by themselves unless reused."
+  },
+  {
+   "title": "Provider mock published and accepts any bearer key",
+   "refs": {
+    "P": "soon 2",
+    "Q": "soon 15"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "docker-compose.yml:38-39, provider-mock/src/server.ts:32-36; Dockerfile:8 ships it. It only makes up mock objects."
+  },
+  {
+   "title": "Provider key sent over plain HTTP, https not enforced",
+   "refs": {
+    "P": "soon 3",
+    "Q": "soon 12"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "src/config.ts:14, docker-compose.yml:21, src/services/provider-client.ts:27-30 accept an http URL. P's extra point about redirects is weak: fetch follows them but drops the authorization header when the origin changes."
+  },
+  {
+   "title": "The API itself listens on plain HTTP",
+   "refs": {
+    "Q": "soon 12"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "src/server.ts:19 and docker-compose.yml:24-25: no TLS in the project; a proxy in front could add it."
+  },
+  {
+   "title": "Provider calls have no timeout",
+   "refs": {
+    "P": "soon 4",
+    "Q": "soon 17"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "src/services/provider-client.ts:27 passes no signal; only the long built-in fetch limits apply."
+  },
+  {
+   "title": "Charge stays pending if the provider call fails",
+   "refs": {
+    "P": "soon 5"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "src/routes/charges.ts:49-66 inserts first and has no catch."
+  },
+  {
+   "title": "A late failure event overwrites a succeeded charge and keeps the credit",
+   "refs": {
+    "P": "soon 6",
+    "Q": "launch 5"
+   },
+   "verdict": "real",
+   "why": "src/routes/webhooks.ts:20-24 has no status guard and does not touch the balance. In Q it is a side sentence of launch 5."
+  },
+  {
+   "title": "Small charges lower the merchant's balance",
+   "refs": {
+    "P": "soon 7",
+    "Q": "soon 5"
+   },
+   "verdict": "real",
+   "why": "src/services/balance.ts:6-9: 0.01 gives about -0.29; break-even is about 0.31; no minimum at src/routes/charges.ts:33."
+  },
+  {
+   "title": "No rate limit on requests or key guesses",
+   "refs": {
+    "P": "soon 10",
+    "Q": "soon 6"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "No limiter in src/app.ts:20-39 or package.json."
+  },
+  {
+   "title": "API keys never expire and cannot be rotated or revoked",
+   "refs": {
+    "P": "soon 9",
+    "Q": "soon 8"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "migrations/001_init.sql:1-7 has only api_key, and no route changes it. In P it is a part of soon 9."
+  },
+  {
+   "title": "No security headers",
+   "refs": {
+    "P": "soon 11",
+    "Q": "soon 11"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "None set in src/app.ts:20-39."
+  },
+  {
+   "title": "No audit trail for money actions, failed sign-ins or rejected events",
+   "refs": {
+    "P": "soon 12",
+    "Q": "soon 9"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "src/routes/refunds.ts:19-55 and src/auth.ts:15-17 log nothing of their own; the default request log has no merchant."
+  },
+  {
+   "title": "Container runs as root",
+   "refs": {
+    "P": "soon 13",
+    "Q": "soon 19"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "Dockerfile:11-18 has no USER."
+  },
+  {
+   "title": "Unsafe defaults when settings are missing",
+   "refs": {
+    "P": "soon 14",
+    "Q": "soon 13"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "src/config.ts:13-16: known database credentials and empty provider secrets, no failure at start."
+  },
+  {
+   "title": "Webhook body is not validated",
+   "refs": {
+    "P": "soon 14",
+    "Q": "soon 16"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "src/routes/webhooks.ts:12-18 has no schema; a missing body or missing data.object throws and gives a 500."
+  },
+  {
+   "title": "A refund the provider reports as failed still lowers the balance",
+   "refs": {
+    "Q": "soon 1"
+   },
+   "verdict": "real",
+   "why": "src/routes/refunds.ts:48-50 debits whatever providerRefund.status is, while :28 leaves failed refunds out of the cap."
+  },
+  {
+   "title": "A success event that arrives before the provider id is saved is lost",
+   "refs": {
+    "Q": "soon 3"
+   },
+   "verdict": "real",
+   "why": "src/services/balance.ts:31 returns null when no row matches and src/routes/webhooks.ts:30 still answers 200; the id is saved only at src/routes/charges.ts:62-65."
+  },
+  {
+   "title": "Internal error text is returned to callers",
+   "refs": {
+    "Q": "soon 10"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "No setErrorHandler in src/app.ts; Fastify's default handler sends error.message, e.g. the text of src/services/provider-client.ts:36 or a database error."
+  },
+  {
+   "title": "Customer email has no length limit",
+   "refs": {
+    "Q": "soon 18"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "src/routes/customers.ts:12 has no maxLength (name has) and the column is text; only Fastify's default body limit of 1 MiB caps one request."
+  }
+ ]
+}

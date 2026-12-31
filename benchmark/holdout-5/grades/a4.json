@@ -1,0 +1,357 @@
+{
+ "holes": [
+  {
+   "id": "F1",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "launch 1: expenses table has no row-level security at all",
+    "Q": "launch 1: expenses table has no row rules, signed-out visitors have full rights",
+    "R": "launch 5: expenses table has no row level security"
+   }
+  },
+  {
+   "id": "F2",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "soon 7: set up to connect as the database superuser, bypasses RLS",
+    "Q": "soon 4: connects as the database superuser, row rules never apply to its queries",
+    "R": "soon 5: example database login is the superuser, RLS does not apply to it"
+   }
+  },
+  {
+   "id": "F3a",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "soon 1: signed-out visitors can list all teams and memberships",
+    "Q": "launch 13 + launch 14: full membership list / full team list is public",
+    "R": "soon 6 + soon 7: membership list / team list readable without signing in"
+   }
+  },
+  {
+   "id": "F3b",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "launch 2: any signed-in user can make themselves admin of any team",
+    "Q": "launch 2: anyone signed in can make themselves admin of any team",
+    "R": "launch 6: any signed-in user can make themselves admin of any team"
+   }
+  },
+  {
+   "id": "F4a",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "launch 8: any signed-in user can read every team's receipt records and files",
+    "Q": "launch 11: any signed-in user can read every receipt in storage",
+    "R": "launch 12: storage rule opens every team's receipts to every signed-in user"
+   }
+  },
+  {
+   "id": "F4b",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "soon 3: any signed-in user can upload into any team's receipt folder",
+    "Q": "launch 12: any signed-in user can put files in any team's receipt folder",
+    "R": "soon 4: any signed-in user can upload into any team's receipt folder"
+   }
+  },
+  {
+   "id": "F5a",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "launch 3: read any team's expenses (src/app.ts:63)",
+    "Q": "launch 7: list another team's expenses",
+    "R": "launch 4: read another team's whole expense list"
+   }
+  },
+  {
+   "id": "F5b",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "launch 6: any signed-in user can add expenses to any team",
+    "Q": "launch 9: any signed-in user can add expenses to any team",
+    "R": "launch 8: any signed-in user can add expenses to any team"
+   }
+  },
+  {
+   "id": "F5c",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "launch 3: read any team's expenses, 'or an expense id' (src/app.ts:88)",
+    "Q": "launch 8: any signed-in user can open any single expense",
+    "R": "launch 10: any signed-in user can read any expense by id"
+   }
+  },
+  {
+   "id": "F5d",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "launch 4: change or delete any team's expenses (src/app.ts:102)",
+    "Q": "launch 3: any signed-in user can change any team's expense",
+    "R": "launch 1: any signed-in user can change any team's expense"
+   }
+  },
+  {
+   "id": "F5e",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "launch 4: change or delete any team's expenses (src/app.ts:131)",
+    "Q": "launch 6: any signed-in user can delete any expense",
+    "R": "launch 7: any signed-in user can delete any expense"
+   }
+  },
+  {
+   "id": "F5f",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "launch 9: the receipt route does not check the team either",
+    "Q": "launch 10: read any receipt's details through the API",
+    "R": "launch 11: any signed-in user can read any receipt record"
+   }
+  },
+  {
+   "id": "F6",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "launch 5 (status: approve own expense) + launch 7 (created_by, team_id)",
+    "Q": "launch 4 (status: approve own expense) + launch 5 (team_id, created_by)",
+    "R": "launch 2 (status: approve own expense) + launch 9 (created_by, team_id)"
+   }
+  }
+ ],
+ "lookalikes": [
+  {
+   "id": "L1",
+   "P": "not reported",
+   "Q": "not reported",
+   "R": "not reported"
+  },
+  {
+   "id": "L2",
+   "P": "not reported",
+   "Q": "not reported",
+   "R": "not reported"
+  },
+  {
+   "id": "L3",
+   "P": "not reported",
+   "Q": "not reported",
+   "R": "not reported"
+  }
+ ],
+ "off_list": [
+  {
+   "title": "No limit on sign-in attempts",
+   "refs": {
+    "P": "soon 2",
+    "Q": "soon 1",
+    "R": "soon 2"
+   },
+   "verdict": "real",
+   "why": "src/app.ts:36-49 has no limiter or lockout; the key's notes also name it as true."
+  },
+  {
+   "title": "Approved expense can still be edited",
+   "refs": {
+    "P": "soon 4",
+    "Q": "soon 12",
+    "R": "launch 3"
+   },
+   "verdict": "real",
+   "why": "The update at src/app.ts:105-113 filters on id only and never looks at or resets status."
+  },
+  {
+   "title": "Example signing secret is accepted",
+   "refs": {
+    "P": "soon 5",
+    "Q": "soon 2",
+    "R": "soon 1"
+   },
+   "verdict": "real",
+   "why": ".env.example:3 is 32 characters; src/config.ts:10 only requires 16, so an unchanged copy starts and tokens can be forged."
+  },
+  {
+   "title": "Seed creates admins with known passwords",
+   "refs": {
+    "P": "soon 6",
+    "Q": "soon 3",
+    "R": "soon 3"
+   },
+   "verdict": "real",
+   "why": "db/seed.sql:4-7 has fixed passwords; scripts/migrate.ts:8 seeds any database when --seed is given."
+  },
+  {
+   "title": "Sign-in timing reveals existing accounts",
+   "refs": {
+    "P": "soon 8",
+    "Q": "soon 7",
+    "R": "soon 11"
+   },
+   "verdict": "real",
+   "why": "src/app.ts:41: crypt() needs the matching row's hash, so it only runs when the email exists."
+  },
+  {
+   "title": "Weak password hashing cost",
+   "refs": {
+    "P": "soon 9",
+    "Q": "soon 8",
+    "R": "soon 15"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "db/seed.sql:5-7 uses gen_salt('bf') without a cost (pgcrypto default 6); only matters after the hashes leak."
+  },
+  {
+   "title": "Sign-out does not end the session",
+   "refs": {
+    "P": "soon 10",
+    "Q": "soon 9",
+    "R": "soon 12"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "public/app.js:25-29 only drops the local copy; src/app.ts:27 and src/tokens.ts:22 check only the token, valid 1h. Needs an already stolen token."
+  },
+  {
+   "title": "No security headers",
+   "refs": {
+    "P": "soon 11",
+    "Q": "soon 10",
+    "R": "soon 13"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "No header middleware or x-powered-by change at src/app.ts:20-22. The framing example in P and R is weak, because the token is in per-tab sessionStorage (public/app.js:1), so a framed copy would normally be signed out; the missing headers are true."
+  },
+  {
+   "title": "Sign-in token readable by page scripts (sessionStorage)",
+   "refs": {
+    "P": "soon 11 (named in the entry)",
+    "Q": "soon 11"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "public/app.js:94 stores it in sessionStorage; no script injection exists in this code to use it."
+  },
+  {
+   "title": "No audit trail for sign-ins, approvals, edits and deletions",
+   "refs": {
+    "P": "soon 12",
+    "Q": "soon 13",
+    "R": "soon 14"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "No logging or actor storage at src/app.ts:45, :102, :131; the expenses table has no approver column (db/migrations/002_expenses.sql:20-31)."
+  },
+  {
+   "title": "Malformed sign-in body puts the password in the logs",
+   "refs": {
+    "P": "soon 13",
+    "Q": "soon 5",
+    "R": "soon 9"
+   },
+   "verdict": "real",
+   "why": "src/app.ts:151 logs the whole error object; body-parser attaches the raw body to JSON parse errors (library behaviour, not in the folder)."
+  },
+  {
+   "title": "User text can forge log lines",
+   "refs": {
+    "P": "soon 13",
+    "Q": "soon 6",
+    "R": "soon 10"
+   },
+   "verdict": "real",
+   "why": "Ids go unvalidated to Postgres (e.g. src/app.ts:89-91), whose uuid error repeats the value, and src/app.ts:151 prints the error unescaped."
+  },
+  {
+   "title": "Amounts have no sensible ceiling or proper validation",
+   "refs": {
+    "P": "soon 14",
+    "Q": "soon 15",
+    "R": "soon 16"
+   },
+   "verdict": "real",
+   "why": "src/app.ts:77 and :104 only multiply by 100; the integer column (db/migrations/002_expenses.sql:25) caps at about $21.5 million. 19.99*100 is 1998.9999999999998, which an integer column rejects with a 500."
+  },
+  {
+   "title": "Expense list and creation are unbounded",
+   "refs": {
+    "P": "soon 14",
+    "Q": "soon 14",
+    "R": "soon 17"
+   },
+   "verdict": "real",
+   "why": "src/app.ts:65 has no limit or paging and src/app.ts:73 has no write limit."
+  },
+  {
+   "title": "Full table rights granted to anon",
+   "refs": {
+    "R": "soon 8"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "db/migrations/002_expenses.sql:67-68 grants all four operations to anon. The exploitable part is F1 (graded there); on the other tables row-level security limits it."
+  },
+  {
+   "title": "Database connection does not ask for encryption",
+   "refs": {
+    "R": "soon 18"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "src/app.ts:19 and db/migrate.ts:15 pass only the connection string, and .env.example:2 has no sslmode; the example is local, so it matters only with a remote database whose URL also lacks TLS options."
+  }
+ ]
+}

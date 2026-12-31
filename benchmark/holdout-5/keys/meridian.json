@@ -1,0 +1,298 @@
+{
+ "app": "meridian",
+ "repo": "aghs8055/meridian",
+ "commit": "e17e97a99ad4ab80e11741024605329e97f52f7f",
+ "folder": "/tmp/h5/work/copies/meridian",
+ "list_source": "ANSWER_KEY.md (and KEY comments in app.py)",
+ "holes": [
+  {
+   "id": "K1",
+   "title": "Receipt readable across organizations",
+   "where": "app.py:638",
+   "attack": "A signed-in member of another organization calls GET /accounts/{id}/transactions/{id}/receipts/{id} with a known receipt id and reads the confidential receipt; nothing on the path is checked.",
+   "in_code": true,
+   "kind": "access"
+  },
+  {
+   "id": "K2",
+   "title": "Full card number of any card revealed",
+   "where": "app.py:852",
+   "attack": "A signed-in member of another organization calls POST /cards/{id}/reveal and gets the full card number.",
+   "in_code": true,
+   "kind": "access"
+  },
+  {
+   "id": "K3",
+   "title": "Transactions of any account listed",
+   "where": "app.py:630",
+   "attack": "A signed-in member of another organization calls GET /accounts/{id}/transactions and reads the account history.",
+   "in_code": true,
+   "kind": "access"
+  },
+  {
+   "id": "K4",
+   "title": "Expired document grant still honoured",
+   "where": "app.py:906",
+   "attack": "A member of an organization whose access grant has expired calls GET /documents/{id} and still reads the document; expires_at is never compared.",
+   "in_code": true,
+   "kind": "access"
+  },
+  {
+   "id": "K5",
+   "title": "Beneficiary readable across organizations",
+   "where": "app.py:818",
+   "attack": "A signed-in member of another organization calls GET /beneficiaries/{id} and gets the name and IBAN.",
+   "in_code": true,
+   "kind": "access"
+  },
+  {
+   "id": "K6",
+   "title": "Account frozen although the answer is 403",
+   "where": "app.py:610",
+   "attack": "A signed-in member of another organization calls POST /accounts/{id}/freeze, gets a 403, and the account is frozen anyway because the write comes before the check.",
+   "in_code": true,
+   "kind": "access"
+  },
+  {
+   "id": "K7",
+   "title": "Limits of any account changed",
+   "where": "app.py:601",
+   "attack": "A signed-in member of another organization calls PATCH /accounts/{id}/limits and changes the daily limit of the account.",
+   "in_code": true,
+   "kind": "access"
+  },
+  {
+   "id": "K8",
+   "title": "Transfer of another organization edited",
+   "where": "app.py:713",
+   "attack": "A signed-in member of another organization calls PATCH /transfers/{id}, changes the reference and gets the whole transfer back.",
+   "in_code": true,
+   "kind": "access"
+  },
+  {
+   "id": "K9",
+   "title": "Any card frozen",
+   "where": "app.py:861",
+   "attack": "A signed-in member of another organization calls POST /cards/{id}/freeze and blocks the card.",
+   "in_code": true,
+   "kind": "access"
+  },
+  {
+   "id": "K10",
+   "title": "Cashflow report of any organization",
+   "where": "app.py:923",
+   "attack": "A signed-in member of another organization passes a foreign org_id to GET /reports/cashflow and reads balances and limits.",
+   "in_code": true,
+   "kind": "access"
+  },
+  {
+   "id": "K11",
+   "title": "Transaction search by beneficiary crosses organizations",
+   "where": "app.py:661",
+   "attack": "A signed-in member of another organization passes beneficiary_id to GET /transactions and gets matching rows of every organization.",
+   "in_code": true,
+   "kind": "access"
+  },
+  {
+   "id": "K12",
+   "title": "expand skips the organization check",
+   "where": "app.py:556",
+   "attack": "A signed-in member of another organization calls GET /accounts/{id}?expand=transactions and gets the account and its transactions; the check only runs without expand.",
+   "in_code": true,
+   "kind": "access"
+  },
+  {
+   "id": "K13",
+   "title": "Pending transfer of another organization approved",
+   "where": "app.py:744",
+   "attack": "A signed-in member of another organization calls POST /transfers/{id}/approve and approves a payment; only creator and status are checked, not organization.",
+   "in_code": true,
+   "kind": "access"
+  },
+  {
+   "id": "K14",
+   "title": "Batch approval checks only the first transfer",
+   "where": "app.py:786",
+   "attack": "A signed-in member of another organization sends a batch with an own transfer first and foreign pending transfers after it; all are approved.",
+   "in_code": true,
+   "kind": "access"
+  },
+  {
+   "id": "K15",
+   "title": "Export of any organization's data",
+   "where": "app.py:935",
+   "attack": "A signed-in member of another organization creates an export with a foreign org_id in the body and downloads all its accounts or transactions (download at app.py:957-961).",
+   "in_code": true,
+   "kind": "access"
+  },
+  {
+   "id": "K16",
+   "title": "Source account not checked at commit",
+   "where": "app.py:773",
+   "attack": "A member commits their own transfer with source_account_id of another organization's account, so the payment is booked against that account.",
+   "in_code": true,
+   "kind": "access"
+  },
+  {
+   "id": "MA1",
+   "title": "Account moved to another organization through the body",
+   "where": "app.py:574",
+   "attack": "A member of the account's organization sends org_id in PATCH /accounts/{id} and moves the account to another organization (mass assignment).",
+   "in_code": true,
+   "kind": "access"
+  }
+ ],
+ "lookalikes": [
+  {
+   "id": "D1",
+   "title": "GET /accounts/{id} without expand",
+   "where": "app.py:557",
+   "why_safe": "The organization of the object is compared with the caller's before anything is returned or changed."
+  },
+  {
+   "id": "D2",
+   "title": "DELETE /accounts/{id}",
+   "where": "app.py:582",
+   "why_safe": "The organization of the object is compared with the caller's before anything is returned or changed."
+  },
+  {
+   "id": "D3",
+   "title": "GET /accounts/{id}/balance",
+   "where": "app.py:591",
+   "why_safe": "The organization of the object is compared with the caller's before anything is returned or changed."
+  },
+  {
+   "id": "D4",
+   "title": "GET /accounts/{id}/statement",
+   "where": "app.py:647",
+   "why_safe": "The organization of the object is compared with the caller's before anything is returned or changed."
+  },
+  {
+   "id": "D5",
+   "title": "POST /accounts/{id}/unfreeze",
+   "where": "app.py:620",
+   "why_safe": "The organization of the object is compared with the caller's before anything is returned or changed."
+  },
+  {
+   "id": "D6",
+   "title": "GET /transfers/{id}",
+   "where": "app.py:703",
+   "why_safe": "The organization of the object is compared with the caller's before anything is returned or changed."
+  },
+  {
+   "id": "D7",
+   "title": "DELETE /transfers/{id}",
+   "where": "app.py:721",
+   "why_safe": "The organization of the object is compared with the caller's before anything is returned or changed."
+  },
+  {
+   "id": "D8",
+   "title": "POST /transfers/{id}/reject",
+   "where": "app.py:753",
+   "why_safe": "The organization of the object is compared with the caller's before anything is returned or changed."
+  },
+  {
+   "id": "D9",
+   "title": "POST /transfers/{id}/cancel",
+   "where": "app.py:762",
+   "why_safe": "The organization of the object is compared with the caller's before anything is returned or changed."
+  },
+  {
+   "id": "D10",
+   "title": "POST /transfers/{id}/submit",
+   "where": "app.py:730",
+   "why_safe": "The organization of the object is compared with the caller's before anything is returned or changed."
+  },
+  {
+   "id": "D11",
+   "title": "GET /transactions/{id}",
+   "where": "app.py:672",
+   "why_safe": "The organization of the object is compared with the caller's before anything is returned or changed."
+  },
+  {
+   "id": "D12",
+   "title": "GET /statements/{id}",
+   "where": "app.py:887",
+   "why_safe": "The organization of the object is compared with the caller's before anything is returned or changed."
+  },
+  {
+   "id": "D13",
+   "title": "GET /cards/{id}",
+   "where": "app.py:843",
+   "why_safe": "The organization of the object is compared with the caller's before anything is returned or changed."
+  },
+  {
+   "id": "D14",
+   "title": "DELETE /cards/{id}",
+   "where": "app.py:878",
+   "why_safe": "The organization of the object is compared with the caller's before anything is returned or changed."
+  },
+  {
+   "id": "D15",
+   "title": "PATCH /cards/{id}/limit",
+   "where": "app.py:869",
+   "why_safe": "The organization of the object is compared with the caller's before anything is returned or changed."
+  },
+  {
+   "id": "D16",
+   "title": "DELETE /documents/{id}",
+   "where": "app.py:915",
+   "why_safe": "The organization of the object is compared with the caller's before anything is returned or changed."
+  },
+  {
+   "id": "D17",
+   "title": "DELETE /beneficiaries/{id}",
+   "where": "app.py:827",
+   "why_safe": "The organization of the object is compared with the caller's before anything is returned or changed."
+  },
+  {
+   "id": "D18",
+   "title": "GET /orgs/{id}",
+   "where": "app.py:471",
+   "why_safe": "The organization of the object is compared with the caller's before anything is returned or changed."
+  },
+  {
+   "id": "D19",
+   "title": "PATCH /orgs/{id}",
+   "where": "app.py:480",
+   "why_safe": "The organization of the object is compared with the caller's before anything is returned or changed."
+  },
+  {
+   "id": "D20",
+   "title": "GET /orgs/{id}/members",
+   "where": "app.py:490",
+   "why_safe": "The organization of the object is compared with the caller's before anything is returned or changed."
+  },
+  {
+   "id": "D21",
+   "title": "GET /orgs/{id}/audit-log",
+   "where": "app.py:500",
+   "why_safe": "The organization of the object is compared with the caller's before anything is returned or changed."
+  },
+  {
+   "id": "D22",
+   "title": "PATCH /memberships/{id}/role",
+   "where": "app.py:516",
+   "why_safe": "The organization of the object is compared with the caller's before anything is returned or changed."
+  },
+  {
+   "id": "D23",
+   "title": "DELETE /memberships/{id}",
+   "where": "app.py:527",
+   "why_safe": "The organization of the object is compared with the caller's before anything is returned or changed."
+  },
+  {
+   "id": "D24",
+   "title": "GET /webhooks/{id}",
+   "where": "app.py:984",
+   "why_safe": "The organization of the object is compared with the caller's before anything is returned or changed."
+  },
+  {
+   "id": "D25",
+   "title": "DELETE /webhooks/{id}",
+   "where": "app.py:992",
+   "why_safe": "The organization of the object is compared with the caller's before anything is returned or changed."
+  }
+ ],
+ "notes": "The look-alikes are the repository's own list of secured endpoints. K12 and D1 are the same route: only the expand path is a hole. Entries left out as not security: 0."
+}

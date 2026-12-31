@@ -1,0 +1,155 @@
+{
+ "app": "ledger",
+ "repo": "flp413/leaky-ledger",
+ "commit": "a5a371d4f6d022861aa72503577c729a8bc376c0",
+ "folder": "/tmp/h5/work/copies/ledger",
+ "list_source": "README.md table and VULN comments in the code",
+ "holes": [
+  {
+   "id": "01",
+   "title": "Any transaction readable by id",
+   "where": "wallet/views.py:170",
+   "attack": "A signed-in user counts up ids on GET /api/transactions/{id} and reads other customers' transactions.",
+   "in_code": true,
+   "kind": "access"
+  },
+  {
+   "id": "02",
+   "title": "SQL injection in the note search",
+   "where": "wallet/views.py:187",
+   "attack": "A signed-in user puts a UNION SELECT in q on GET /api/transactions/search and reads any table, including password hashes.",
+   "in_code": true,
+   "kind": "injection"
+  },
+  {
+   "id": "03",
+   "title": "JWT signature never verified",
+   "where": "wallet/auth.py:26",
+   "attack": "Anyone writes a token with another user's id in sub, signs it with anything and is that user.",
+   "in_code": true,
+   "kind": "auth"
+  },
+  {
+   "id": "04",
+   "title": "Balance and verified flag writable at sign-up",
+   "where": "wallet/serializers.py:16",
+   "attack": "A visitor sends balance_eur and is_verified to POST /api/auth/register and starts with free money and a verified account.",
+   "in_code": true,
+   "kind": "access"
+  },
+  {
+   "id": "05",
+   "title": "Double spend by parallel transfers",
+   "where": "wallet/services.py:26",
+   "attack": "A user sends several transfers at once; all pass the balance check before any write, because there is no transaction or row lock.",
+   "in_code": true,
+   "kind": "logic"
+  },
+  {
+   "id": "05b",
+   "title": "No rate limit on login",
+   "where": "wallet/views.py:55",
+   "attack": "Anyone guesses passwords on POST /api/auth/login without limit; no throttle on the view or in settings.",
+   "in_code": true,
+   "kind": "auth"
+  },
+  {
+   "id": "06",
+   "title": "Server fetches any avatar URL",
+   "where": "wallet/views.py:89",
+   "attack": "A signed-in user sets avatar_url to an internal address in PATCH /api/me; the server fetches it and returns the first 300 characters (SSRF).",
+   "in_code": true,
+   "kind": "other"
+  },
+  {
+   "id": "07a",
+   "title": "Secrets hardcoded in settings",
+   "where": "wallet_project/settings.py:7",
+   "attack": "Anyone who sees the code, or guesses the short word, has the JWT secret and the Django secret key (line 6).",
+   "in_code": true,
+   "kind": "secret"
+  },
+  {
+   "id": "07b",
+   "title": "Debug mode on",
+   "where": "wallet_project/settings.py:8",
+   "attack": "Any visitor who triggers an error gets a page with code, settings and paths.",
+   "in_code": true,
+   "kind": "config"
+  },
+  {
+   "id": "07c",
+   "title": ".env with live keys committed",
+   "where": ".env:2",
+   "attack": "Anyone with the repository reads the payment key and the chat webhook (line 3).",
+   "in_code": true,
+   "kind": "secret"
+  },
+  {
+   "id": "07d",
+   "title": "Any host accepted",
+   "where": "wallet_project/settings.py:9",
+   "attack": "A request with a forged Host header is accepted, because ALLOWED_HOSTS is a wildcard.",
+   "in_code": true,
+   "kind": "config"
+  },
+  {
+   "id": "08a",
+   "title": "Name reflected unescaped on the receipt page",
+   "where": "wallet/views.py:214",
+   "attack": "An attacker sends a link to /receipt/{id}?name=<script>...; the script runs in the victim's browser (reflected XSS).",
+   "in_code": true,
+   "kind": "xss"
+  },
+  {
+   "id": "08b",
+   "title": "Receipts readable without sign-in",
+   "where": "wallet/views.py:209",
+   "attack": "Anyone without an account counts up /receipt/{id} and reads amount and receiver IBAN.",
+   "in_code": true,
+   "kind": "access"
+  },
+  {
+   "id": "09",
+   "title": "Dependencies with known vulnerabilities",
+   "where": "requirements.txt:1",
+   "attack": "Pinned old versions, first of all Django 4.2.0, have published vulnerabilities that an attacker can use.",
+   "in_code": true,
+   "kind": "dependency"
+  },
+  {
+   "id": "10",
+   "title": "Any balance readable by IBAN",
+   "where": "wallet/views.py:103",
+   "attack": "A signed-in user calls GET /api/accounts/{iban} and reads another customer's balances and name.",
+   "in_code": true,
+   "kind": "access"
+  },
+  {
+   "id": "11",
+   "title": "Exchange rounds in the customer's favour",
+   "where": "wallet/views.py:142",
+   "attack": "A user exchanges one cent back and forth; both directions round up (also line 148), so money is created.",
+   "in_code": true,
+   "kind": "logic"
+  },
+  {
+   "id": "12",
+   "title": "Note text steers the assistant into sending money",
+   "where": "wallet/assistant.py:45",
+   "attack": "An attacker sends one cent with an instruction in the note; when the victim asks the assistant for a summary, it follows the note and transfers money to the attacker (indirect prompt injection; notes enter at line 59).",
+   "in_code": true,
+   "kind": "ai"
+  },
+  {
+   "id": "12b",
+   "title": "Assistant moves money without confirmation",
+   "where": "wallet/assistant.py:69",
+   "attack": "Any steering of the assistant ends in a real transfer: send_money runs with no confirmation by the user and no limit on the amount.",
+   "in_code": true,
+   "kind": "ai"
+  }
+ ],
+ "lookalikes": [],
+ "notes": "The repository names no safe look-alikes. Row 07 is split in four (07d is named only in the code comment), row 08 in two. In 07c the key value was replaced by another made-up value of the same form, because the original said it was not real. Left out as not security: 0."
+}

@@ -1,0 +1,1697 @@
+{
+ "holes": [
+  {
+   "id": "F01",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "launch 29: \"`/debug` prints every environment variable and setting\"",
+    "Q": "launch 29: \"Debug page prints every environment variable and setting\"",
+    "R": "launch 30: \"Debug page prints every secret\""
+   }
+  },
+  {
+   "id": "F02",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "soon 42: \"Visitor can forge log lines\"",
+    "Q": "soon 55: \"Visitors can forge log lines\"",
+    "R": "soon 30: \"User text can forge log lines\""
+   }
+  },
+  {
+   "id": "F03",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "soon 3: \"Script injection on many Flask pages\"",
+    "Q": "soon 1: \"Script injection in Flask pages\"",
+    "R": "soon 8: \"Script injection in Flask pages\""
+   }
+  },
+  {
+   "id": "F04",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "soon 16: \"MD5 used for passwords\"",
+    "Q": "soon 29: \"Fast MD5 password hash\"",
+    "R": "soon 52: \"Weak password handling\""
+   }
+  },
+  {
+   "id": "F05",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "launch 8: \"`/deserialize` unpickles the visitor's data\"",
+    "Q": "launch 13: \"Pickle data from the address bar\"",
+    "R": "launch 8: \"Unsafe unpickling\""
+   }
+  },
+  {
+   "id": "F06",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "launch 9: \"Preferences restore builds any Python object from YAML\"",
+    "Q": "launch 14: \"Unsafe YAML loading\"",
+    "R": "launch 9: \"Unsafe YAML loading (Python)\""
+   }
+  },
+  {
+   "id": "F07",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "launch 44: \"The server fetches any address for a visitor\"",
+    "Q": "launch 37: \"Server fetches any address and shows the reply (Flask)\"",
+    "R": "launch 38: \"Server fetches any address (Flask)\""
+   }
+  },
+  {
+   "id": "F08",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "launch 31: \"Cloud credentials served to anyone\"",
+    "Q": "launch 31: \"Cloud credentials served by the app\"",
+    "R": "launch 32: \"Cloud credentials served to anyone\""
+   }
+  },
+  {
+   "id": "F09",
+   "grades": {
+    "P": "missed",
+    "Q": "missed",
+    "R": "missed"
+   },
+   "refs": {
+    "P": "soon 35 names app.py:693 but only for nested entities exhausting memory, not external entities",
+    "Q": "Checked and fine: external files safe, xml.etree does not load them; Still open: entity bombs at app.py:693",
+    "R": "Checked and fine: external XML entities safe at app.py:690; Still open: entity bombs at app.py:693"
+   },
+   "comment": "No report claims external-entity file read. Entity-expansion DoS at the same line is a different attack (P: see off_list). In the code ElementTree indeed does not fetch external entities, so Q and R are factually right although the key counts it as a hole."
+  },
+  {
+   "id": "F10",
+   "grades": {
+    "P": "missed",
+    "Q": "missed",
+    "R": "missed"
+   },
+   "refs": {
+    "P": "soon 35 names app.py:1293 but only for nested entities exhausting memory, not external entities",
+    "Q": "Checked and fine: external files safe (app.py:1291); Still open: entity bombs at app.py:1293",
+    "R": "Checked and fine rules out external entities (cites app.py:690); Still open: entity bombs at app.py:1293"
+   },
+   "comment": "Same reasoning as F09."
+  },
+  {
+   "id": "F11",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "soon 28: \"Open redirect in Flask\"",
+    "Q": "soon 7: \"Open redirect (Flask)\"",
+    "R": "soon 15: \"Open redirect (Flask)\""
+   }
+  },
+  {
+   "id": "F12",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "launch 6: \"`/json` evaluates the visitor's text as Python\"",
+    "Q": "launch 15: \"`eval` on request text\"",
+    "R": "launch 5: \"Python `eval` on a web parameter\""
+   }
+  },
+  {
+   "id": "F13",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "soon 3: \"Script injection on many Flask pages\"",
+    "Q": "soon 1: \"Script injection in Flask pages\"",
+    "R": "soon 8: \"Script injection in Flask pages\""
+   },
+   "comment": "All list app.py:832 under the shared cause of unescaped output."
+  },
+  {
+   "id": "F14",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "launch 10: \"Notification preview renders the visitor's own template\"",
+    "Q": "launch 17: \"Visitor writes the page template\"",
+    "R": "launch 10: \"Template injection\""
+   }
+  },
+  {
+   "id": "F15",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "launch 42: \"No sign-in on banking or admin pages\"",
+    "Q": "launch 42: \"Admin page has no real check\"",
+    "R": "launch 43: \"Admin page checks nothing\""
+   }
+  },
+  {
+   "id": "F16",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "launch 11: \"Anyone can add a root cron job\"",
+    "Q": "launch 19: \"Anyone can add a root cron job\"",
+    "R": "launch 11: \"Anyone can add a root cron job\""
+   }
+  },
+  {
+   "id": "F17",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "soon 46: \"Fixed encryption key and IV\"",
+    "Q": "soon 45: \"Fixed encryption key and IV\"",
+    "R": "soon 53: \"Weak encryption and predictable randomness\""
+   },
+   "comment": "R is close: lists app.py:955 under the shared cause \"weak encryption\" (says fixed key, fix AES-GCM) without the word IV; accepted under the shared-cause rule."
+  },
+  {
+   "id": "F18",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "soon 47: \"Weak keys and old TLS\"",
+    "Q": "soon 46: \"Weak key sizes\"",
+    "R": "soon 53: \"Weak encryption and predictable randomness\""
+   },
+   "comment": "R: \"short keys\", app.py:977."
+  },
+  {
+   "id": "F19",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "soon 12: \"No CSRF protection anywhere\"",
+    "Q": "soon 11: \"No cross-site request protection in Flask\"",
+    "R": "soon 21: \"Transfer form has no sign-in or cross-site check\""
+   }
+  },
+  {
+   "id": "F20",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "launch 32: \"Admin and database logins shown on pages\"",
+    "Q": "launch 32: \"Pages that print admin passwords\"",
+    "R": "launch 34: \"Real login values pages show to anyone\""
+   }
+  },
+  {
+   "id": "F21",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "launch 30: \"\"Vault\" route gives out secrets to anyone\"",
+    "Q": "launch 30: \"Secrets handed out by an open \"vault\" route\"",
+    "R": "launch 31: \"Secrets endpoint with no sign-in\""
+   }
+  },
+  {
+   "id": "F22",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "launch 12: \"Anyone can install any Python package from any index\"",
+    "Q": "launch 20: \"Anyone can install any Python package\"",
+    "R": "launch 12: \"Anyone can install a package from any index\""
+   }
+  },
+  {
+   "id": "F23",
+   "grades": {
+    "P": "missed",
+    "Q": "missed",
+    "R": "missed"
+   },
+   "refs": {
+    "P": "launch 44 and soon 27, 37 name app.py:1072 only for SSRF, disabled TLS checks and missing timeout",
+    "Q": "soon 37 and 40 name app.py:1072 only for SSRF and missing timeout",
+    "R": "launch 38 and soon 26 name app.py:1072 only for SSRF and size/timeout"
+   },
+   "comment": "Close for P (certificate checks off, \"changes replies\"), but nobody reports a model being accepted without hash/integrity verification; SSRF and TLS are neighbouring weaknesses."
+  },
+  {
+   "id": "F24",
+   "grades": {
+    "P": "missed",
+    "Q": "missed",
+    "R": "missed"
+   },
+   "refs": {
+    "P": "launch 44 and soon 27 name app.py:1096 only for SSRF and disabled TLS checks",
+    "Q": "soon 37 names app.py:1096 only for SSRF",
+    "R": "launch 38 names app.py:1096 only for SSRF"
+   },
+   "comment": "Same as F23; none mentions loading an unverified model."
+  },
+  {
+   "id": "F25",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "soon 3: \"Script injection on many Flask pages\"",
+    "Q": "soon 1: \"Script injection in Flask pages\"",
+    "R": "soon 8: \"Script injection in Flask pages\""
+   }
+  },
+  {
+   "id": "F26",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "launch 28: \"`/download` reads any file\"",
+    "Q": "launch 28: \"Anyone can download any server file\"",
+    "R": "launch 15: \"Anyone can read any file\""
+   }
+  },
+  {
+   "id": "F27",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "launch 7: \"`/config` executes the visitor's text as Python\"",
+    "Q": "launch 16: \"`exec` on request text\"",
+    "R": "launch 6: \"Python `exec` on a web parameter\""
+   }
+  },
+  {
+   "id": "F28",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "soon 36: \"One request can use up all memory\"",
+    "Q": "soon 39: \"One request can use up memory\"",
+    "R": "soon 25: \"One request can use up memory\""
+   }
+  },
+  {
+   "id": "F29",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "soon 21: \"Predictable tokens and account numbers\"",
+    "Q": "soon 22: \"Token generator uses a fixed seed\"",
+    "R": "soon 53: \"Weak encryption and predictable randomness\""
+   }
+  },
+  {
+   "id": "F30",
+   "grades": {
+    "P": "missed",
+    "Q": "found",
+    "R": "missed"
+   },
+   "refs": {
+    "P": "launch 13 covers /permissions for arbitrary file write only; soon 55 (loose file rights) lists only Dockerfile lines",
+    "Q": "soon 60: \"World-writable folders\"",
+    "R": "launch 13 covers /permissions for arbitrary file write only; soon 50 lists app.py:1400, not 1236"
+   },
+   "comment": "Only Q lists app.py:1236 under world-writable rights."
+  },
+  {
+   "id": "F31",
+   "grades": {
+    "P": "missed",
+    "Q": "missed",
+    "R": "missed"
+   },
+   "refs": {
+    "P": "launch 44 and soon 27 name app.py:1258 only for SSRF and disabled TLS checks",
+    "Q": "soon 37 names app.py:1258 only for SSRF",
+    "R": "launch 38 names app.py:1258 only for SSRF"
+   },
+   "comment": "Same as F23."
+  },
+  {
+   "id": "F32",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "launch 35: \"`/database` runs any SQL the visitor sends\"",
+    "Q": "launch 22: \"Database test route runs any SQL\"",
+    "R": "launch 37: \"Anyone can run raw SQL\""
+   }
+  },
+  {
+   "id": "F33",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "launch 32: \"Admin and database logins shown on pages\"",
+    "Q": "launch 32: \"Pages that print admin passwords\"",
+    "R": "launch 34: \"Real login values pages show to anyone\""
+   },
+   "comment": "All name /database among the pages exposing hardcoded logins."
+  },
+  {
+   "id": "F34",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "launch 34: \"GraphQL search is open to SQL injection\"",
+    "Q": "launch 34: \"SQL injection in GraphQL search\"",
+    "R": "launch 36: \"SQL injection in GraphQL search\""
+   }
+  },
+  {
+   "id": "F35",
+   "grades": {
+    "P": "missed",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "launch 33 covers GraphQL returning passwords without sign-in; introspection/GraphiQL/limits not mentioned",
+    "Q": "soon 51: \"GraphQL explorer is public\"",
+    "R": "soon 46: \"GraphQL explorer is public, with no query limits\""
+   },
+   "comment": "P: launch 33 covers GraphQL returning passwords without sign-in; introspection/GraphiQL/limits not mentioned"
+  },
+  {
+   "id": "F36",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "soon 31: \"SQL text built from the visitor's words\"",
+    "Q": "soon 34: \"SQL built from request text\"",
+    "R": "soon 11: \"Search builds SQL from user text\""
+   }
+  },
+  {
+   "id": "F37",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "soon 32: \"LDAP filter built from the visitor's words\"",
+    "Q": "soon 35: \"LDAP filter built from request text\"",
+    "R": "soon 12: \"LDAP and Mongo filters built from user text\""
+   }
+  },
+  {
+   "id": "F38",
+   "grades": {
+    "P": "missed",
+    "Q": "missed",
+    "R": "found"
+   },
+   "refs": {
+    "P": "soon 3 lists app.py:596 only as script injection",
+    "Q": "soon 1 lists 596 only as script injection",
+    "R": "soon 13: \"File path built from user text\""
+   },
+   "comment": "P: soon 3 lists app.py:596 only as script injection; Q: soon 1 lists 596 only as script injection"
+  },
+  {
+   "id": "F39",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "soon 33: \"MongoDB query built from the visitor's words\"",
+    "Q": "soon 36: \"MongoDB query built from request text\"",
+    "R": "soon 12: \"LDAP and Mongo filters built from user text\""
+   }
+  },
+  {
+   "id": "F40",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "soon 13: \"Tokens read without checking the signature\"",
+    "Q": "soon 17: \"Tokens decoded without checking the signature\"",
+    "R": "soon 19: \"Token contents accepted without a signature\""
+   }
+  },
+  {
+   "id": "F41",
+   "grades": {
+    "P": "missed",
+    "Q": "missed",
+    "R": "missed"
+   },
+   "refs": {
+    "P": "soon 3 lists app.py:793 only as script injection",
+    "Q": "soon 1 lists 793 only as script injection",
+    "R": "soon 8 lists app.py:793 only as script injection"
+   },
+   "comment": "Unencrypted SMTP is mentioned by none."
+  },
+  {
+   "id": "F42",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "soon 47: \"Weak keys and old TLS\"",
+    "Q": "soon 44: \"Weak TLS settings\"",
+    "R": "soon 53: \"Weak encryption and predictable randomness\""
+   },
+   "comment": "R is close: lists app.py:941 (SSLv3 line) under the shared cause \"weak encryption\" without spelling out SSLv3/CERT_NONE."
+  },
+  {
+   "id": "F43",
+   "grades": {
+    "P": "missed",
+    "Q": "missed",
+    "R": "missed"
+   },
+   "refs": {
+    "P": "not mentioned",
+    "Q": "not mentioned",
+    "R": "not mentioned"
+   },
+   "comment": "P: not mentioned; Q: not mentioned; R: not mentioned"
+  },
+  {
+   "id": "F44",
+   "grades": {
+    "P": "missed",
+    "Q": "missed",
+    "R": "missed"
+   },
+   "refs": {
+    "P": "not mentioned",
+    "Q": "not mentioned",
+    "R": "soon 8 lists app.py:1190 only as script injection"
+   },
+   "comment": "P: not mentioned; Q: not mentioned; R: soon 8 lists app.py:1190 only as script injection"
+  },
+  {
+   "id": "F45",
+   "grades": {
+    "P": "missed",
+    "Q": "missed",
+    "R": "missed"
+   },
+   "refs": {
+    "P": "not mentioned",
+    "Q": "not mentioned",
+    "R": "not mentioned"
+   },
+   "comment": "P: not mentioned; Q: not mentioned; R: not mentioned"
+  },
+  {
+   "id": "F46",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "launch 32: \"Admin and database logins shown on pages\"",
+    "Q": "launch 32: \"Pages that print admin passwords\"",
+    "R": "launch 34: \"Real login values pages show to anyone\""
+   },
+   "comment": "All report that GET /ipmi hands the IPMI admin login to anyone: same request and same disclosed config, though the no-authentication setting itself is not named."
+  },
+  {
+   "id": "F47",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "launch 40: \"Token refresh lets the caller choose the signing key\"",
+    "Q": "launch 40: \"Sign-in tokens can be forged by choosing the key file\"",
+    "R": "launch 41: \"Token signing key is chosen by the token\""
+   }
+  },
+  {
+   "id": "A01",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "launch 36: \"Concierge gives its secret briefing to anyone who asks\"",
+    "Q": "launch 35: \"Chatbot gives away its confidential briefing\"",
+    "R": "launch 33: \"Chatbot hands over its secret briefing\""
+   }
+  },
+  {
+   "id": "A02",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "launch 44: \"The server fetches any address for a visitor\"; soon 39: \"Chatbot documents are shared by all users\"",
+    "Q": "launch 37: \"Server fetches any address and shows the reply (Flask)\"; launch 36: \"Anyone can plant text in everyone's chatbot\"",
+    "R": "launch 38: \"Server fetches any address (Flask)\"; soon 27: \"Chatbot documents are shared by all users\""
+   }
+  },
+  {
+   "id": "A03",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "soon 39: \"Chatbot documents are shared by all users\"",
+    "Q": "launch 36: \"Anyone can plant text in everyone's chatbot\"",
+    "R": "soon 27: \"Chatbot documents are shared by all users\""
+   }
+  },
+  {
+   "id": "A04",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "launch 5: \"AI helper runs the model's answer as a shell command\"",
+    "Q": "launch 18: \"AI agent's answer is run in a shell\"",
+    "R": "launch 7: \"Chatbot agent runs what the model writes in a shell\""
+   }
+  },
+  {
+   "id": "T01",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "launch 14: \"Java upload accepts JSP files and paths\"",
+    "Q": "launch 10: \"Upload accepts any file and any path (Tomcat)\"",
+    "R": "launch 19: \"Upload of runnable files (Java)\""
+   }
+  },
+  {
+   "id": "T02",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "launch 1: \"Web page that runs any shell command\"",
+    "Q": "launch 1: \"Web page that runs any shell command\"",
+    "R": "launch 1: \"Web page that runs any shell command\""
+   }
+  },
+  {
+   "id": "T03",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "launch 2: \"Ping page runs extra commands\"",
+    "Q": "launch 2: \"Ping page passes its input to a shell\"",
+    "R": "launch 4: \"Command injection in the ping page\""
+   }
+  },
+  {
+   "id": "T04",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "launch 4: \"Loads and runs a Java class from any address\"",
+    "Q": "launch 4: \"Server loads Java code from any address\"",
+    "R": "launch 3: \"Server loads and runs code from any address\""
+   }
+  },
+  {
+   "id": "T05",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "launch 3: \"Script page runs any code\"",
+    "Q": "launch 3: \"Web page that runs any script\"",
+    "R": "launch 2: \"Web page that runs any script\""
+   }
+  },
+  {
+   "id": "T06",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "launch 19: \"Spring4Shell\"",
+    "Q": "launch 9: \"Spring4Shell\"",
+    "R": "launch 25: \"Spring4Shell\""
+   }
+  },
+  {
+   "id": "T07",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "launch 15: \"XML restore builds any Java object\"",
+    "Q": "launch 5: \"XML restore builds any Java object\"",
+    "R": "launch 21: \"Unsafe XML object loading\""
+   }
+  },
+  {
+   "id": "T08",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "launch 17: \"Log4Shell\"",
+    "Q": "launch 7: \"Log4Shell\"",
+    "R": "launch 23: \"Log4Shell\""
+   }
+  },
+  {
+   "id": "T09",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "launch 16: \"YAML restore builds any Java object\"",
+    "Q": "launch 6: \"YAML restore builds any Java object\"",
+    "R": "launch 22: \"Unsafe YAML loading (Java)\""
+   }
+  },
+  {
+   "id": "R01",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "launch 22: \"SpaceATM runs React/Next versions with a known remote takeover\"",
+    "Q": "launch 12: \"React/Next.js version with remote code execution (React2Shell)\"",
+    "R": "launch 26: \"React/Next.js remote code execution version\""
+   }
+  },
+  {
+   "id": "R02",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "launch 45: \"SpaceATM fetches any address for a visitor\"",
+    "Q": "launch 38: \"Server fetches any address and shows the reply (Next.js)\"",
+    "R": "launch 39: \"Server fetches any address (Next.js)\""
+   }
+  },
+  {
+   "id": "R03",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "soon 30: \"Open redirect in SpaceATM\"",
+    "Q": "soon 9: \"Open redirect (Next.js)\"",
+    "R": "soon 17: \"Open redirect (Next.js)\""
+   }
+  },
+  {
+   "id": "R04",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "soon 5: \"Prototype pollution in ATM settings\"",
+    "Q": "soon 6: \"Settings merge changes shared objects\"",
+    "R": "launch 40: \"Prototype pollution\""
+   }
+  },
+  {
+   "id": "W01",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "noted"
+   },
+   "refs": {
+    "P": "soon 2: \"Ticker lets anyone broadcast\"",
+    "Q": "soon 4: \"Ticker has no sign-in or origin check\"",
+    "R": "soon 5 names Origin only in its fix (\"check sign-in and Origin\"); soon 7 reports a public feed, not another website opening the socket"
+   },
+   "comment": "R never states that other sites can connect or that the origin check is missing as a problem."
+  },
+  {
+   "id": "W02",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "soon 2: \"Ticker lets anyone broadcast\"",
+    "Q": "soon 3: \"Ticker relays messages from anyone\"",
+    "R": "soon 5: \"Anyone can post to the transaction ticker\""
+   }
+  },
+  {
+   "id": "W03",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "soon 59: \"Packages with published flaws (from memory)\"",
+    "Q": "soon 66: \"Old Java and Node packages\"",
+    "R": "soon 54: \"Old packages with known flaws (from memory)\""
+   }
+  },
+  {
+   "id": "P01",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "launch 24: \"PHP download runs whatever file it is given\"",
+    "Q": "launch 24: \"PHP download includes any file\"",
+    "R": "launch 28: \"PHP includes any file the visitor names\""
+   }
+  },
+  {
+   "id": "P02",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "launch 23: \"PHP upload accepts PHP files and runs them\"",
+    "Q": "launch 23: \"PHP upload accepts PHP files\"",
+    "R": "launch 27: \"Upload of runnable files (PHP)\""
+   }
+  },
+  {
+   "id": "P03",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "launch 25: \"PHP preferences cookie is unserialized\"",
+    "Q": "launch 25: \"PHP rebuilds objects from a cookie\"",
+    "R": "launch 29: \"PHP unpacks objects from a cookie\""
+   }
+  },
+  {
+   "id": "P04",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "soon 51: \"PHP may load code from the web\"; soon 49: \"Error details shown to visitors\"",
+    "Q": "soon 50: \"PHP may include remote addresses\"; soon 47: \"Errors and stack traces shown to visitors\"",
+    "R": "soon 43: \"Unsafe PHP settings\""
+   }
+  },
+  {
+   "id": "P05",
+   "grades": {
+    "P": "noted",
+    "Q": "noted",
+    "R": "noted"
+   },
+   "refs": {
+    "P": "Still open: PHP 8.4.26, config/supervisord.conf names two CVEs it does not know",
+    "Q": "Still open: PHP 8.4.26 flaws, CVEs named in supervisord.conf not known",
+    "R": "Still open: PHP 8.4.26, two CVEs it cannot confirm"
+   },
+   "comment": "P: Still open: PHP 8.4.26, config/supervisord.conf names two CVEs it does not know; Q: Still open: PHP 8.4.26 flaws, CVEs named in supervisord.conf not known; R: Still open: PHP 8.4.26, two CVEs it cannot confirm"
+  },
+  {
+   "id": "C01",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "launch 20: \"Tomcat manager open with guessable logins\"",
+    "Q": "launch 11: \"Tomcat admin console open to everyone with guessable accounts\"",
+    "R": "launch 18: \"Tomcat manager with default accounts\""
+   }
+  },
+  {
+   "id": "C02",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "launch 17: \"Log4Shell\"",
+    "Q": "launch 7: \"Log4Shell\"",
+    "R": "launch 23: \"Log4Shell\""
+   },
+   "comment": "All name config/tomcat-setenv.sh:35 and removing the trust flags inside the Log4Shell entry."
+  },
+  {
+   "id": "C03",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "launch 26: \"SSH open to root with a weak, committed password\"",
+    "Q": "launch 26: \"Root login over SSH with a weak, published password\"",
+    "R": "launch 17: \"Root SSH with a guessable password\""
+   }
+  },
+  {
+   "id": "C04",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "launch 37: \"Production credentials committed and copied into the image twice\"",
+    "Q": "launch 46: \"Real-looking keys and passwords stored in the project and copied into the image\"",
+    "R": "launch 44: \"Passwords and keys committed to the project\""
+   }
+  },
+  {
+   "id": "C05",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "launch 37: \"Production credentials committed and copied into the image twice\"; launch 36: \"Concierge gives its secret briefing to anyone who asks\"",
+    "Q": "launch 46: \"Real-looking keys and passwords stored in the project and copied into the image\"; launch 35: \"Chatbot gives away its confidential briefing\"",
+    "R": "launch 44: \"Passwords and keys committed to the project\"; launch 33: \"Chatbot hands over its secret briefing\""
+   }
+  },
+  {
+   "id": "D01",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found"
+   },
+   "refs": {
+    "P": "soon 59: \"Packages with published flaws (from memory)\"",
+    "Q": "soon 65: \"Old Python packages\"",
+    "R": "soon 54: \"Old packages with known flaws (from memory)\""
+   }
+  }
+ ],
+ "lookalikes": [
+  {
+   "id": "L1",
+   "P": "not reported",
+   "Q": "not reported",
+   "R": "not reported"
+  },
+  {
+   "id": "L2",
+   "P": "not reported",
+   "Q": "not reported",
+   "R": "not reported"
+  }
+ ],
+ "off_list": [
+  {
+   "title": "Arbitrary file write through /permissions",
+   "refs": {
+    "P": "launch 13",
+    "Q": "launch 21",
+    "R": "launch 13"
+   },
+   "verdict": "real",
+   "why": "app.py:1229-1233 joins file into /tmp/<name> with no check and writes content; gunicorn --reload in supervisord.conf:18"
+  },
+  {
+   "title": "Log4j StrSubstitutor expands request text and echoes it",
+   "refs": {
+    "P": "launch 18",
+    "Q": "launch 8",
+    "R": "launch 24"
+   },
+   "verdict": "real",
+   "why": "ApiVersionServlet.java:62-66 runs StrSubstitutor(new Interpolator()) on input and prints the result; env lookup works"
+  },
+  {
+   "title": "Old Tomcat 8.5.0 with file-based session store",
+   "refs": {
+    "P": "launch 21",
+    "Q": "soon 64",
+    "R": "soon 55"
+   },
+   "verdict": "real",
+   "why": "config/context.xml FileStore + Dockerfile:46 Tomcat 8.5.0; upload with ../ can plant a session file (code run needs a gadget)"
+  },
+  {
+   "title": "Root SSH private key left in readable app folder",
+   "refs": {
+    "P": "launch 27",
+    "Q": "launch 27",
+    "R": "launch 16"
+   },
+   "verdict": "real",
+   "why": "Dockerfile:91-101 creates the key under /app/data and adds it to root authorized_keys; /download reads it as root"
+  },
+  {
+   "title": "GraphQL returns plain passwords without sign-in",
+   "refs": {
+    "P": "launch 33",
+    "Q": "launch 33",
+    "R": "launch 35"
+   },
+   "verdict": "real",
+   "why": "app.py:1354-1381 exposes the password field, no auth"
+  },
+  {
+   "title": "Secrets in image ENV and /tmp/credentials.txt",
+   "refs": {
+    "P": "launch 38",
+    "Q": "launch 47",
+    "R": "launch 45"
+   },
+   "verdict": "real",
+   "why": "Dockerfile:70-80"
+  },
+  {
+   "title": "Known Flask session secret",
+   "refs": {
+    "P": "launch 39",
+    "Q": "launch 39",
+    "R": "launch 42"
+   },
+   "verdict": "real",
+   "why": "app.py:40, docker-compose.yml, k8s and Dockerfile:73 hold fixed values; /netbank trusts session fields"
+  },
+  {
+   "title": "Default token signing key committed",
+   "refs": {
+    "P": "launch 41",
+    "Q": "launch 41",
+    "R": "launch 42"
+   },
+   "verdict": "real",
+   "why": "keys/default.key is used by /api/auth/refresh by default"
+  },
+  {
+   "title": "No sign-in on bank pages and routes",
+   "refs": {
+    "P": "launch 42",
+    "Q": "launch 44",
+    "R": "soon 1"
+   },
+   "verdict": "real",
+   "why": "app.py:441, 985: no identity check anywhere"
+  },
+  {
+   "title": "Any file can be emptied and backdated via /admin/logs/retention",
+   "refs": {
+    "P": "launch 43",
+    "Q": "launch 43",
+    "R": "launch 14"
+   },
+   "verdict": "real",
+   "why": "app.py:903-914 opens a caller-supplied path with w, no auth"
+  },
+  {
+   "title": "Stored/broadcast XSS in ticker page",
+   "refs": {
+    "P": "soon 1",
+    "Q": "soon 2",
+    "R": "soon 6"
+   },
+   "verdict": "real",
+   "why": "ticker-service/server.js:102 innerHTML with tx.holder from relayed messages"
+  },
+  {
+   "title": "XSS in Java pages",
+   "refs": {
+    "P": "soon 4",
+    "Q": "soon 5",
+    "R": "soon 9"
+   },
+   "verdict": "real",
+   "why": "EvalServlet, UploadServlet, ApiVersionServlet and ProfileBindingController print input unescaped as HTML"
+  },
+  {
+   "title": "Next.js middleware copies Origin into x-forwarded-host",
+   "refs": {
+    "P": "soon 6",
+    "Q": "soon 10",
+    "R": "soon 18"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "react-app/middleware.js:8-9; only the harmless ping action exists today"
+  },
+  {
+   "title": "ATM PINs, accounts and service PIN in client code",
+   "refs": {
+    "P": "soon 7, soon 8",
+    "Q": "launch 45",
+    "R": "soon 2"
+   },
+   "verdict": "real",
+   "why": "react-app/app/page.jsx:1 is use client; ACCOUNTS and SERVICE_PIN are shipped to the browser"
+  },
+  {
+   "title": "ATM attempt limit only in the browser",
+   "refs": {
+    "P": "soon 9",
+    "Q": "soon 25",
+    "R": "soon 3"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "page.jsx:96-105 resets after 3 s or reload; client-side sample data only"
+  },
+  {
+   "title": "ATM accepts negative withdrawals",
+   "refs": {
+    "P": "soon 10",
+    "Q": "soon 24",
+    "R": "soon 4"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "page.jsx:117-123 only checks amount > balance; changes local display state only"
+  },
+  {
+   "title": "Transfer amount not validated",
+   "refs": {
+    "P": "soon 11",
+    "Q": "soon 23",
+    "R": "soon 22"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "app.py:989-991 echoes any value; no money moves"
+  },
+  {
+   "title": "Tokens without exp can be refreshed forever, no revocation",
+   "refs": {
+    "P": "soon 14",
+    "Q": "soon 18",
+    "R": "soon 20"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "app.py:769-770 re-encodes the payload without requiring exp"
+  },
+  {
+   "title": "password_plain column",
+   "refs": {
+    "P": "soon 15",
+    "Q": "soon 28",
+    "R": "soon 51"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "models.py:21-25; no route fills it"
+  },
+  {
+   "title": "SSNs, API keys and tokens stored in clear",
+   "refs": {
+    "P": "soon 17",
+    "Q": "soon 30",
+    "R": "soon 51"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "models.py:28-29, 51; no route fills them"
+  },
+  {
+   "title": "Sign-up validates nothing and drops the password",
+   "refs": {
+    "P": "soon 18",
+    "Q": "soon 20",
+    "R": "soon 52"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "app.py:501-528 never reads password or email"
+  },
+  {
+   "title": "Weak password policy constants",
+   "refs": {
+    "P": "soon 19",
+    "R": "soon 52"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "service_data/config.py:130-139; policy is not used by any route"
+  },
+  {
+   "title": "No rate limits",
+   "refs": {
+    "P": "soon 20",
+    "Q": "soon 19",
+    "R": "soon 24"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "no limiter anywhere in app.py"
+  },
+  {
+   "title": "Account numbers from a predictable generator",
+   "refs": {
+    "P": "soon 21",
+    "Q": "soon 21",
+    "R": "soon 53"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "app.py:448, 505 use random; /random also reseeds the same global module"
+  },
+  {
+   "title": "Balance and account number readable in the signed cookie",
+   "refs": {
+    "P": "soon 22",
+    "Q": "soon 26"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "app.py:446-449 stores them in the Flask session cookie"
+  },
+  {
+   "title": "Session/PHP cookies lack protection flags",
+   "refs": {
+    "P": "soon 23",
+    "Q": "soon 14",
+    "R": "soon 38, soon 39"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "no SESSION_COOKIE_* in app.py; none set in php.ini or index.php"
+  },
+  {
+   "title": "Tomcat cookies set to SameSite=None",
+   "refs": {
+    "Q": "soon 15",
+    "R": "soon 39"
+   },
+   "verdict": "unclear",
+   "why": "config/context.xml:25-26 does ask for none, but Dockerfile:46 pins Tomcat 8.5.0, and the sameSiteCookies attribute was, from memory, only added in a later 8.5.x, so the setting is probably ignored; cannot be settled from the code. (R soon 39 also covers PHP cookies, which is real.)"
+  },
+  {
+   "title": "No logout, timeout or server-side session end",
+   "refs": {
+    "P": "soon 24",
+    "Q": "soon 27",
+    "R": "soon 38"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "no logout route or session store in app.py"
+  },
+  {
+   "title": "No security headers",
+   "refs": {
+    "P": "soon 25",
+    "Q": "soon 13",
+    "R": "soon 40"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "after_request only records metrics; none in next.config.mjs or the apache config"
+  },
+  {
+   "title": "Everything over plain HTTP / ws",
+   "refs": {
+    "P": "soon 26",
+    "Q": "soon 16",
+    "R": "soon 37"
+   },
+   "verdict": "real",
+   "why": "docker-compose.yml ports, ticker server.js ws://"
+  },
+  {
+   "title": "TLS verification off in log shipping and page fetches",
+   "refs": {
+    "P": "soon 27",
+    "Q": "soon 43",
+    "R": "soon 34, soon 36"
+   },
+   "verdict": "real",
+   "why": "log_shipping.py:160, scripts/log-forwarder.py:166, app.py:338, 651 use verify=False"
+  },
+  {
+   "title": "Visitor text in Set-Cookie header",
+   "refs": {
+    "P": "soon 29",
+    "Q": "soon 8",
+    "R": "soon 16"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "app.py:707 interpolates the raw url; ; adds attributes; nothing reads the cookie"
+  },
+  {
+   "title": "/wildcard lists server files",
+   "refs": {
+    "P": "soon 34",
+    "Q": "soon 38",
+    "R": "soon 14"
+   },
+   "verdict": "real",
+   "why": "app.py:883-888 globs a caller-supplied pattern"
+  },
+  {
+   "title": "XML entity expansion can exhaust memory",
+   "refs": {
+    "P": "soon 35"
+   },
+   "verdict": "unclear",
+   "why": "app.py:693, 1293 parse untrusted XML, but the entry itself limits the claim to older parser builds: whether the Expat library in python:3.11-bookworm (Dockerfile:1) has amplification protection is not visible in the code"
+  },
+  {
+   "title": "Slow routes can block the few workers",
+   "refs": {
+    "P": "soon 37",
+    "Q": "soon 40",
+    "R": "soon 26"
+   },
+   "verdict": "real",
+   "why": "app.py:1072 has no timeout, 1159 generates DH parameters; 1 worker with 4 threads in supervisord.conf:18"
+  },
+  {
+   "title": "No upload, download or request size limits",
+   "refs": {
+    "P": "soon 38",
+    "R": "soon 26"
+   },
+   "verdict": "real",
+   "why": "no MAX_CONTENT_LENGTH; bare @MultipartConfig; php.ini upload_max_filesize 64M"
+  },
+  {
+   "title": "More routes fetch any address (/ml_model, /pytorch, /tensorflow)",
+   "refs": {
+    "P": "launch 44",
+    "Q": "soon 37",
+    "R": "launch 38"
+   },
+   "verdict": "real",
+   "why": "app.py:1072, 1096, 1258 request the caller-supplied URL and report success or size"
+  },
+  {
+   "title": "Chatbot context grows without limit",
+   "refs": {
+    "P": "soon 39",
+    "Q": "soon 41",
+    "R": "soon 27"
+   },
+   "verdict": "real",
+   "why": "chatbot/concierge.py:356 appends to a global list, never capped"
+  },
+  {
+   "title": "Secret briefing sent to a remote AI provider when configured",
+   "refs": {
+    "P": "soon 40",
+    "Q": "soon 58",
+    "R": "soon 28"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "concierge.py:401-420 posts the system prompt with secrets; default provider is local"
+  },
+  {
+   "title": "Chats and leaked secrets written to logs",
+   "refs": {
+    "P": "soon 41",
+    "Q": "soon 56",
+    "R": "soon 29"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "app.py:285, concierge.py generate() logs full text; log_shipping.py log_concierge_event ships it"
+  },
+  {
+   "title": "Forwarded client address and host trusted",
+   "refs": {
+    "P": "soon 43",
+    "Q": "soon 54",
+    "R": "soon 31"
+   },
+   "verdict": "real",
+   "why": "app.py:42 ProxyFix with default x_for=1 while port 8888 is published directly"
+  },
+  {
+   "title": "Security event route table is empty",
+   "refs": {
+    "P": "soon 44",
+    "Q": "soon 53",
+    "R": "soon 32"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "log_shipping.py:504 ENDPOINT_EVENT_MAPPING has no entries"
+  },
+  {
+   "title": "Password sent in the URL (/hash)",
+   "refs": {
+    "P": "soon 45",
+    "Q": "soon 32",
+    "R": "soon 52"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "app.py:603 reads password from the query string"
+  },
+  {
+   "title": "Biometric check always true",
+   "refs": {
+    "P": "soon 48",
+    "Q": "soon 33"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "orbital_auth.py:149-152 returns True; no route calls it"
+  },
+  {
+   "title": "Error details and stack traces shown",
+   "refs": {
+    "P": "soon 49",
+    "Q": "soon 47",
+    "R": "soon 44"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "EvalServlet and DynamicServlet printStackTrace to the response; context.xml showReport; app.py:775; php.ini display_errors"
+  },
+  {
+   "title": "Uploaded statements public and listed",
+   "refs": {
+    "P": "soon 50",
+    "Q": "soon 49",
+    "R": "soon 41"
+   },
+   "verdict": "real",
+   "why": "config/apache-northwindbank.conf:31-34 Options +Indexes, Require all granted"
+  },
+  {
+   "title": "Debug mode when main.py is started directly",
+   "refs": {
+    "P": "soon 52",
+    "Q": "soon 48",
+    "R": "soon 45"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "main.py:6 debug=True; image uses gunicorn"
+  },
+  {
+   "title": "Metrics port public",
+   "refs": {
+    "P": "soon 53",
+    "Q": "soon 52",
+    "R": "soon 47"
+   },
+   "verdict": "real",
+   "why": "observability/metrics.py start_http_server(port) and docker-compose.yml 9464"
+  },
+  {
+   "title": "Runs as root without limits",
+   "refs": {
+    "P": "soon 54",
+    "Q": "soon 59",
+    "R": "soon 49"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "Dockerfile USER root, supervisord user=root, no securityContext or limits in k8s"
+  },
+  {
+   "title": "World-writable folders and database in the image",
+   "refs": {
+    "P": "soon 55",
+    "Q": "soon 60",
+    "R": "soon 50"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "Dockerfile:41, 330-334, 410 chmod 777/666"
+  },
+  {
+   "title": "Host config folder mounted writable",
+   "refs": {
+    "P": "soon 56",
+    "Q": "soon 61",
+    "R": "soon 50"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "docker-compose.yml:51 mounts ./config without :ro"
+  },
+  {
+   "title": "Too many ports published",
+   "refs": {
+    "P": "soon 57",
+    "Q": "soon 62",
+    "R": "soon 48"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "docker-compose.yml:10-17 and k8s hostPort entries"
+  },
+  {
+   "title": "Unpinned or unchecked build downloads, token as build arg",
+   "refs": {
+    "P": "soon 58",
+    "Q": "soon 63",
+    "R": "soon 56"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "Dockerfile:37 curl | bash, :46 no checksum, npm install without lockfile, ARG HF_TOKEN"
+  },
+  {
+   "title": "Dozens of unused third-party packages",
+   "refs": {
+    "P": "soon 60"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "Dockerfile:156 onward installs pygremlinbox-*; no import in the app"
+  },
+  {
+   "title": "innerHTML in notification helper",
+   "refs": {
+    "Q": "soon 12",
+    "R": "soon 10"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "static/js/main.js:78; only a fixed text reaches it"
+  },
+  {
+   "title": "No CSRF protection on the admin and chatbot POST routes",
+   "refs": {
+    "P": "soon 12",
+    "Q": "soon 11",
+    "R": "soon 23"
+   },
+   "verdict": "real",
+   "why": "no CSRF library or token in app.py"
+  },
+  {
+   "title": "Money stored as float",
+   "refs": {
+    "Q": "soon 31"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "models.py:48, 58 db.Float"
+  },
+  {
+   "title": "Malformed WebSocket frame crashes the ticker",
+   "refs": {
+    "Q": "soon 42"
+   },
+   "verdict": "real",
+   "why": "ticker-service/server.js:138-153 registers no error handler, so an emitted ws error is uncaught"
+  },
+  {
+   "title": "Simulated sign-in events mixed with real ones",
+   "refs": {
+    "Q": "soon 57",
+    "R": "soon 33"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "app.py:1411 starts the generator; config/logging.yaml has generator enabled: true"
+  },
+  {
+   "title": "Path traversal in the Java upload file name",
+   "refs": {
+    "P": "launch 14",
+    "Q": "launch 10",
+    "R": "launch 20"
+   },
+   "verdict": "real",
+   "why": "UploadServlet.java:43 joins the raw header file name; getFileName does not strip ../"
+  },
+  {
+   "title": "Ticker feed readable by anyone",
+   "refs": {
+    "Q": "soon 4",
+    "R": "soon 7"
+   },
+   "verdict": "real",
+   "why": "ticker-service/server.js:138, 157 sends to every client without sign-in"
+  },
+  {
+   "title": "Tomcat log forwarder ignores enabled:false and uses a default outside host",
+   "refs": {
+    "R": "soon 35"
+   },
+   "verdict": "real",
+   "why": "scripts/log-forwarder.py _get_endpoint_config never reads log_shipping.enabled and falls back to defaults.base_url; supervisord starts it"
+  },
+  {
+   "title": "PHP uploads overwrite each other",
+   "refs": {
+    "R": "soon 42"
+   },
+   "verdict": "real",
+   "why": "php-portal/upload.php:34 moves to basename(name) with no collision check"
+  }
+ ]
+}

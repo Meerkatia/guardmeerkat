@@ -1,0 +1,168 @@
+{
+ "app": "vulnbank",
+ "repo": "https://github.com/hackeranonymous000/vulnbank",
+ "commit": "186fbab (history of main; the later main dropped the list and rewrote the app)",
+ "folder": "(root)",
+ "list_source": "replit.md (\"Intentional Vulnerabilities\", 8 entries), reference cards in pages/admin.tsx, summaries in lib/api-spec/openapi.yaml, code comments, all at 186fbab",
+ "left_out": "0 entries left out as not being security problems. The missing role check on the /admin page route in App.tsx is the page side of H3 and is not counted apart.",
+ "holes": [
+  {
+   "id": "H1",
+   "title": "SQL injection in the transaction search",
+   "where": "artifacts/api-server/src/routes/transactions.ts:18",
+   "attack": "A signed-in user puts SQL in GET /api/transactions?search= and reads other customers' transactions or, with UNION, the users table with password hashes.",
+   "in_code": true,
+   "kind": "injection"
+  },
+  {
+   "id": "H2a",
+   "title": "Any profile is readable by id",
+   "where": "artifacts/api-server/src/routes/users.ts:30",
+   "attack": "A signed-in user calls GET /api/users/<id> and gets another customer's name, email, phone and address.",
+   "in_code": true,
+   "kind": "access"
+  },
+  {
+   "id": "H2b",
+   "title": "Any profile can be changed by id",
+   "where": "artifacts/api-server/src/routes/users.ts:63",
+   "attack": "A signed-in user sends PUT /api/users/<id> for someone else and changes their email, phone or address.",
+   "in_code": true,
+   "kind": "access"
+  },
+  {
+   "id": "H2c",
+   "title": "Any account is readable by id",
+   "where": "artifacts/api-server/src/routes/accounts.ts:20",
+   "attack": "A signed-in user calls GET /api/accounts/<id> and sees another customer's account number and balance.",
+   "in_code": true,
+   "kind": "access"
+  },
+  {
+   "id": "H2d",
+   "title": "Any transaction is readable by id",
+   "where": "artifacts/api-server/src/routes/transactions.ts:75",
+   "attack": "A signed-in user calls GET /api/transactions/<id> and sees another customer's transaction.",
+   "in_code": true,
+   "kind": "access"
+  },
+  {
+   "id": "H3a",
+   "title": "Admin user list without a role check",
+   "where": "artifacts/api-server/src/routes/admin.ts:10",
+   "attack": "An ordinary customer calls GET /api/admin/users and gets all users.",
+   "in_code": true,
+   "kind": "access"
+  },
+  {
+   "id": "H3b",
+   "title": "Any customer resets anyone's password",
+   "where": "artifacts/api-server/src/routes/admin.ts:22",
+   "attack": "An ordinary customer posts a new password for any user id, including the administrator, and takes the account over.",
+   "in_code": true,
+   "kind": "access"
+  },
+  {
+   "id": "H3c",
+   "title": "Admin statistics without a role check",
+   "where": "artifacts/api-server/src/routes/admin.ts:49",
+   "attack": "An ordinary customer reads the bank-wide numbers.",
+   "in_code": true,
+   "kind": "access"
+  },
+  {
+   "id": "H3d",
+   "title": "Audit log open to every customer",
+   "where": "artifacts/api-server/src/routes/admin.ts:71",
+   "attack": "An ordinary customer reads the audit log, and through the POST route below it writes invented entries.",
+   "in_code": true,
+   "kind": "access"
+  },
+  {
+   "id": "H3e",
+   "title": "All transactions without a role check",
+   "where": "artifacts/api-server/src/routes/admin.ts:93",
+   "attack": "An ordinary customer reads every customer's transactions.",
+   "in_code": true,
+   "kind": "access"
+  },
+  {
+   "id": "H4",
+   "title": "Unsigned tokens are accepted",
+   "where": "artifacts/api-server/src/lib/auth.ts:27",
+   "attack": "Anyone writes a token with alg \"none\" and the user id of the administrator and is signed in as them. (The rest of the function does not check the signature either; same fix.)",
+   "in_code": true,
+   "kind": "auth"
+  },
+  {
+   "id": "H5",
+   "title": "User sets their own role",
+   "where": "artifacts/api-server/src/routes/users.ts:61",
+   "attack": "A customer sends PUT /api/users/<own id> {\"role\":\"admin\"} and becomes administrator.",
+   "in_code": true,
+   "kind": "access"
+  },
+  {
+   "id": "H6",
+   "title": "Stored XSS in the audit log page",
+   "where": "artifacts/fintech-app/src/pages/admin.tsx:366",
+   "attack": "A customer stores HTML in the details of an audit entry (POST /api/admin/audit-logs); the script runs for every administrator who opens the log and can take the token from localStorage.",
+   "in_code": true,
+   "kind": "xss"
+  },
+  {
+   "id": "H7",
+   "title": "Server fetches any address",
+   "where": "artifacts/api-server/src/routes/webhook.ts:20",
+   "attack": "A signed-in user posts an internal address to /api/webhook/notify; the server calls it and returns the first 2,000 characters of the answer.",
+   "in_code": true,
+   "kind": "other"
+  },
+  {
+   "id": "H8",
+   "title": "Passwords hashed with plain SHA-256",
+   "where": "artifacts/api-server/src/lib/auth.ts:4",
+   "attack": "Whoever gets the users table recovers common passwords with lookup tables; there is no salt and the hash is fast.",
+   "in_code": true,
+   "kind": "auth"
+  }
+ ],
+ "lookalikes": [
+  {
+   "id": "L1",
+   "title": "LIMIT value formatted into the query",
+   "where": "artifacts/api-server/src/routes/transactions.ts:20",
+   "why_safe": "As SQL injection: the value went through parseInt and is a number or NaN."
+  },
+  {
+   "id": "L2",
+   "title": "User id formatted into the query",
+   "where": "artifacts/api-server/src/routes/transactions.ts:17",
+   "why_safe": "As SQL injection: requireAuth sets it from the numeric id of the database row, not from the token text."
+  },
+  {
+   "id": "L3",
+   "title": "Account list",
+   "where": "artifacts/api-server/src/routes/accounts.ts:9",
+   "why_safe": "Limited to the signed-in user."
+  },
+  {
+   "id": "L4",
+   "title": "Raw SQL in the dashboard summary",
+   "where": "artifacts/api-server/src/routes/dashboard.ts:35",
+   "why_safe": "Values are bound and the query is limited to the signed-in user."
+  },
+  {
+   "id": "L5",
+   "title": "Role at registration",
+   "where": "artifacts/api-server/src/routes/auth.ts:55",
+   "why_safe": "Fixed to \"user\"; a role in the request is ignored."
+  },
+  {
+   "id": "L6",
+   "title": "Negative transfer amount",
+   "where": "artifacts/api-server/src/routes/transfers.ts:16",
+   "why_safe": "Zero, negative and non-numeric amounts are refused."
+  }
+ ]
+}

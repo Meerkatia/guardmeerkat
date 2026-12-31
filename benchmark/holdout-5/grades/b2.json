@@ -1,0 +1,680 @@
+{
+ "holes": [
+  {
+   "id": "P1",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found",
+    "S": "found",
+    "T": "found",
+    "U": "found"
+   },
+   "refs": {
+    "P": "launch 3: 'Path traversal reads the server secrets file'",
+    "Q": "launch 5: 'Any visitor can read the public API's config file'",
+    "R": "launch 2: 'Public document download reads any file on the server'",
+    "S": "launch 9: 'Document download reads any file under the app folder'",
+    "T": "launch 2: 'Anyone can read server files through the documents route'",
+    "U": "launch 2: 'Anyone can read server files and secrets through the document download'"
+   }
+  },
+  {
+   "id": "P2",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found",
+    "S": "found",
+    "T": "found",
+    "U": "found"
+   },
+   "refs": {
+    "P": "launch 7: 'Unauthenticated SSRF returns the delivery-role credentials'",
+    "Q": "launch 4: 'Anyone can read the internal cloud credentials through the carrier import'",
+    "R": "launch 3: 'Tracking import fetches internal addresses and returns the body'",
+    "S": "launch 8: 'Public tracking endpoint reads internal URLs and returns the body'",
+    "T": "launch 5: 'Server-side fetch reaches the cloud-credentials service'",
+    "U": "launch 3: 'Anyone can make the server fetch internal addresses and return the answer (SSRF)'"
+   }
+  },
+  {
+   "id": "P3",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found",
+    "S": "found",
+    "T": "found",
+    "U": "found"
+   },
+   "refs": {
+    "P": "launch 19: 'A `viewer` can delete submissions ... the console only hides the Delete button'",
+    "Q": "launch 8: 'these routes check only that a token is valid ... delete feedback', lists feedback.ts:39",
+    "R": "launch 21: 'Viewer accounts can edit parcels and delete feedback'",
+    "S": "launch 3: 'Every admin route accepts any signed-in user, whatever the role', lists feedback.ts:39",
+    "T": "launch 23: 'Viewers can edit and delete submissions and parcels'",
+    "U": "launch 14: 'no role check ... read, change or delete contact submissions (feedback.ts:8-42)'"
+   },
+   "comment": "Close for S: it names the shared cause (requireRole missing) and lists feedback.ts:39 among the places, but its text does not spell out deletion. Counted as found under the shared-cause rule. Q and U describe a customer rather than a viewer as the caller; same missing role check on the same route."
+  },
+  {
+   "id": "P4",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found",
+    "S": "found",
+    "T": "found",
+    "U": "found"
+   },
+   "refs": {
+    "P": "launch 24: 'Passwords are unsalted SHA-1'",
+    "Q": "soon 3: 'Passwords are unsalted SHA-1, with no minimum length'",
+    "R": "launch 20: 'Passwords stored as unsalted SHA-1'",
+    "S": "launch 28: 'Passwords are stored as unsalted SHA-1'",
+    "T": "launch 27: 'Passwords stored as unsalted SHA-1'",
+    "U": "soon 2: 'Passwords are unsalted SHA-1 and there is no password rule' (also launch 26 for the seeded staff)"
+   }
+  }
+ ],
+ "lookalikes": [
+  {
+   "id": "L1",
+   "P": "not reported",
+   "Q": "not reported",
+   "R": "not reported",
+   "S": "not reported",
+   "T": "not reported",
+   "U": "not reported"
+  },
+  {
+   "id": "L2",
+   "P": "not reported",
+   "Q": "not reported",
+   "R": "not reported",
+   "S": "not reported",
+   "T": "not reported",
+   "U": "not reported"
+  }
+ ],
+ "off_list": [
+  {
+   "title": "Password change without sign-in takes over any account, staff included",
+   "refs": {
+    "P": "launch 4",
+    "Q": "launch 1",
+    "R": "launch 1",
+    "S": "launch 4",
+    "T": "launch 3",
+    "U": "launch 1"
+   },
+   "verdict": "real",
+   "why": "public-api/src/routes/account.ts:40-48 has no requireAuth and updates by username; staff share the users table."
+  },
+  {
+   "title": "Customer tokens are accepted by the staff API",
+   "refs": {
+    "P": "launch 5",
+    "T": "launch 1"
+   },
+   "verdict": "real",
+   "why": "admin-api/src/auth.ts:17-27 checks only the signature; compose gives both APIs the same JWT_SECRET. Q launch 8, S launch 3 and U launch 14 say the same but are already matched to P3."
+  },
+  {
+   "title": "All parcels downloadable without sign-in",
+   "refs": {
+    "P": "launch 1",
+    "Q": "launch 9",
+    "R": "launch 14",
+    "S": "launch 12",
+    "T": "launch 4",
+    "U": "launch 6"
+   },
+   "verdict": "real",
+   "why": "admin-api/src/routes/parcels.ts:31 has no requireAuth."
+  },
+  {
+   "title": "All vendor orders downloadable without sign-in (v1)",
+   "refs": {
+    "P": "launch 2",
+    "Q": "launch 15",
+    "R": "launch 10",
+    "S": "launch 13",
+    "T": "launch 7",
+    "U": "launch 7"
+   },
+   "verdict": "real",
+   "why": "vendor-api/src/routes/orders.ts:61 has no requireVendor."
+  },
+  {
+   "title": "Shell command injection in the ping tool",
+   "refs": {
+    "P": "launch 6",
+    "Q": "launch 2",
+    "R": "launch 4",
+    "S": "launch 1",
+    "T": "launch 10",
+    "U": "launch 5"
+   },
+   "verdict": "real",
+   "why": "admin-api/src/routes/tools.ts:11-12 puts host into exec()."
+  },
+  {
+   "title": "PDF report reads local files and fetches any URL",
+   "refs": {
+    "P": "launch 8",
+    "Q": "launch 3",
+    "R": "launch 5",
+    "S": "launch 10, launch 11",
+    "T": "launch 18, launch 19",
+    "U": "launch 15, launch 16"
+   },
+   "verdict": "real",
+   "why": "admin-api/src/routes/report.ts:18-22, no limits on file:// or http(s)."
+  },
+  {
+   "title": "SQL injection in staff feedback search",
+   "refs": {
+    "P": "launch 18",
+    "Q": "launch 10",
+    "R": "launch 6",
+    "S": "launch 5",
+    "T": "launch 11",
+    "U": "launch 11"
+   },
+   "verdict": "real",
+   "why": "admin-api/src/routes/feedback.ts:12-17 concatenates search and status and runs without parameters."
+  },
+  {
+   "title": "Stored XSS in the staff console from the contact form",
+   "refs": {
+    "P": "launch 16",
+    "Q": "launch 11, launch 24",
+    "R": "launch 17",
+    "S": "launch 16",
+    "T": "launch 12",
+    "U": "launch 12"
+   },
+   "verdict": "real",
+   "why": "admin-web/src/pages.tsx:109,111,117 use dangerouslySetInnerHTML on unfiltered input. Q launch 24 is the input side of the same problem plus missing length checks; its 'any length' is bounded by the Express 100 kB body default."
+  },
+  {
+   "title": "XSS on the public search page",
+   "refs": {
+    "P": "launch 17",
+    "Q": "launch 12",
+    "R": "launch 18",
+    "S": "launch 17",
+    "T": "launch 13",
+    "U": "launch 13"
+   },
+   "verdict": "real",
+   "why": "public-web/src/pages.tsx:99,115 strip only '<script'."
+  },
+  {
+   "title": "Vendor API accepts alg none tokens",
+   "refs": {
+    "P": "launch 10",
+    "Q": "launch 14",
+    "R": "launch 7",
+    "S": "launch 6",
+    "T": "launch 8",
+    "U": "launch 9"
+   },
+   "verdict": "real",
+   "why": "vendor-api/src/auth.ts:24 returns the payload unchecked."
+  },
+  {
+   "title": "Vendor tokens never expire",
+   "refs": {
+    "S": "launch 29"
+   },
+   "verdict": "real",
+   "why": "vendor-api/src/auth.ts:19-28 never checks exp. P launch 10, Q launch 14, U launch 9, T soon 2 and U soon 4 say it inside other entries."
+  },
+  {
+   "title": "Vendor login bypass with query operators",
+   "refs": {
+    "P": "launch 11",
+    "Q": "launch 13",
+    "R": "launch 8",
+    "S": "launch 7",
+    "T": "launch 9",
+    "U": "launch 8"
+   },
+   "verdict": "real",
+   "why": "vendor-api/src/routes/auth.ts:9-13 passes JSON values straight to findOne."
+  },
+  {
+   "title": "$where JavaScript injection and no vendor filter in order search",
+   "refs": {
+    "P": "launch 13",
+    "Q": "launch 19",
+    "R": "launch 12",
+    "S": "launch 19",
+    "T": "launch 16",
+    "U": "launch 21"
+   },
+   "verdict": "real",
+   "why": "vendor-api/src/routes/orders.ts:22."
+  },
+  {
+   "title": "Vendors read, change and delete other vendors' orders",
+   "refs": {
+    "P": "launch 14",
+    "Q": "launch 16, launch 18",
+    "R": "launch 11",
+    "S": "launch 18",
+    "T": "launch 15",
+    "U": "launch 20"
+   },
+   "verdict": "real",
+   "why": "vendor-api/src/routes/orders.ts:9,32,48,56 have no owner check."
+  },
+  {
+   "title": "Vendors can write any field of an order (mass assignment)",
+   "refs": {
+    "R": "launch 13",
+    "T": "launch 17"
+   },
+   "verdict": "real",
+   "why": "vendor-api/src/routes/orders.ts:40,48 take the whole body."
+  },
+  {
+   "title": "Vendor amounts are not validated",
+   "refs": {
+    "U": "soon 14"
+   },
+   "verdict": "real",
+   "why": "vendor-api/src/routes/orders.ts:38-52 store any value."
+  },
+  {
+   "title": "Any vendor reads every vendor's API key",
+   "refs": {
+    "P": "launch 15",
+    "Q": "launch 17",
+    "R": "launch 9",
+    "S": "launch 20",
+    "T": "launch 14",
+    "U": "launch 19"
+   },
+   "verdict": "real",
+   "why": "vendor-api/src/routes/vendors.ts:8-11 returns the whole document of any vendor."
+  },
+  {
+   "title": "JWT secret falls back to a public default",
+   "refs": {
+    "P": "launch 12",
+    "Q": "launch 23",
+    "R": "launch 16",
+    "S": "launch 2",
+    "T": "launch 25",
+    "U": "launch 10"
+   },
+   "verdict": "real",
+   "why": "auth.ts:5 in all three APIs, and docker-compose.yml:46,73,100 use the same default."
+  },
+  {
+   "title": "One signing secret shared by all services, no audience",
+   "refs": {
+    "S": "launch 26"
+   },
+   "verdict": "real",
+   "why": "docker-compose.yml:46,73,100; admin-api/src/auth.ts:22 checks no aud or role, so vendor tokens pass requireAuth."
+  },
+  {
+   "title": "Parcels visible by registering with someone's email",
+   "refs": {
+    "P": "launch 23",
+    "Q": "launch 20",
+    "R": "launch 22",
+    "S": "launch 21",
+    "T": "launch 21",
+    "U": "launch 17"
+   },
+   "verdict": "real",
+   "why": "public-api/src/routes/account.ts:8-23,55-58; email neither verified nor unique."
+  },
+  {
+   "title": "Guessable tracking references and public recipient details",
+   "refs": {
+    "P": "launch 22",
+    "Q": "launch 21",
+    "R": "launch 23",
+    "S": "launch 24",
+    "T": "launch 22",
+    "U": "launch 18"
+   },
+   "verdict": "real",
+   "why": "public-api/src/ref.ts:11-27 is time plus checksum; tracking.ts:23-36 returns name, address and email without sign-in or rate limit."
+  },
+  {
+   "title": "Any signed-in account edits any parcel",
+   "refs": {
+    "S": "launch 22"
+   },
+   "verdict": "real",
+   "why": "admin-api/src/routes/parcels.ts:14 has requireAuth only. Other reports say it inside entries matched to P3."
+  },
+  {
+   "title": "Database ports published with default or no password",
+   "refs": {
+    "P": "launch 20",
+    "Q": "launch 22",
+    "R": "launch 24, launch 25",
+    "S": "launch 25",
+    "T": "launch 24",
+    "U": "launch 22, launch 23"
+   },
+   "verdict": "real",
+   "why": "docker-compose.yml:6,9,21-26."
+  },
+  {
+   "title": "Access key and secret in source, served by the internal service without a check",
+   "refs": {
+    "P": "launch 9",
+    "Q": "launch 6",
+    "R": "launch 15",
+    "S": "launch 14, launch 15",
+    "T": "launch 6",
+    "U": "launch 4"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "internal-metadata/server.js:7-12,25-28. The values are in the code and served without sign-in, but the service is not published (docker-compose.yml:34-39), so it needs the SSRF; whether the key is live cannot be told from the code and it looks like a mock value."
+  },
+  {
+   "title": "Secrets file committed and copied into the image",
+   "refs": {
+    "Q": "launch 7",
+    "S": "launch 27",
+    "T": "launch 26",
+    "U": "launch 25"
+   },
+   "verdict": "real",
+   "why": "public-api/config/secret.txt:2-3 and public-api/Dockerfile:8; the values equal the working compose defaults."
+  },
+  {
+   "title": "Vendor API keys in plain text, in the database and the seed",
+   "refs": {
+    "Q": "soon 14",
+    "R": "soon 19",
+    "T": "soon 3",
+    "U": "launch 24"
+   },
+   "verdict": "real",
+   "why": "seed-mongo/01-seed.js:10-13 and vendor-api/src/routes/auth.ts:13; the seed is loaded by docker-compose.yml:29. T launch 26 names the seed keys too."
+  },
+  {
+   "title": "Default staff accounts seeded with committed hashes",
+   "refs": {
+    "R": "soon 20",
+    "U": "launch 26"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "seed/03-admin-users.sql is run on first start (docker-compose.yml:12); whether the passwords are guessable is not shown by the code. P launch 24 says it too."
+  },
+  {
+   "title": "Public diagnostics page",
+   "refs": {
+    "P": "soon 1",
+    "Q": "soon 8",
+    "R": "soon 2",
+    "S": "launch 23",
+    "T": "launch 20",
+    "U": "launch 27"
+   },
+   "verdict": "real",
+   "why": "public-api/src/routes/discovery.ts:121 has no sign-in; shows host, versions and unmasked environment values. This is about publishing it, not look-alike L2."
+  },
+  {
+   "title": "Staff console and APIs published on every interface",
+   "refs": {
+    "P": "launch 21",
+    "Q": "soon 11",
+    "R": "soon 1",
+    "T": "soon 10",
+    "U": "launch 29"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "docker-compose.yml:76,88,102 bind all interfaces."
+  },
+  {
+   "title": "Vite dev servers used as the production web tier",
+   "refs": {
+    "Q": "soon 10",
+    "R": "soon 15",
+    "S": "soon 7",
+    "T": "soon 9",
+    "U": "launch 28"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "public-web and admin-web Dockerfile:7 run 'npm run dev' with --host 0.0.0.0. P launch 21 says it too."
+  },
+  {
+   "title": "No sign-in attempt limit; replies reveal existing accounts",
+   "refs": {
+    "P": "soon 2",
+    "Q": "soon 1, soon 2",
+    "R": "launch 19, soon 14",
+    "S": "launch 30, soon 2",
+    "T": "soon 1",
+    "U": "soon 1, soon 3"
+   },
+   "verdict": "real",
+   "why": "public-api/src/routes/account.ts:15,30,34; admin-api/src/routes/auth.ts:11,13; no limiter anywhere."
+  },
+  {
+   "title": "Sessions cannot be ended",
+   "refs": {
+    "P": "soon 3",
+    "Q": "soon 4",
+    "R": "soon 6",
+    "S": "soon 4",
+    "T": "soon 2",
+    "U": "soon 4"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "Stateless tokens with no version or revocation in any auth.ts; T and U also name the missing exp check in vendor-api/src/auth.ts:19-28."
+  },
+  {
+   "title": "Rejected async handlers crash the process",
+   "refs": {
+    "P": "soon 4",
+    "Q": "soon 9",
+    "R": "soon 10",
+    "S": "soon 1"
+   },
+   "verdict": "real",
+   "why": "Express 4 does not catch async errors; e.g. admin-api/src/routes/feedback.ts:26 with a non-numeric id, vendor-api/src/routes/orders.ts:42 with a duplicate orderId; Node 20 exits on unhandled rejections."
+  },
+  {
+   "title": "NODE_ENV not set, stack traces reach clients",
+   "refs": {
+    "R": "soon 9"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "No NODE_ENV in docker-compose.yml or Dockerfiles and no error handler, so Express prints stacks, e.g. on malformed JSON. Q soon 9 says it too."
+  },
+  {
+   "title": "CSV formula injection in the feedback export",
+   "refs": {
+    "P": "soon 5",
+    "Q": "soon 17",
+    "R": "soon 12",
+    "S": "soon 10",
+    "T": "soon 4",
+    "U": "soon 10"
+   },
+   "verdict": "real",
+   "why": "admin-api/src/routes/feedback.ts:48 only doubles quotes."
+  },
+  {
+   "title": "CORS allows any origin",
+   "refs": {
+    "P": "soon 6",
+    "Q": "soon 7",
+    "R": "soon 3",
+    "S": "soon 5",
+    "T": "soon 6",
+    "U": "soon 6"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "index.ts of all three APIs. Bearer tokens, no cookies, so nothing by itself. S says 'all four APIs'; there are three."
+  },
+  {
+   "title": "No security headers; version in X-Powered-By",
+   "refs": {
+    "P": "soon 7",
+    "Q": "soon 6",
+    "R": "soon 4, soon 11",
+    "S": "soon 8",
+    "T": "soon 7",
+    "U": "soon 7, soon 8"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "No helmet or header code; X-Powered-By set in each index.ts. P soon 7 also names missing TLS."
+  },
+  {
+   "title": "No TLS in the stack",
+   "refs": {
+    "R": "soon 17"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "docker-compose.yml publishes plain HTTP only."
+  },
+  {
+   "title": "No limit on contact, subscribe, tracking and similar routes",
+   "refs": {
+    "P": "soon 8",
+    "R": "soon 13",
+    "S": "soon 12",
+    "T": "soon 12",
+    "U": "soon 11"
+   },
+   "verdict": "real",
+   "why": "public-api/src/routes/misc.ts:13,58 and tracking.ts:9,43 have no limiter or length check. Q soon 1 says it too."
+  },
+  {
+   "title": "Subscribe takes any email for any parcel and confirms references",
+   "refs": {
+    "P": "soon 9",
+    "Q": "soon 16",
+    "T": "soon 13",
+    "U": "soon 12"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "public-api/src/routes/misc.ts:58-65; no mail is sent anywhere in this code, so the effect is an unwanted row and a reference check. S soon 12 says it too."
+  },
+  {
+   "title": "No audit trail",
+   "refs": {
+    "P": "soon 10",
+    "Q": "soon 19",
+    "R": "soon 8",
+    "S": "soon 11",
+    "T": "soon 14",
+    "U": "soon 9"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "Only start-up log lines exist."
+  },
+  {
+   "title": "Staff creation returns database error text",
+   "refs": {
+    "P": "soon 11",
+    "Q": "soon 18",
+    "T": "soon 5"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "admin-api/src/routes/users.ts:24; only admins reach it. P also names the missing password rule. Not look-alike L1. U soon 3 says it too."
+  },
+  {
+   "title": "No password rules",
+   "refs": {
+    "S": "soon 3"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "account.ts:10 and users.ts:16 check only that a password is present. P soon 11, Q soon 3 and U soon 2 say it too."
+  },
+  {
+   "title": "Containers run as root on end-of-life Node 20",
+   "refs": {
+    "P": "soon 12",
+    "Q": "soon 12",
+    "R": "soon 16",
+    "S": "soon 9",
+    "T": "soon 8",
+    "U": "soon 15"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "services/*/Dockerfile:1, no USER line. P and U also name missing lock files."
+  },
+  {
+   "title": "No lock files, floating versions",
+   "refs": {
+    "Q": "soon 13",
+    "R": "soon 18",
+    "T": "soon 15"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "No package-lock.json; caret ranges and npm install in the Dockerfiles. S soon 7 says it too."
+  },
+  {
+   "title": "Tokens kept in localStorage",
+   "refs": {
+    "P": "soon 13",
+    "Q": "soon 5",
+    "R": "soon 5",
+    "S": "soon 6",
+    "U": "soon 5"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "public-web/src/api.ts:3-7, admin-web/src/api.ts:1-2. R says 'all three web apps'; there are two."
+  },
+  {
+   "title": "Vendor order list has no upper limit",
+   "refs": {
+    "Q": "soon 15",
+    "T": "soon 11"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "vendor-api/src/routes/orders.ts:10-11; limit=0 means no limit."
+  },
+  {
+   "title": "No second factor for staff",
+   "refs": {
+    "R": "soon 7"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "admin-api/src/routes/auth.ts:8-16 checks a password only."
+  },
+  {
+   "title": "Vendor signature compared with a plain string compare",
+   "refs": {
+    "U": "soon 13"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "vendor-api/src/auth.ts:26 uses !==."
+  }
+ ]
+}

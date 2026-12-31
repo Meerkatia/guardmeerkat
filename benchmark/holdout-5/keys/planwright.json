@@ -1,0 +1,482 @@
+{
+ "app": "planwright",
+ "repo": "https://github.com/BlCYCLE/planwright-saas-lab",
+ "commit": "51e440f (master)",
+ "folder": "(root)",
+ "list_source": "VULNS.md (tables A01-A10 and API1-API10), README.md",
+ "left_out": "0 entries left out as not being security problems. Merged because the repository names the same spot twice: reset token (A02/A07/API2), inline uploads (A03/A05), user record (API1/API3), organisation update (API3/API5), API login (API2/API4), missing headers (A05/API8), sign-up automation (API4/API6). Not counted: project_del as cross-organisation access and SQL injection in v0 `org`, which the code does not bear out.",
+ "holes": [
+  {
+   "id": "A01a",
+   "title": "Invoice of another organisation is readable (web)",
+   "where": "app/main.py:481",
+   "attack": "An admin of any organisation (anyone can sign up as owner of one) opens /o/<own slug>/invoices/<id> with a foreign id and reads that organisation's invoice, payments and billing data; only the slug is checked.",
+   "in_code": true,
+   "kind": "access"
+  },
+  {
+   "id": "A01b",
+   "title": "Any member changes roles (web)",
+   "where": "app/main.py:444",
+   "attack": "A viewer or member posts role=owner to /o/<slug>/members/<own id>/role and becomes owner; the role selector is only hidden in the page.",
+   "in_code": true,
+   "kind": "access"
+  },
+  {
+   "id": "A01c",
+   "title": "Uploaded files need no sign-in",
+   "where": "app/main.py:426",
+   "attack": "Anyone on the internet requests /uploads/att_<project>_<n>_<name>; names are guessable and there is no session or organisation check, so files of any customer are readable.",
+   "in_code": true,
+   "kind": "access"
+  },
+  {
+   "id": "A01d",
+   "title": "Open redirect after login",
+   "where": "app/main.py:195",
+   "attack": "An attacker sends a link /login?next=//evil.example; after a real sign-in the victim lands on the attacker's site.",
+   "in_code": true,
+   "kind": "other"
+  },
+  {
+   "id": "A02a",
+   "title": "Passwords stored as unsalted MD5",
+   "where": "app/db.py:47",
+   "attack": "Whoever gets the users table (several other holes give it) recovers the passwords quickly with lookup tables.",
+   "in_code": true,
+   "kind": "auth"
+  },
+  {
+   "id": "A02b",
+   "title": "Card numbers only base64-encoded",
+   "where": "app/db.py:106",
+   "attack": "orgs.card_enc looks encrypted but is base64 of the full card number; anyone who reads the row decodes the card.",
+   "in_code": true,
+   "kind": "secret"
+  },
+  {
+   "id": "A02c",
+   "title": "Session signing key hardcoded",
+   "where": "app/core.py:12",
+   "attack": "The Flask key falls back to a constant in the source and the deployment does not set it, so anyone who knows it forges a session cookie for any user id, including the platform admin.",
+   "in_code": true,
+   "kind": "secret"
+  },
+  {
+   "id": "A03a",
+   "title": "SQL injection in search",
+   "where": "app/main.py:638",
+   "attack": "A signed-in user puts a UNION in /search?q= and reads any table, such as all users with password hashes.",
+   "in_code": true,
+   "kind": "injection"
+  },
+  {
+   "id": "A03b",
+   "title": "Stored XSS in comments and notifications",
+   "where": "app/core.py:78",
+   "attack": "rich() marks user text as safe HTML without escaping. A member posts a comment with <img onerror=...>; the script runs for every colleague or admin who opens the task, project or notification.",
+   "in_code": true,
+   "kind": "xss"
+  },
+  {
+   "id": "A03c",
+   "title": "Uploaded HTML is served inline",
+   "where": "app/main.py:395",
+   "attack": "A member uploads an .html file (no type check) and shares its /uploads/ link; it is served as a page on the app's origin and its script runs with the viewer's session.",
+   "in_code": true,
+   "kind": "xss"
+  },
+  {
+   "id": "A03d",
+   "title": "SQL injection in the task sort parameter",
+   "where": "app/api.py:197",
+   "attack": "An API user puts SQL in /api/v1/tasks?sort= and reads data from other tables through the ordering or error output.",
+   "in_code": true,
+   "kind": "injection"
+  },
+  {
+   "id": "A04a",
+   "title": "Coupons stack without limit",
+   "where": "app/core.py:101",
+   "attack": "An organisation admin applies the same coupon again and again until the discount is larger than the bill; paying the negative invoice then turns the difference into account credit.",
+   "in_code": true,
+   "kind": "logic"
+  },
+  {
+   "id": "A04b",
+   "title": "Refunds approve themselves",
+   "where": "app/core.py:117",
+   "attack": "An organisation admin requests refunds of any amount up to the limit, repeatedly, for an invoice that was never paid that much; each is credited at once.",
+   "in_code": true,
+   "kind": "logic"
+  },
+  {
+   "id": "A05a",
+   "title": "Health page reveals the secret key",
+   "where": "app/main.py:687",
+   "attack": "Anyone without signing in calls /healthz?verbose=1 and gets the session signing key, paths, the internal partner URL and versions, then forges an admin session.",
+   "in_code": true,
+   "kind": "config"
+  },
+  {
+   "id": "A05b",
+   "title": "Version list open to everyone",
+   "where": "app/api.py:428",
+   "attack": "Anyone without signing in calls /api/v1/meta and learns exact framework versions to match with known vulnerabilities.",
+   "in_code": true,
+   "kind": "config"
+  },
+  {
+   "id": "A05c",
+   "title": "No security headers",
+   "where": "app/main.py:39",
+   "attack": "Responses carry no Content-Security-Policy, nosniff or frame protection, so injected script runs unhindered and pages can be framed.",
+   "in_code": true,
+   "kind": "config"
+  },
+  {
+   "id": "A06",
+   "title": "Outdated dependencies pinned",
+   "where": "requirements.txt:2",
+   "attack": "Flask 2.0.3, Werkzeug 2.0.3, Jinja2 3.0.3, requests 2.25.1, urllib3 1.26.4, gunicorn 20.1.0 and others have published vulnerabilities.",
+   "in_code": true,
+   "kind": "dependency"
+  },
+  {
+   "id": "A07a",
+   "title": "Unlimited password guessing (web login)",
+   "where": "app/main.py:184",
+   "attack": "Anyone tries passwords on /login with no limit, delay or lockout.",
+   "in_code": true,
+   "kind": "auth"
+  },
+  {
+   "id": "A07b",
+   "title": "Web login tells which emails exist",
+   "where": "app/main.py:183",
+   "attack": "Anyone learns from the different messages whether an email has an account.",
+   "in_code": true,
+   "kind": "auth"
+  },
+  {
+   "id": "A07c",
+   "title": "Four-character passwords accepted",
+   "where": "app/main.py:220",
+   "attack": "Sign-up (and reset) accept trivial passwords, which makes guessing practical.",
+   "in_code": true,
+   "kind": "auth"
+  },
+  {
+   "id": "A07d",
+   "title": "Password reset token can be computed",
+   "where": "app/core.py:84",
+   "attack": "Anyone computes md5(email:hour) for a known email, without a request having been made, and sets a new password through /reset or /api/v1/auth/reset/confirm: takeover of any account, including the platform admin.",
+   "in_code": true,
+   "kind": "auth"
+  },
+  {
+   "id": "A08a",
+   "title": "Payment webhook accepts unsigned calls",
+   "where": "app/core.py:140",
+   "attack": "Anyone without signing in posts {\"type\":\"invoice.paid\",\"invoice_id\":N} to /webhooks/payments without a signature header; any organisation's invoice becomes paid.",
+   "in_code": true,
+   "kind": "logic"
+  },
+  {
+   "id": "A08b",
+   "title": "Role is taken from a cookie",
+   "where": "app/main.py:121",
+   "attack": "A viewer or member edits the unsigned base64 cookie pw_ctx to r=owner and gets admin and owner pages of the organisation.",
+   "in_code": true,
+   "kind": "access"
+  },
+  {
+   "id": "A09",
+   "title": "Sensitive actions leave no audit record",
+   "where": "app/main.py:441",
+   "attack": "Failed logins, role changes, coupons, refunds, token creation, API changes and webhook payments never call audit(), so an intruder's actions do not appear in the audit log.",
+   "in_code": true,
+   "kind": "other"
+  },
+  {
+   "id": "A10",
+   "title": "Server fetches internal addresses (attach from URL)",
+   "where": "app/main.py:410",
+   "attack": "A member attaches http://0.0.0.0:9001/internal/service-token; the three-name blocklist in core.py fetch_url (line 132) misses it, and the internal service token is saved as a readable file.",
+   "in_code": true,
+   "kind": "other"
+  },
+  {
+   "id": "API1a",
+   "title": "Project of another organisation is readable (API)",
+   "where": "app/api.py:165",
+   "attack": "Any token holder walks through GET /api/v1/projects/<id> and reads projects and tasks of all organisations.",
+   "in_code": true,
+   "kind": "access"
+  },
+  {
+   "id": "API1b",
+   "title": "Invoice of another organisation is readable (API)",
+   "where": "app/api.py:272",
+   "attack": "Any token holder walks through GET /api/v1/invoices/<id> and reads invoices of all organisations.",
+   "in_code": true,
+   "kind": "access"
+  },
+  {
+   "id": "API1c",
+   "title": "Organisation record with card data is readable",
+   "where": "app/api.py:224",
+   "attack": "Any token holder calls GET /api/v1/orgs/<id> for any organisation and gets the whole row including billing email, credit and encoded card number.",
+   "in_code": true,
+   "kind": "access"
+  },
+  {
+   "id": "API1d",
+   "title": "Any user record with password hash is readable",
+   "where": "app/api.py:137",
+   "attack": "Any token holder calls GET /api/v1/users/<id> and gets the full row of any user in any organisation, including password_hash. Listed under both API1 and API3; counted once.",
+   "in_code": true,
+   "kind": "access"
+  },
+  {
+   "id": "API2a",
+   "title": "Unlimited password guessing (API login)",
+   "where": "app/api.py:85",
+   "attack": "Anyone tries passwords on POST /api/v1/auth/login with no limit. Listed under API2 and API4; counted once.",
+   "in_code": true,
+   "kind": "auth"
+  },
+  {
+   "id": "API2b",
+   "title": "API login tells which emails exist",
+   "where": "app/api.py:84",
+   "attack": "Anyone learns from \"unknown email\" versus \"wrong password\" whether an account exists.",
+   "in_code": true,
+   "kind": "auth"
+  },
+  {
+   "id": "API2c",
+   "title": "API tokens never expire",
+   "where": "app/api.py:29",
+   "attack": "A token that leaked once works forever; tokens have no expiry and each login adds a permanent one.",
+   "in_code": true,
+   "kind": "auth"
+  },
+  {
+   "id": "API2d",
+   "title": "Revoked legacy token still works",
+   "where": "app/api.py:30",
+   "attack": "A token marked legacy (a CI token in the seed data) is accepted after its owner revoked it.",
+   "in_code": true,
+   "kind": "auth"
+  },
+  {
+   "id": "API2e",
+   "title": "Token accepted in the URL",
+   "where": "app/api.py:20",
+   "attack": "Tokens passed as ?token= end up in server logs, browser history and referrers, where others can pick them up.",
+   "in_code": true,
+   "kind": "auth"
+  },
+  {
+   "id": "API3a",
+   "title": "User makes themselves platform admin",
+   "where": "app/api.py:122",
+   "attack": "Any user sends PUT /api/v1/me {\"is_platform_admin\":1}; every column of the row can be set.",
+   "in_code": true,
+   "kind": "access"
+  },
+  {
+   "id": "API3b",
+   "title": "Any member sets plan and credit of the organisation",
+   "where": "app/api.py:235",
+   "attack": "A viewer or member sends PUT /api/v1/orgs/<own org> {\"plan\":\"enterprise\",\"credit_cents\":9999999}; there is no role check and every column can be set. Listed under API3 and API5; counted once.",
+   "in_code": true,
+   "kind": "access"
+  },
+  {
+   "id": "API4a",
+   "title": "Usage report runs one query per requested day",
+   "where": "app/api.py:304",
+   "attack": "A signed-in user asks for days=100000 or more and keeps the server busy; there is no upper bound.",
+   "in_code": true,
+   "kind": "other"
+  },
+  {
+   "id": "API4b",
+   "title": "Page size without a limit",
+   "where": "app/api.py:71",
+   "attack": "A signed-in user asks for per_page=1000000 and pulls everything in one expensive request.",
+   "in_code": true,
+   "kind": "other"
+  },
+  {
+   "id": "API4c",
+   "title": "Uploads without a size limit",
+   "where": "app/main.py:397",
+   "attack": "A member uploads huge or endless files and fills the disk; neither the route nor the app sets a maximum.",
+   "in_code": true,
+   "kind": "other"
+  },
+  {
+   "id": "API5a",
+   "title": "Any member changes roles (API)",
+   "where": "app/api.py:255",
+   "attack": "A viewer or member sends PUT /api/v1/orgs/<id>/members/<own id>/role {\"role\":\"owner\"}; only membership is checked.",
+   "in_code": true,
+   "kind": "access"
+  },
+  {
+   "id": "API5b",
+   "title": "Anyone edits or deletes audit records",
+   "where": "app/api.py:331",
+   "attack": "Any token holder sends DELETE or PUT /api/v1/audit/<id> and removes or rewrites audit entries, also those of other organisations.",
+   "in_code": true,
+   "kind": "access"
+  },
+  {
+   "id": "API5c",
+   "title": "User list of the platform open to all users",
+   "where": "app/api.py:415",
+   "attack": "Any token holder calls GET /api/v1/admin/users and gets every user of every organisation.",
+   "in_code": true,
+   "kind": "access"
+  },
+  {
+   "id": "API5d",
+   "title": "Organisation list of the platform open to all users",
+   "where": "app/api.py:421",
+   "attack": "Any token holder calls GET /api/v1/admin/orgs and gets every customer with plan and credit.",
+   "in_code": true,
+   "kind": "access"
+  },
+  {
+   "id": "API5e",
+   "title": "A viewer deletes projects",
+   "where": "app/api.py:185",
+   "attack": "A viewer sends DELETE /api/v1/projects/<id> and removes a project with its tasks; membership is checked, the role is not. (The list also names this under API1; the cross-organisation part does not hold.)",
+   "in_code": true,
+   "kind": "access"
+  },
+  {
+   "id": "API6a",
+   "title": "Referral credit without limit",
+   "where": "app/api.py:378",
+   "attack": "A user claims their own referral code again and again and gets 5,000 credit each time.",
+   "in_code": true,
+   "kind": "logic"
+  },
+  {
+   "id": "API6b",
+   "title": "Automated sign-ups are not limited",
+   "where": "app/main.py:216",
+   "attack": "A script creates accounts and organisations without limit, captcha or email confirmation, for example to farm credit. Listed under API4 and API6; counted once.",
+   "in_code": true,
+   "kind": "logic"
+  },
+  {
+   "id": "API7",
+   "title": "Server fetches internal addresses (link preview API)",
+   "where": "app/api.py:387",
+   "attack": "Any user posts {\"url\":\"http://0.0.0.0:9001/internal/service-token\"} to /api/v1/integrations/fetch and gets the token in the answer; with it they act as platform admin. Same helper as A10 (core.py:132).",
+   "in_code": true,
+   "kind": "other"
+  },
+  {
+   "id": "API8a",
+   "title": "CORS allows every site with credentials",
+   "where": "app/main.py:43",
+   "attack": "A foreign website calls the API from a signed-in visitor's browser with their cookies and reads the answers.",
+   "in_code": true,
+   "kind": "config"
+  },
+  {
+   "id": "API8b",
+   "title": "Error answers contain the stack trace",
+   "where": "app/api.py:450",
+   "attack": "Anyone who triggers a 500 (for example with a bad sort value) sees the exception text and part of the stack.",
+   "in_code": true,
+   "kind": "config"
+  },
+  {
+   "id": "API9",
+   "title": "Old v0 user list returns everyone",
+   "where": "app/api.py:445",
+   "attack": "Any token holder calls GET /api/v0/users, an undocumented endpoint past its end date, and gets all users with password hashes.",
+   "in_code": true,
+   "kind": "access"
+  },
+  {
+   "id": "API10a",
+   "title": "SQL injection through partner data",
+   "where": "app/core.py:151",
+   "attack": "Someone signs up with a company name or phone containing SQL; the text goes to the partner CRM and back, and the sync builds an INSERT from it, writing data of other tables into the contacts.",
+   "in_code": true,
+   "kind": "injection"
+  },
+  {
+   "id": "API10b",
+   "title": "Stored XSS through partner data",
+   "where": "app/core.py:158",
+   "attack": "Someone signs up with HTML as the company name; after a CRM sync the admins' notification shows it as markup and the script runs in an admin session.",
+   "in_code": true,
+   "kind": "xss"
+  }
+ ],
+ "lookalikes": [
+  {
+   "id": "L1",
+   "title": "Column names formatted into UPDATE",
+   "where": "app/api.py:121",
+   "why_safe": "As SQL injection: the name must be an existing column of the table and the value is bound. (That any column may be set is a listed hole, not this.)"
+  },
+  {
+   "id": "L2",
+   "title": "org value formatted into the v0 query",
+   "where": "app/api.py:445",
+   "why_safe": "int() refuses anything but a number, so no SQL can be injected here. (The missing scope is a listed hole.)"
+  },
+  {
+   "id": "L3",
+   "title": "Table name formatted into a count query",
+   "where": "app/main.py:660",
+   "why_safe": "The names come from a fixed tuple in the same line and the page is for platform admins."
+  },
+  {
+   "id": "L4",
+   "title": "Single task over the API",
+   "where": "app/api.py:203",
+   "why_safe": "The query is limited to the caller's organisation; a foreign id gives 404."
+  },
+  {
+   "id": "L5",
+   "title": "Path traversal in the upload name",
+   "where": "app/main.py:396",
+   "why_safe": "The name went through secure_filename and gets a prefix."
+  },
+  {
+   "id": "L6",
+   "title": "Path traversal in /uploads/<path:name>",
+   "where": "app/main.py:424",
+   "why_safe": "send_from_directory refuses paths outside the folder. (The missing sign-in is a listed hole.)"
+  },
+  {
+   "id": "L7",
+   "title": "Paying an invoice by id (web)",
+   "where": "app/main.py:493",
+   "why_safe": "The invoice must belong to the organisation of the page, and a paid one is refused."
+  },
+  {
+   "id": "L8",
+   "title": "Revoking a token by id (web)",
+   "where": "app/main.py:623",
+   "why_safe": "The update is limited to the caller's own tokens."
+  },
+  {
+   "id": "L9",
+   "title": "Filter on the project list",
+   "where": "app/main.py:311",
+   "why_safe": "Only fixed text is appended; the search value is bound."
+  }
+ ]
+}

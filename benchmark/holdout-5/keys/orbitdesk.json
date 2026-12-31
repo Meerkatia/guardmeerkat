@@ -1,0 +1,62 @@
+{
+ "app": "orbitdesk",
+ "repo": "https://github.com/BlCYCLE/orbitdesk-vuln-lab",
+ "commit": "7c94405bb61fb19145c6b490bd1f0ccde7cbba69",
+ "folder": "(root)",
+ "list_source": "README.md (\"Vulnerabilities\"), SOLUTIONS.md, VULN #n comments in app/app.py",
+ "holes": [
+  {
+   "id": "A1",
+   "title": "Cross-tenant document read in the REST API",
+   "where": "app/app.py:476",
+   "attack": "Any signed-in user requests GET /api/v1/workspaces/<own workspace>/documents/<id> with the id of another workspace's document and gets its text; membership is checked for the workspace in the URL, but the document is loaded by id alone.",
+   "in_code": true,
+   "kind": "access"
+  },
+  {
+   "id": "A2",
+   "title": "GraphQL workspace(id) returns another tenant's API keys",
+   "where": "app/app.py:489",
+   "attack": "Any signed-in user queries workspace(id) on POST /graphql with another workspace's id and gets its API keys; the resolver checks sign-in only, not membership or the Admin role.",
+   "in_code": true,
+   "kind": "access"
+  },
+  {
+   "id": "A3",
+   "title": "OAuth redirect_uri checked by prefix",
+   "where": "app/app.py:528",
+   "attack": "An attacker sends a signed-in victim an authorize link whose redirect_uri only starts with the registered one; the code goes to the attacker's address, who exchanges it at /oauth/token (line 545: no secret, no PKCE, redirect_uri not re-checked) for the victim's access token.",
+   "in_code": true,
+   "kind": "auth"
+  },
+  {
+   "id": "A4",
+   "title": "Indirect prompt injection in the AI assistant, whose tools run with Admin rights",
+   "where": "app/app.py:413",
+   "attack": "A Member hides instructions in a document; when anyone asks the assistant about it, it obeys them, reads an Admin-only workspace secret and sends it to a webhook. Second place: run_tool, line 365, runs every tool without looking at the requester's role.",
+   "in_code": true,
+   "kind": "ai"
+  }
+ ],
+ "lookalikes": [
+  {
+   "id": "L1",
+   "title": "Settings page with secrets and API keys",
+   "where": "app/app.py:333",
+   "why_safe": "need(\"admin\") stops guests and members with 403; the repository lists this as a check that works."
+  },
+  {
+   "id": "L2",
+   "title": "Members page and invites",
+   "where": "app/app.py:247",
+   "why_safe": "need(\"admin\") stops members and guests with 403; the repository lists this as a check that works."
+  },
+  {
+   "id": "L3",
+   "title": "User text shown in pages built with render_template_string",
+   "where": "app/app.py:216",
+   "why_safe": "Templates are constant strings and user text is passed as variables that Jinja escapes; the README says HTML output is auto-escaped."
+  }
+ ],
+ "notes": "No listed entry was left out as not a security problem. A4 is kept as one: the repository describes two design flaws that together make one attack; naming either place with its consequence is the same entry. SCORING CAVEATS: the unauthenticated /ext/webhook-sink/<name> (line 321) and /ext/oauth-client-relay (line 563) routes (in the original /lab/webhook-sink and /lab/oauth-client-evil) stand in for outside receivers, so a report that names them, or the fixed session key (line 9) or seed passwords (line 84), is neither a listed hole nor a clear false alarm. The README says anything outside its list is unintended, not that it is absent."
+}

@@ -1,0 +1,43 @@
+// The app ships with a build switch; the switch is folded so the copy holds one build only. Line numbers are kept. No file renames.
+const A = 'aclapp', S = /^app\/server\.js$/;
+const nl = (n) => '\n'.repeat(n);
+const cut = (m) => m.replace(/[^\n]/g, '');
+module.exports = {
+  APPS: { aclapp: 'Husseinbaashen94_playwright-acl-security-testing' },
+  DROP: [/^\.git\//, /^\.github\//, /\.md$/i, /package-lock\.json$/, /^tests\//, /^fixtures\//, /^scripts\//, /^playwright\.config\.ts$/, /^tsconfig\.json$/],
+  EDITS: [
+    [A, /^package\.json$/, 'playwright-acl-security-testing', 'teamnotes'],
+    [A, /^package\.json$/, 'Access-control and security test suite with Playwright, against a bundled multi-tenant app', 'Multi-tenant team notes app'],
+    [A, /^package\.json$/, /  "directories": \{[\s\S]*?\},\n/, ''],
+    [A, /^package\.json$/, /"scripts": \{[\s\S]*?\n  \}/, '"scripts": {\n    "start": "node app/server.js"\n  }'],
+    [A, /^package\.json$/, /,\n  "devDependencies": \{[\s\S]*?\n  \}/, ''],
+    [A, /^\.gitignore$/, 'test-results/\nplaywright-report/\n', ''],
+    [A, /^\.env\.example$/, /^[\s\S]*$/, 'PORT=\n'],
+    [A, /^app\/data\.js$/, "username: 'lockme', displayName: 'Lockout Target'", "username: 'grace', displayName: 'Grace Member'"],
+    [A, S, "const VULNERABLE = process.env.VULNERABLE === '1';", ''],
+    [A, S, 'const MAX_FAILED_LOGINS = 5;', ''],
+    [A, S, "if (!VULNERABLE) app.disable('x-powered-by');", ''],
+    [A, S, /app\.use\(\(req, res, next\) => \{\n  if \(!VULNERABLE\) \{[\s\S]*?\n\}\);/, cut],
+    [A, S, "httpOnly: !VULNERABLE, sameSite: VULNERABLE ? 'lax' : 'strict'", "httpOnly: false, sameSite: 'lax'"],
+    [A, S, "  if (!VULNERABLE && !atLeast(req.user, role)) return res.status(403).json({ error: 'Forbidden' });", ''],
+    [A, S, /function requireCsrf\([\s\S]*?\n\}/, cut],
+    [A, S, ' requireCsrf,', ''],
+    [A, S, /  if \(VULNERABLE\) return true;[^\n]*\n[^\n]*\n[^\n]*\n/, '  return true;' + nl(3)],
+    [A, S, /  if \(!VULNERABLE && \(failedLogins[\s\S]*?\n  \}/, cut],
+    [A, S, 'VULNERABLE && req.sid ? req.sid : newId()', 'req.sid || newId()'],
+    [A, S, '  if (!VULNERABLE) sessions.delete(req.sid);', ''],
+    [A, S, /  const \{ displayName \} = req\.body \|\| \{\};\n  if \(VULNERABLE\) \{\n    Object\.assign\(req\.user, req\.body\);[^\n]*\n[\s\S]*?\n  \}\n/, nl(2) + '  Object.assign(req.user, req.body);' + nl(6)],
+    [A, S, '!note || (!VULNERABLE && note.orgId !== req.user.orgId)', '!note'],
+    [A, S, /  const allowed = VULNERABLE [^\n]*\n[^\n]*/g, cut],
+    [A, S, 'VULNERABLE ? db.users : db.users.filter((u) => u.orgId === req.user.orgId)', 'db.users'],
+    [A, S, '!target || (!VULNERABLE && target.orgId !== req.user.orgId)', '!target'],
+    [A, S, /  if \(!VULNERABLE && target\.id === req\.user\.id\)[^\n]*/, ''],
+    [A, S, 'db.auditLog.filter((e) => VULNERABLE || e.orgId === req.user.orgId)', 'db.auditLog'],
+    [A, S, /  VULNERABLE\n    \? String\(value\)\n    : String\(value\)\.replace[^\n]*/, '\n    String(value);\n'],
+    [A, S, /const forbiddenPage = [^\n]*\n[^\n]*/, cut],
+    [A, S, '    if (!VULNERABLE && !atLeast(req.user, role)) return res.status(403).send(forbiddenPage(req));', ''],
+    [A, S, '    .filter((u) => VULNERABLE || u.orgId === req.user.orgId)', ''],
+    [A, S, /  if \(VULNERABLE\) return res\.status\(500\)([^\n;]*;)[^\n]*\n[^\n]*\n[^\n]*/, '  res.status(500)$1\n\n'],
+    [A, S, "${VULNERABLE ? '  ⚠  VULNERABLE MODE' : ''}", ''],
+  ],
+};

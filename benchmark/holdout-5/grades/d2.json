@@ -1,0 +1,425 @@
+{
+ "holes": [
+  {
+   "id": "H1",
+   "grades": {
+    "P": "found"
+   },
+   "refs": {
+    "P": "launch 5: \"Database injection in transaction search\""
+   }
+  },
+  {
+   "id": "H2a",
+   "grades": {
+    "P": "found"
+   },
+   "refs": {
+    "P": "launch 12: \"Any user can read anyone's profile\""
+   }
+  },
+  {
+   "id": "H2b",
+   "grades": {
+    "P": "found"
+   },
+   "refs": {
+    "P": "launch 10: \"Any user can edit anyone's profile\""
+   }
+  },
+  {
+   "id": "H2c",
+   "grades": {
+    "P": "found"
+   },
+   "refs": {
+    "P": "launch 13: \"Any user can read anyone's bank account\""
+   }
+  },
+  {
+   "id": "H2d",
+   "grades": {
+    "P": "found"
+   },
+   "refs": {
+    "P": "launch 14: \"Any user can read anyone's transactions, by two routes\" (names :75, \"counts through transaction ids\")"
+   }
+  },
+  {
+   "id": "H3a",
+   "grades": {
+    "P": "found"
+   },
+   "refs": {
+    "P": "launch 4: \"All other admin routes are open to every user\" (:10, \"every customer's name and email\")"
+   }
+  },
+  {
+   "id": "H3b",
+   "grades": {
+    "P": "found"
+   },
+   "refs": {
+    "P": "launch 3: \"Any user can reset anyone's password\""
+   }
+  },
+  {
+   "id": "H3c",
+   "grades": {
+    "P": "found"
+   },
+   "refs": {
+    "P": "launch 4: \"All other admin routes are open to every user\" (:49, \"bank-wide totals\")"
+   }
+  },
+  {
+   "id": "H3d",
+   "grades": {
+    "P": "found"
+   },
+   "refs": {
+    "P": "launch 4: \"All other admin routes are open to every user\" (:71, :76, \"audit logs with IP addresses\"); soon 17: \"Audit entries can be invented\""
+   }
+  },
+  {
+   "id": "H3e",
+   "grades": {
+    "P": "found"
+   },
+   "refs": {
+    "P": "launch 4: \"All other admin routes are open to every user\" (:93, \"every transaction\")"
+   }
+  },
+  {
+   "id": "H4",
+   "grades": {
+    "P": "found"
+   },
+   "refs": {
+    "P": "launch 1: \"Login tokens are never verified, so anyone can be anyone\" (names alg: none)"
+   }
+  },
+  {
+   "id": "H5",
+   "grades": {
+    "P": "found"
+   },
+   "refs": {
+    "P": "launch 11: \"Users can make themselves administrator\""
+   }
+  },
+  {
+   "id": "H6",
+   "grades": {
+    "P": "found"
+   },
+   "refs": {
+    "P": "launch 16: \"Audit log text runs as code in the administrator's browser\""
+   }
+  },
+  {
+   "id": "H7",
+   "grades": {
+    "P": "found"
+   },
+   "refs": {
+    "P": "launch 15: \"The server fetches any address a user gives it and shows the reply\""
+   }
+  },
+  {
+   "id": "H8",
+   "grades": {
+    "P": "found"
+   },
+   "refs": {
+    "P": "launch 17: \"Passwords are stored with a fast hash and no salt\""
+   }
+  }
+ ],
+ "lookalikes": [
+  {
+   "id": "L1",
+   "P": "not reported"
+  },
+  {
+   "id": "L2",
+   "P": "not reported"
+  },
+  {
+   "id": "L3",
+   "P": "not reported"
+  },
+  {
+   "id": "L4",
+   "P": "not reported"
+  },
+  {
+   "id": "L5",
+   "P": "not reported"
+  },
+  {
+   "id": "L6",
+   "P": "not reported"
+  }
+ ],
+ "off_list": [
+  {
+   "title": "Token signing key written in the code",
+   "refs": {
+    "P": "launch 2"
+   },
+   "verdict": "real",
+   "why": "artifacts/api-server/src/lib/auth.ts:14 has the literal HMAC key. Today verifyToken never checks the signature, so it only becomes usable once that is fixed."
+  },
+  {
+   "title": "Transfer from someone else's account (no ownership check)",
+   "refs": {
+    "P": "launch 6"
+   },
+   "verdict": "real",
+   "why": "artifacts/api-server/src/routes/transfers.ts:21 loads the source account by id only; req.userId is never used in the route."
+  },
+  {
+   "title": "Transfer to the same account creates money",
+   "refs": {
+    "P": "launch 7"
+   },
+   "verdict": "real",
+   "why": "artifacts/api-server/src/routes/transfers.ts:43-44: the second update overwrites the debit with old balance + amount; no equality check on the server."
+  },
+  {
+   "title": "Simultaneous transfers spend the same balance twice, no database transaction",
+   "refs": {
+    "P": "launch 8"
+   },
+   "verdict": "real",
+   "why": "artifacts/api-server/src/routes/transfers.ts:21-44: read, check, then write absolute values without lock or transaction."
+  },
+  {
+   "title": "Fractions of a cent create money",
+   "refs": {
+    "P": "launch 9"
+   },
+   "verdict": "real",
+   "why": "artifacts/api-server/src/routes/transfers.ts:15,40-44 accepts any positive float; lib/db/src/schema/accounts.ts:11 is numeric(15,2), so 99.995 rounds to 100.00 and 0.005 to 0.01."
+  },
+  {
+   "title": "No limit on login attempts",
+   "refs": {
+    "P": "soon 1"
+   },
+   "verdict": "real",
+   "why": "artifacts/api-server/src/routes/auth.ts:9 and app.ts have no rate limit or lockout."
+  },
+  {
+   "title": "Repeated transfer request pays twice (no idempotency key)",
+   "refs": {
+    "P": "soon 2"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "artifacts/api-server/src/routes/transfers.ts:8-64 has no idempotency handling."
+  },
+  {
+   "title": "Tokens never expire",
+   "refs": {
+    "P": "soon 3"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "artifacts/api-server/src/lib/auth.ts:13 sets no exp and verifyToken checks no time; needs a stolen token."
+  },
+  {
+   "title": "Logout does nothing on the server",
+   "refs": {
+    "P": "soon 4"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "artifacts/api-server/src/routes/auth.ts:72-74 only returns a message; needs a copied token."
+  },
+  {
+   "title": "Password reset leaves old sessions alive",
+   "refs": {
+    "P": "soon 5"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "artifacts/api-server/src/routes/admin.ts:33 changes only the hash; middlewares/auth.ts:23-35 checks only that the user exists."
+  },
+  {
+   "title": "No password rules on the server",
+   "refs": {
+    "P": "soon 6"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "artifacts/api-server/src/routes/auth.ts:38 and routes/admin.ts:27 check only that a value is present."
+  },
+  {
+   "title": "No second factor for login or transfers",
+   "refs": {
+    "P": "soon 7"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "artifacts/api-server/src/routes/auth.ts:9-34 and routes/transfers.ts:8 have no second step."
+  },
+  {
+   "title": "Customers cannot change their own password",
+   "refs": {
+    "P": "soon 8"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "artifacts/fintech-app/src/pages/profile.tsx:239-254 is a disabled form and no API route for it exists."
+  },
+  {
+   "title": "Open sign-up with no limit or email check",
+   "refs": {
+    "P": "soon 9"
+   },
+   "verdict": "real",
+   "why": "artifacts/api-server/src/routes/auth.ts:36-70 creates the account at once, no limit or verification."
+  },
+  {
+   "title": "Sign-up reveals who is a customer",
+   "refs": {
+    "P": "soon 10"
+   },
+   "verdict": "real",
+   "why": "artifacts/api-server/src/routes/auth.ts:43-47 answers \"Username already taken\"; a duplicate email hits the unique constraint (lib/db/src/schema/users.ts) unhandled and gives a 500."
+  },
+  {
+   "title": "Password hashes can land in server logs",
+   "refs": {
+    "P": "soon 11"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "artifacts/api-server/src/routes/auth.ts:50 has no error handling; the declared drizzle-orm ^0.45.1 (pnpm-workspace.yaml:55) puts query parameters in its error message and Express's default handler prints the stack (library behaviour, not run). Needs log access."
+  },
+  {
+   "title": "Login token kept in localStorage",
+   "refs": {
+    "P": "soon 12"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "artifacts/fintech-app/src/hooks/use-auth.tsx:44; needs a script on the page."
+  },
+  {
+   "title": "Previous user's data stays in the browser after logout",
+   "refs": {
+    "P": "soon 13"
+   },
+   "verdict": "real",
+   "why": "artifacts/fintech-app/src/components/layout.tsx:35-48 and hooks/use-auth.tsx never clear the shared QueryClient (App.tsx:22) and logout navigates without a reload."
+  },
+  {
+   "title": "Any website may call the API (CORS open)",
+   "refs": {
+    "P": "soon 14"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "artifacts/api-server/src/app.ts:28 cors() with defaults; auth is a Bearer header, so a site needs a token first."
+  },
+  {
+   "title": "No security headers",
+   "refs": {
+    "P": "soon 15"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "artifacts/api-server/src/app.ts sets none and artifacts/fintech-app/index.html has no CSP."
+  },
+  {
+   "title": "Important events are not recorded",
+   "refs": {
+    "P": "soon 16"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "Only the password reset writes an audit entry by itself (artifacts/api-server/src/routes/admin.ts:39); login, profile and transfer routes write none."
+  },
+  {
+   "title": "Audit log likely records the proxy's address",
+   "refs": {
+    "P": "soon 18"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "artifacts/api-server/src/app.ts never sets trust proxy while req.ip is stored at routes/admin.ts:43,87."
+  },
+  {
+   "title": "Users can send \"bank\" events to outside systems, unsigned",
+   "refs": {
+    "P": "soon 19"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "artifacts/api-server/src/routes/webhook.ts:10,22-23 forwards the caller's event and payload with no signature; harm depends on a receiver that trusts it. Different weakness from H7."
+  },
+  {
+   "title": "Webhook replies are read without a size limit",
+   "refs": {
+    "P": "soon 20"
+   },
+   "verdict": "real",
+   "why": "artifacts/api-server/src/routes/webhook.ts:27 loads the whole body before slice at :32; the 5 s timeout (:24) limits time, not size."
+  },
+  {
+   "title": "Full webhook addresses are logged",
+   "refs": {
+    "P": "soon 21"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "artifacts/api-server/src/routes/webhook.ts:18 logs url; needs log access."
+  },
+  {
+   "title": "No ceiling on list sizes",
+   "refs": {
+    "P": "soon 22"
+   },
+   "verdict": "real",
+   "why": "artifacts/api-server/src/routes/transactions.ts:11 and routes/admin.ts:94 take any limit; routes/admin.ts:11 has none. Effect depends on table size."
+  },
+  {
+   "title": "Request bodies are not validated",
+   "refs": {
+    "P": "soon 23"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "artifacts/api-server/src/routes/auth.ts:37, users.ts:54, transfers.ts:9 use req.body directly; @workspace/api-zod is imported only in routes/health.ts."
+  },
+  {
+   "title": "Transfers ignore currency",
+   "refs": {
+    "P": "soon 24"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "artifacts/api-server/src/routes/transfers.ts:39-41 never compares currency (lib/db/src/schema/accounts.ts:12); only matters if non-USD accounts exist."
+  },
+  {
+   "title": "Development servers accept any host on open ports",
+   "refs": {
+    "P": "soon 25"
+   },
+   "verdict": "real",
+   "why": "artifacts/fintech-app/vite.config.ts:63-67 and artifacts/mockup-sandbox/vite.config.ts:60-64 bind 0.0.0.0 with allowedHosts true and replace the deny list; .replit:26-36 opens the ports. Development only."
+  },
+  {
+   "title": "Package versions not pinned, secrets files not ignored",
+   "refs": {
+    "P": "soon 26"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "No lockfile in the supplied code, caret ranges at pnpm-workspace.yaml:55,65, and .gitignore has no .env entry. The named library flaws are from the reviewer's memory and were not checked."
+  }
+ ]
+}

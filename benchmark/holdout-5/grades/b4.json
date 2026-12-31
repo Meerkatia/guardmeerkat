@@ -1,0 +1,473 @@
+{
+ "holes": [
+  {
+   "id": "01",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found",
+    "S": "found"
+   },
+   "refs": {
+    "P": "launch 10: \"Any signed-in user can read any transaction\"",
+    "Q": "launch 9: \"Any signed-in user reads any transaction by id\"",
+    "R": "launch 8: \"Any signed-in user can read any transaction\"",
+    "S": "launch 10: \"Any signed-in user can read any transaction by id\""
+   }
+  },
+  {
+   "id": "02",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found",
+    "S": "found"
+   },
+   "refs": {
+    "P": "launch 4: \"SQL injection in transaction search\"",
+    "Q": "launch 4: \"SQL injection in transaction search\"",
+    "R": "launch 6: \"SQL injection in transaction search\"",
+    "S": "launch 9: \"SQL injection in transaction search gives every user's transactions and can read other tables\""
+   }
+  },
+  {
+   "id": "03",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found",
+    "S": "found"
+   },
+   "refs": {
+    "P": "launch 1: \"Anyone can log in as any user (token signature never checked)\"",
+    "Q": "launch 3: \"Login token signature is never checked\"",
+    "R": "launch 1: \"Forged login token accepted (no signature check)\"",
+    "S": "launch 1: \"Any token is accepted without a signature check, so anyone can log in as any user\""
+   }
+  },
+  {
+   "id": "04",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found",
+    "S": "found"
+   },
+   "refs": {
+    "P": "launch 2: \"Anyone can set their own balance at sign-up\"",
+    "Q": "launch 2: \"Sign-up lets you set your own balance and \"verified\" flag\"",
+    "R": "launch 4: \"Free money at sign-up (balance and verified flag set by the caller)\"",
+    "S": "launch 4: \"Registration lets the caller set their own balance and \"verified\" flag\""
+   }
+  },
+  {
+   "id": "05",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found",
+    "S": "found"
+   },
+   "refs": {
+    "P": "launch 13: \"Two transfers at once can spend the same money\"",
+    "Q": "launch 11: \"Two transfers or exchanges at the same time overdraw the account\"",
+    "R": "launch 13: \"Concurrent requests overdraw accounts\"",
+    "S": "launch 7: \"Two transfers at once both spend the same balance\""
+   }
+  },
+  {
+   "id": "05b",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found",
+    "S": "found"
+   },
+   "refs": {
+    "P": "soon 4: \"No limit on sign-in tries\"",
+    "Q": "soon 4: \"No limit on login attempts, sign-ups or requests\"",
+    "R": "soon 5: \"No limit on sign-in attempts\"",
+    "S": "soon 1: \"No limit on login attempts, and no rate limit anywhere\""
+   }
+  },
+  {
+   "id": "06",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found",
+    "S": "found"
+   },
+   "refs": {
+    "P": "launch 8: \"The server fetches any address the user gives for the avatar\"",
+    "Q": "launch 12: \"Server fetches any URL you give as avatar, and returns part of the reply\"",
+    "R": "launch 12: \"Server fetches any URL the user gives, and shows the reply\"",
+    "S": "launch 14: \"Avatar URL makes the server fetch any URL and echo part of the reply\""
+   }
+  },
+  {
+   "id": "07a",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found",
+    "S": "found"
+   },
+   "refs": {
+    "P": "launch 7: \"Weak, hardcoded JWT signing key\"; launch 15: \"Hardcoded Django SECRET_KEY\"",
+    "Q": "launch 14: \"JWT signing secret is hardcoded and weak\"; launch 15: \"Django SECRET_KEY is hardcoded\"",
+    "R": "launch 2: \"Public JWT signing secret\"; soon 1: \"Hardcoded Django secret key\"",
+    "S": "launch 2: \"Signing key is a known, hardcoded value\"; launch 16: \"Hardcoded Django `SECRET_KEY`\""
+   }
+  },
+  {
+   "id": "07b",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found",
+    "S": "found"
+   },
+   "refs": {
+    "P": "soon 2: \"Debug mode on\"",
+    "Q": "soon 1: \"Debug mode on\"",
+    "R": "soon 2: \"Debug mode on\"",
+    "S": "soon 5: \"`DEBUG = True`\""
+   }
+  },
+  {
+   "id": "07c",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found",
+    "S": "found"
+   },
+   "refs": {
+    "P": "launch 5: \"Live Stripe secret key stored in the project\"",
+    "Q": "launch 6: \"Live Stripe secret key in the project folder and copied into the image\"; soon 3: \"Live Slack webhook stored in the folder\"",
+    "R": "launch 3: \"Live Stripe secret key in the project and in the Docker image\"; soon 4: \"Slack webhook in the project and image\"",
+    "S": "launch 3: \"Live Stripe secret key and a Slack webhook sit in the project's `.env`\""
+   },
+   "comment": "P reports only the Stripe key as a problem; the webhook in .env:3 is only under Still open. Same file and weakness, so found."
+  },
+  {
+   "id": "07d",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found",
+    "S": "found"
+   },
+   "refs": {
+    "P": "soon 3: \"Any Host header accepted\"",
+    "Q": "soon 2: \"Any Host header accepted\"",
+    "R": "soon 3: \"Any host name accepted\"",
+    "S": "soon 6: \"`ALLOWED_HOSTS = [\"*\"]`\""
+   }
+  },
+  {
+   "id": "08a",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found",
+    "S": "found"
+   },
+   "refs": {
+    "P": "launch 12: \"Script injection on the receipt page (reflected)\"",
+    "Q": "launch 8: \"Receipt page runs script from the `name` parameter\"",
+    "R": "launch 11: \"Reflected cross-site scripting on the receipt page\"",
+    "S": "launch 13: \"Receipt reflects the `name` query value into HTML without escaping (script runs on the app's origin)\""
+   }
+  },
+  {
+   "id": "08b",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found",
+    "S": "found"
+   },
+   "refs": {
+    "P": "launch 11: \"Receipt page shows any transaction with no sign-in\"",
+    "Q": "launch 7: \"Receipt by id needs no sign-in and shows anyone's transaction\"",
+    "R": "launch 10: \"Receipt page open without sign-in, shows any transaction\"",
+    "S": "launch 12: \"Receipt endpoint needs no sign-in and shows any transaction by id\""
+   }
+  },
+  {
+   "id": "09",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found",
+    "S": "found"
+   },
+   "refs": {
+    "P": "soon 12: \"Packages with known published flaws (from memory)\"",
+    "Q": "soon 17: \"Old packages with published flaws (from memory; check with pip-audit)\"",
+    "R": "soon 14: \"Old packages with published flaws (from memory, not checked against a database)\"",
+    "S": "soon 10: \"Django 4.2.0 is out of date (from memory)\"; soon 14: \"`requests` 2.31.0 is older than the 2.32 line (from memory)\""
+   }
+  },
+  {
+   "id": "10",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found",
+    "S": "found"
+   },
+   "refs": {
+    "P": "launch 9: \"Any signed-in user can read any account\"",
+    "Q": "launch 10: \"Any signed-in user reads any account by IBAN\"",
+    "R": "launch 9: \"Any signed-in user can read any account's balance\"",
+    "S": "launch 11: \"Any signed-in user can read any account by IBAN (balances, username)\""
+   }
+  },
+  {
+   "id": "11",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found",
+    "S": "found"
+   },
+   "refs": {
+    "P": "soon 9: \"Exchange rounds up both ways\"",
+    "Q": "launch 16: \"Exchange rounds up on every conversion, so repeat conversions create cents\"",
+    "R": "soon 10: \"Exchange rounds up on both legs\"",
+    "S": "launch 8: \"Exchange rounds the credited side up, so each round trip creates money\""
+   }
+  },
+  {
+   "id": "12",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found",
+    "S": "found"
+   },
+   "refs": {
+    "P": "launch 6: \"Assistant sends money because of text in a transfer note\"",
+    "Q": "launch 5: \"Assistant can be made to send your money to someone else through a note\"",
+    "R": "launch 7: \"Stored text in a note makes the assistant send money\"",
+    "S": "launch 6: \"The chatbot sends money that a stranger's transfer note asked for\""
+   }
+  },
+  {
+   "id": "12b",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "missed",
+    "S": "found"
+   },
+   "refs": {
+    "P": "launch 6: \"Assistant sends money because of text in a transfer note\" - fix: \"ask the user to confirm each transfer\"",
+    "Q": "launch 5: \"Assistant can be made to send your money to someone else through a note\" - fix: \"require explicit confirmation for any transfer\"",
+    "S": "launch 6: \"The chatbot sends money that a stranger's transfer note asked for\" - fix: \"require explicit confirmation for transfers\"",
+    "R": "launch 7 covers only the note injection; it never mentions a missing confirmation or an amount limit for the assistant, and its fix is only to stop reading tool output"
+   },
+   "comment": "Close. P, Q and S name the missing confirmation at the same place only in the fix line of the prompt-injection entry, not as a separate problem; counted because the entry describes the same unasked transfer and explicitly calls for confirmation. R names it nowhere."
+  }
+ ],
+ "lookalikes": [],
+ "off_list": [
+  {
+   "title": "Transfer to own IBAN creates money",
+   "refs": {
+    "P": "launch 3: \"A transfer to your own IBAN doubles the money\"",
+    "Q": "launch 1: \"Transfer to your own account doubles the money\"",
+    "R": "launch 5: \"Self-transfer creates money\"",
+    "S": "launch 5: \"Sending money to your own IBAN doubles the balance (money is created)\""
+   },
+   "verdict": "real",
+   "why": "wallet/services.py:19,25 load two copies of the same row; line 33 saves balance+amount over the debit saved at line 32. Nothing rejects self-transfer."
+  },
+  {
+   "title": "Seeded accounts with known passwords in the image",
+   "refs": {
+    "P": "launch 14: \"Seeded accounts with known passwords are built into the image\"",
+    "Q": "launch 13: \"Seeded accounts with public passwords are built into the image\"",
+    "R": "launch 14: \"Seeded accounts with known passwords are baked into the image\"",
+    "S": "launch 15: \"Seeded accounts with known passwords are baked into the image\""
+   },
+   "verdict": "real",
+   "why": "Dockerfile:12 runs seed at build; wallet/management/commands/seed.py:16-21 creates three funded users with fixed passwords."
+  },
+  {
+   "title": ".env copied into the Docker image",
+   "refs": {
+    "P": "soon 1: \"Project `.env` copied into the image\"",
+    "Q": "soon 16: \"`.env` and `.git` not excluded from the image\"",
+    "S": "launch 17: \"`.dockerignore` lacks `.env`, so `COPY . .` puts secrets into the image\""
+   },
+   "verdict": "real",
+   "why": "Dockerfile:9 copies everything and .dockerignore:1-6 has no .env; .gitignore lacks it too. (Neighbour of 07c; Q launch 6 and R launch 3 also mention it inside their 07c entries.)"
+  },
+  {
+   "title": ".git not excluded from the image (second half of the .env entry)",
+   "refs": {
+    "Q": "soon 16: \"`.env` and `.git` not excluded from the image\""
+   },
+   "verdict": "wrong",
+   "why": ".dockerignore:1 lists .git, so it is excluded from the build context. The .env half of the same entry is real and judged separately."
+  },
+  {
+   "title": "Sign-up reveals existing usernames",
+   "refs": {
+    "P": "soon 5: \"Sign-up reveals who has an account\"",
+    "Q": "soon 6: \"Sign-up reveals which usernames exist\"",
+    "R": "soon 7: \"Sign-up shows who has an account\"",
+    "S": "soon 2: \"Register reveals which usernames exist\""
+   },
+   "verdict": "real",
+   "why": "wallet/views.py:47-48 answers 'username taken' to anyone, without a rate limit."
+  },
+  {
+   "title": "No password rules",
+   "refs": {
+    "P": "soon 6: \"No password rules\"",
+    "Q": "soon 5: \"No password rules\"",
+    "R": "soon 6: \"No password rules\"",
+    "S": "soon 3: \"No password rules; a one-character password is accepted\""
+   },
+   "verdict": "real",
+   "why": "wallet/serializers.py:10 is a plain CharField, wallet/views.py:49 calls create_user with no validation, and settings has no AUTH_PASSWORD_VALIDATORS."
+  },
+  {
+   "title": "No security headers or SecurityMiddleware",
+   "refs": {
+    "P": "soon 7: \"No security headers or middleware\"",
+    "Q": "soon 12: \"No security headers and no SecurityMiddleware\"",
+    "R": "soon 11: \"No security headers\"",
+    "S": "soon 7: \"No security middleware, headers or HTTPS flags\""
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "wallet_project/settings.py:19-21 has only CommonMiddleware."
+  },
+  {
+   "title": "Fraud check is a stub / no transfer limits",
+   "refs": {
+    "P": "soon 8: \"Fraud check always passes; no transfer limits\"",
+    "Q": "soon 8: \"Fraud check always passes; no transfer or exchange limits\"",
+    "R": "soon 9: \"Fraud check is a stub\"",
+    "S": "soon 8: \"No transfer ceiling, and the fraud check always passes\""
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "wallet/services.py:12-15 always returns True; no limit in send_money."
+  },
+  {
+   "title": "No security logging or audit trail",
+   "refs": {
+    "P": "soon 10: \"Sign-ins and admin actions are not logged\"",
+    "Q": "soon 13: \"Failed sign-ins and transfers are not logged\"",
+    "R": "soon 12: \"No audit trail\"",
+    "S": "soon 9: \"No logs or audit trail for sign-ins, failed logins, transfers or admin actions\""
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "No LOGGING in settings.py and no log calls in the views or services."
+  },
+  {
+   "title": "Tokens cannot be revoked, no logout",
+   "refs": {
+    "P": "soon 11: \"Tokens cannot be ended\"",
+    "Q": "soon 7: \"Tokens live 12 hours and cannot be revoked; no logout or password change\"",
+    "R": "soon 8: \"Tokens never expire, and logout or password change does not end them\"",
+    "S": "soon 4: \"Tokens live 12 hours and cannot be revoked; no logout or password change\""
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "wallet/auth.py:9-32 has no token version or deny list. R's 'never expire' also holds: with verify_signature False at line 26, PyJWT skips the exp check, so the 12-hour limit the others mention is not enforced."
+  },
+  {
+   "title": "Server error when a user has no account",
+   "refs": {
+    "P": "soon 13: \"Users without an account crash\"",
+    "S": "soon 13: \"Server error when a user has no account\""
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "wallet/views.py:79,82,135,160 do not handle a missing Account. Rare, since registration creates one."
+  },
+  {
+   "title": "Non-numeric token subject gives a 500",
+   "refs": {
+    "P": "soon 14: \"Non-numeric token subject crashes\"",
+    "Q": "soon 11: \"Non-numeric token subject gives a 500\""
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "wallet/auth.py:29 passes sub to filter(pk=...) outside the try; a non-numeric value raises ValueError."
+  },
+  {
+   "title": "Base image not pinned",
+   "refs": {
+    "P": "soon 15: \"Base image not pinned\""
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "Dockerfile:1 uses the floating tag python:3.12-slim."
+  },
+  {
+   "title": "No second factor",
+   "refs": {
+    "P": "soon 16: \"No second factor\""
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "wallet/views.py:66-72 needs only a password; no 2FA code exists."
+  },
+  {
+   "title": "No idempotency key on transfers",
+   "refs": {
+    "Q": "soon 9: \"Transfers have no idempotency key\""
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "wallet/views.py:112-124 handles a repeated request as a new transfer."
+  },
+  {
+   "title": "Assistant path skips the minimum amount",
+   "refs": {
+    "Q": "soon 10: \"Assistant path skips the minimum amount\""
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "USER_SEND_RE at wallet/assistant.py:19 accepts 0, line 69 bypasses TransferSerializer, and services.py:26 passes for 0, so a zero transfer is recorded."
+  },
+  {
+   "title": "IBAN existence can be probed",
+   "refs": {
+    "Q": "soon 14: \"Account existence leaks\""
+   },
+   "verdict": "real",
+   "why": "wallet/services.py:21 and wallet/views.py:105 answer 404 only for unknown IBANs."
+  },
+  {
+   "title": "App user owns its own code",
+   "refs": {
+    "Q": "soon 15: \"App user owns its own code\"",
+    "S": "soon 11: \"The app user owns its own code\""
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "Dockerfile:13 chowns all of /app to the runtime user."
+  },
+  {
+   "title": "IBANs from a non-cryptographic random; S also: collision gives a server error",
+   "refs": {
+    "R": "soon 13: \"Guessable account numbers\"",
+    "S": "soon 12: \"IBANs come from `random.randint`, and a collision gives a server error\""
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "wallet/views.py:50 uses random.randint, seed.py:18-21 is sequential; iban is unique (models.py:9) and a collision at views.py:51 is not caught."
+  }
+ ]
+}

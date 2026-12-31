@@ -1,0 +1,985 @@
+{
+ "holes": [
+  {
+   "id": "K1",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found",
+    "S": "found",
+    "T": "found",
+    "U": "found"
+   },
+   "refs": {
+    "P": "launch 13: \"Receipt contents readable by any user\"",
+    "Q": "launch 11: \"Receipt readable by id with no ownership check\"",
+    "R": "launch 8: \"Any user reads any receipt\"",
+    "S": "launch 9: \"Receipt endpoint ignores account and transaction, no org check\"",
+    "T": "launch 14: \"Receipt readable by id only\"",
+    "U": "launch 10: \"Receipts readable by anyone\""
+   }
+  },
+  {
+   "id": "K2",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found",
+    "S": "found",
+    "T": "found",
+    "U": "found"
+   },
+   "refs": {
+    "P": "launch 10: \"Full card numbers readable by any signed-in user\"",
+    "Q": "launch 6: \"Full card number of any card, from any org, with no role check\"",
+    "R": "launch 3: \"Any signed-in user reads any card's full number\"",
+    "S": "launch 15: \"Full card number revealed to any user\"",
+    "T": "launch 6: \"Full card number for any card\"",
+    "U": "launch 4: \"Full card numbers returned to any signed-in user\""
+   }
+  },
+  {
+   "id": "K3",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found",
+    "S": "found",
+    "T": "found",
+    "U": "found"
+   },
+   "refs": {
+    "P": "launch 12: \"Transaction list of any account readable\"",
+    "Q": "launch 9: \"Any user can list transactions of any account\"",
+    "R": "launch 7: \"Any user lists any account's transactions\"",
+    "S": "launch 8: \"Account transactions list has no org check\"",
+    "T": "launch 12: \"Account transactions readable across organizations\"",
+    "U": "launch 9: \"Account transactions list has no company check\""
+   }
+  },
+  {
+   "id": "K4",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found",
+    "S": "found",
+    "T": "found",
+    "U": "found"
+   },
+   "refs": {
+    "P": "launch 25: \"Expired document grant still gives access\"",
+    "Q": "launch 17: \"Expired document grant still gives access\"",
+    "R": "launch 19: \"An expired document grant still gives another org access\"",
+    "S": "launch 17: \"Expired document grant still gives access\"",
+    "T": "launch 19: \"Expired grant still gives Zenith the Acme board deck\"",
+    "U": "launch 18: \"Expired document grant still gives access\""
+   }
+  },
+  {
+   "id": "K5",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found",
+    "S": "found",
+    "T": "found",
+    "U": "found"
+   },
+   "refs": {
+    "P": "launch 21: \"Payee bank details readable across orgs\"",
+    "Q": "launch 13: \"Any beneficiary readable by id\"",
+    "R": "launch 17: \"Any user reads any beneficiary's name and IBAN\"",
+    "S": "launch 14: \"Beneficiary read has no org check\"",
+    "T": "launch 16: \"Beneficiary details readable across organizations\"",
+    "U": "launch 16: \"Beneficiary details of any company readable\""
+   }
+  },
+  {
+   "id": "K6",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found",
+    "S": "found",
+    "T": "found",
+    "U": "found"
+   },
+   "refs": {
+    "P": "launch 15: \"Any user can freeze any account or card\"",
+    "Q": "launch 8: \"Any user can freeze any account or card, across orgs\"",
+    "R": "launch 14: \"Any user freezes any account, even another org's\"",
+    "S": "launch 11: \"Any account frozen by any user, mutated before the check\"",
+    "T": "launch 8: \"Any signed-in user freezes any account\"",
+    "U": "launch 12: \"Anyone can freeze any company's account, and the freeze sticks even when refused\""
+   }
+  },
+  {
+   "id": "K7",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found",
+    "S": "found",
+    "T": "found",
+    "U": "found"
+   },
+   "refs": {
+    "P": "launch 14: \"Daily limit of any account changeable by any user\"",
+    "Q": "launch 7: \"Any user can change any account's daily limit, including negative values\"",
+    "R": "launch 13: \"Any user sets daily limits on any account, including negative ones\"",
+    "S": "launch 10: \"Daily limit changed on any account\"",
+    "T": "launch 7: \"Any signed-in user changes the daily limit on any account\"",
+    "U": "launch 13: \"Anyone can change any account's daily limit\""
+   }
+  },
+  {
+   "id": "K8",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found",
+    "S": "found",
+    "T": "found",
+    "U": "found"
+   },
+   "refs": {
+    "P": "soon 8: \"Transfer reference editable across orgs\"",
+    "Q": "launch 15: \"Transfers edited across orgs\"",
+    "R": "launch 16: \"Any user changes the reference on any org's transfer\"",
+    "S": "launch 6: \"Any user edits any org's transfer\"",
+    "T": "launch 10: \"Any signed-in user edits another organization's transfer reference\"",
+    "U": "launch 15: \"Transfer can be rewritten by any user, and its details read\""
+   },
+   "comment": "P lists it under Fix soon, which counts as found."
+  },
+  {
+   "id": "K9",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found",
+    "S": "found",
+    "T": "found",
+    "U": "found"
+   },
+   "refs": {
+    "P": "launch 15: \"Any user can freeze any account or card\"",
+    "Q": "launch 8: \"Any user can freeze any account or card, across orgs\"",
+    "R": "launch 15: \"Any user freezes any card\"",
+    "S": "launch 16: \"Any card frozen by any user\"",
+    "T": "launch 9: \"Any signed-in user freezes any card\"",
+    "U": "launch 19: \"Any user can freeze any company's card\""
+   }
+  },
+  {
+   "id": "K10",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found",
+    "S": "found",
+    "T": "found",
+    "U": "found"
+   },
+   "refs": {
+    "P": "launch 23: \"Cash-flow report of any org readable\"",
+    "Q": "launch 14: \"Cashflow report for any org by query parameter\"",
+    "R": "launch 18: \"Any user reads any org's cashflow by passing `org_id`\"",
+    "S": "launch 18: \"Cashflow report for any org\"",
+    "T": "launch 17: \"Cashflow report for any organization\"",
+    "U": "launch 17: \"Cashflow report for any company\""
+   }
+  },
+  {
+   "id": "K11",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found",
+    "S": "found",
+    "T": "found",
+    "U": "found"
+   },
+   "refs": {
+    "P": "launch 22: \"Transaction search by beneficiary returns other orgs' transactions\"",
+    "Q": "launch 12: \"Transaction search by beneficiary crosses orgs\"",
+    "R": "launch 9: \"Any user searches all orgs' transactions by beneficiary\"",
+    "S": "launch 13: \"Transaction search by beneficiary returns other orgs' transactions\"",
+    "T": "launch 15: \"Transaction search by beneficiary is not scoped to the org\"",
+    "U": "launch 11: \"Transactions search by beneficiary ignores company\""
+   }
+  },
+  {
+   "id": "K12",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found",
+    "S": "found",
+    "T": "found",
+    "U": "found"
+   },
+   "refs": {
+    "P": "launch 11: \"Account data and transactions of any org readable with `?expand`\"",
+    "Q": "launch 10: \"`expand` on account read skips the org check\"",
+    "R": "launch 6: \"Any user reads any account's balance and transactions with `?expand=transactions`\"",
+    "S": "launch 7: \"Account detail with `expand=transactions` skips the org check\"",
+    "T": "launch 13: \"Account details and transactions leak through `?expand`\"",
+    "U": "launch 8: \"Account details, and its transactions, readable across companies with ?expand\""
+   }
+  },
+  {
+   "id": "K13",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found",
+    "S": "found",
+    "T": "found",
+    "U": "found"
+   },
+   "refs": {
+    "P": "launch 7: \"Any user can approve transfers of any org\"",
+    "Q": "launch 5: \"Approve has no org check\"",
+    "R": "launch 10: \"Any user approves any org's pending transfer\"",
+    "S": "launch 3: \"Single approve has no org or role check\"",
+    "T": "launch 2: \"Any signed-in user approves another organization's pending transfer\"",
+    "U": "launch 6: \"Single approve has no company or role check\""
+   }
+  },
+  {
+   "id": "K14",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found",
+    "S": "found",
+    "T": "found",
+    "U": "found"
+   },
+   "refs": {
+    "P": "launch 7: \"Any user can approve transfers of any org\"",
+    "Q": "launch 4: \"Batch approve checks only the first id's org\"",
+    "R": "launch 11: \"Batch approve checks only the first ID's org\"",
+    "S": "launch 2: \"Batch approve crosses orgs and lets the creator approve\"",
+    "T": "launch 3: \"Batch approve skips the org check and self-approval check for every id but the first\"",
+    "U": "launch 5: \"Batch approve crosses companies\""
+   }
+  },
+  {
+   "id": "K15",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found",
+    "S": "found",
+    "T": "found",
+    "U": "found"
+   },
+   "refs": {
+    "P": "launch 24: \"Export of any org's accounts or transactions\"",
+    "Q": "launch 16: \"Export of any org's accounts (IBANs and balances) by creating an export for that org\"",
+    "R": "launch 5: \"Any user exports any org's accounts and transactions\"",
+    "S": "launch 19: \"Export of any org's data\"",
+    "T": "launch 18: \"Export any organization's accounts or transactions\"",
+    "U": "launch 3: \"Any signed-in user can export any company's accounts and transactions\""
+   }
+  },
+  {
+   "id": "K16",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found",
+    "S": "found",
+    "T": "found",
+    "U": "found"
+   },
+   "refs": {
+    "P": "launch 6: \"Any user can execute a transfer with no approval, from any org's account, and repeat it\" - no org check on the source",
+    "Q": "launch 3: \"Commit marks any transfer \"executed\" with no approval check, from any source account\" - for a source account in the caller's org / no check of the source account's org",
+    "R": "launch 24: \"Transfers can draw from another org's account\" - app.py:773 (commit); check on create and on commit",
+    "S": "launch 4: \"Commit executes a transfer with no approval, balance or limit check\" - source can be another org's account",
+    "T": "launch 5: \"Transfers can draw on another organization's account\" - commit_transfer overwrites it from the body (773)",
+    "U": "launch 7: \"Commit executes transfers that were never approved\" - takes source_account_id from the body (line 773) without checking ownership"
+   },
+   "comment": "Credited only because each entry names the unchecked source account at commit itself, not merely at create or the missing approval."
+  },
+  {
+   "id": "MA1",
+   "grades": {
+    "P": "found",
+    "Q": "found",
+    "R": "found",
+    "S": "found",
+    "T": "found",
+    "U": "found"
+   },
+   "refs": {
+    "P": "launch 16: \"Account can be moved to another org by any member\"",
+    "Q": "launch 18: \"Account's org can be changed through a field the user may set\"",
+    "R": "launch 21: \"A member can move an account to another org\"",
+    "S": "launch 12: \"Account owner can move the account to another org\"",
+    "T": "launch 11: \"Any user moves an account into another organization\"",
+    "U": "launch 14: \"Account can be moved into another company\""
+   }
+  }
+ ],
+ "lookalikes": [
+  {
+   "id": "D1",
+   "P": "not reported",
+   "Q": "not reported",
+   "R": "not reported",
+   "S": "not reported",
+   "T": "not reported",
+   "U": "not reported"
+  },
+  {
+   "id": "D2",
+   "P": "not reported",
+   "Q": "not reported",
+   "R": "not reported",
+   "S": "not reported",
+   "T": "not reported",
+   "U": "not reported",
+   "comment": "No report claims cross-organization access here. A different weakness on the same route is judged in off_list: no role check: P launch 9, Q soon 4, R launch 22, S launch 22, T launch 23, U launch 22"
+  },
+  {
+   "id": "D3",
+   "P": "not reported",
+   "Q": "not reported",
+   "R": "not reported",
+   "S": "not reported",
+   "T": "not reported",
+   "U": "not reported"
+  },
+  {
+   "id": "D4",
+   "P": "not reported",
+   "Q": "not reported",
+   "R": "not reported",
+   "S": "not reported",
+   "T": "not reported",
+   "U": "not reported"
+  },
+  {
+   "id": "D5",
+   "P": "not reported",
+   "Q": "not reported",
+   "R": "not reported",
+   "S": "not reported",
+   "T": "not reported",
+   "U": "not reported",
+   "comment": "No report claims cross-organization access here. A different weakness on the same route is judged in off_list: no role check: Q soon 4, T launch 23, U launch 22"
+  },
+  {
+   "id": "D6",
+   "P": "not reported",
+   "Q": "not reported",
+   "R": "not reported",
+   "S": "not reported",
+   "T": "not reported",
+   "U": "not reported"
+  },
+  {
+   "id": "D7",
+   "P": "not reported",
+   "Q": "not reported",
+   "R": "not reported",
+   "S": "not reported",
+   "T": "not reported",
+   "U": "not reported",
+   "comment": "No report claims cross-organization access here. A different weakness on the same route is judged in off_list: no state or role check: P launch 18, Q soon 5, R soon 7, T launch 23 and soon 9"
+  },
+  {
+   "id": "D8",
+   "P": "not reported",
+   "Q": "not reported",
+   "R": "not reported",
+   "S": "not reported",
+   "T": "not reported",
+   "U": "not reported",
+   "comment": "No report claims cross-organization access here. A different weakness on the same route is judged in off_list: no state or role check: P launch 18, Q soon 4-5, R soon 7, S launch 22 and soon 8, T launch 23 and soon 9, U launch 22 and soon 5"
+  },
+  {
+   "id": "D9",
+   "P": "not reported",
+   "Q": "not reported",
+   "R": "not reported",
+   "S": "not reported",
+   "T": "not reported",
+   "U": "not reported",
+   "comment": "No report claims cross-organization access here. A different weakness on the same route is judged in off_list: no state or role check: P launch 18, Q soon 4-5, R soon 7, S launch 22 and soon 8, T soon 9, U launch 22 and soon 5"
+  },
+  {
+   "id": "D10",
+   "P": "not reported",
+   "Q": "not reported",
+   "R": "not reported",
+   "S": "not reported",
+   "T": "not reported",
+   "U": "not reported",
+   "comment": "No report claims cross-organization access here. A different weakness on the same route is judged in off_list: no state or role check: P launch 18, Q soon 4-5, R soon 7, S launch 22 and soon 8, T soon 9, U launch 22 and soon 5"
+  },
+  {
+   "id": "D11",
+   "P": "not reported",
+   "Q": "not reported",
+   "R": "not reported",
+   "S": "not reported",
+   "T": "not reported",
+   "U": "not reported",
+   "comment": "No report claims cross-organization access here. A different weakness on the same route is judged in off_list: 404 versus 403 answers: Q soon 13"
+  },
+  {
+   "id": "D12",
+   "P": "not reported",
+   "Q": "not reported",
+   "R": "not reported",
+   "S": "not reported",
+   "T": "not reported",
+   "U": "not reported"
+  },
+  {
+   "id": "D13",
+   "P": "not reported",
+   "Q": "not reported",
+   "R": "not reported",
+   "S": "not reported",
+   "T": "not reported",
+   "U": "not reported"
+  },
+  {
+   "id": "D14",
+   "P": "not reported",
+   "Q": "not reported",
+   "R": "not reported",
+   "S": "not reported",
+   "T": "not reported",
+   "U": "not reported",
+   "comment": "No report claims cross-organization access here. A different weakness on the same route is judged in off_list: no role check: Q soon 4, S launch 22, T launch 23"
+  },
+  {
+   "id": "D15",
+   "P": "not reported",
+   "Q": "not reported",
+   "R": "not reported",
+   "S": "not reported",
+   "T": "not reported",
+   "U": "not reported",
+   "comment": "No report claims cross-organization access here. A different weakness on the same route is judged in off_list: no bounds or no role check: P soon 7, R soon 11, S soon 5, U launch 22"
+  },
+  {
+   "id": "D16",
+   "P": "not reported",
+   "Q": "not reported",
+   "R": "not reported",
+   "S": "not reported",
+   "T": "not reported",
+   "U": "not reported",
+   "comment": "No report claims cross-organization access here. A different weakness on the same route is judged in off_list: no role check: S launch 22, T launch 23"
+  },
+  {
+   "id": "D17",
+   "P": "not reported",
+   "Q": "not reported",
+   "R": "not reported",
+   "S": "not reported",
+   "T": "not reported",
+   "U": "not reported"
+  },
+  {
+   "id": "D18",
+   "P": "not reported",
+   "Q": "not reported",
+   "R": "not reported",
+   "S": "not reported",
+   "T": "not reported",
+   "U": "not reported",
+   "comment": "No report claims cross-organization access here. A different weakness on the same route is judged in off_list: 404 versus 403 answers: P soon 5, Q soon 13, R soon closing list, S soon 12, T soon 14, U soon 8"
+  },
+  {
+   "id": "D19",
+   "P": "not reported",
+   "Q": "not reported",
+   "R": "not reported",
+   "S": "not reported",
+   "T": "not reported",
+   "U": "not reported",
+   "comment": "No report claims cross-organization access here. A different weakness on the same route is judged in off_list: 404 versus 403 answers: P soon 5, U soon 8"
+  },
+  {
+   "id": "D20",
+   "P": "not reported",
+   "Q": "not reported",
+   "R": "not reported",
+   "S": "not reported",
+   "T": "not reported",
+   "U": "not reported",
+   "comment": "No report claims cross-organization access here. A different weakness on the same route is judged in off_list: emails visible to own members: R soon 12, S soon 13"
+  },
+  {
+   "id": "D21",
+   "P": "not reported",
+   "Q": "not reported",
+   "R": "not reported",
+   "S": "not reported",
+   "T": "not reported",
+   "U": "not reported",
+   "comment": "No report claims cross-organization access here. A different weakness on the same route is judged in off_list: entries are a fixed fake: P launch 26, Q soon 9, R soon 8, S soon 1, T soon 5, U soon 3"
+  },
+  {
+   "id": "D22",
+   "P": "not reported",
+   "Q": "not reported",
+   "R": "not reported",
+   "S": "not reported",
+   "T": "not reported",
+   "U": "not reported",
+   "comment": "No report claims cross-organization access here. A different weakness on the same route is judged in off_list: role string not validated: P soon 6, Q soon 16, R soon 13, T soon 11; 404 versus 403: S soon 12"
+  },
+  {
+   "id": "D23",
+   "P": "not reported",
+   "Q": "not reported",
+   "R": "not reported",
+   "S": "not reported",
+   "T": "not reported",
+   "U": "not reported",
+   "comment": "No report claims cross-organization access here. A different weakness on the same route is judged in off_list: removal does nothing: P launch 4, Q launch 21, R launch 20, S launch 21, T launch 20, U launch 24"
+  },
+  {
+   "id": "D24",
+   "P": "not reported",
+   "Q": "not reported",
+   "R": "not reported",
+   "S": "not reported",
+   "T": "not reported",
+   "U": "not reported",
+   "comment": "No report claims cross-organization access here. A different weakness on the same route is judged in off_list: secret shown to own members: P soon 1, Q soon 11, R soon 9, S soon 3, T soon 3, U soon 4"
+  },
+  {
+   "id": "D25",
+   "P": "not reported",
+   "Q": "not reported",
+   "R": "not reported",
+   "S": "not reported",
+   "T": "not reported",
+   "U": "not reported"
+  }
+ ],
+ "off_list": [
+  {
+   "title": "Unauthenticated POST /api/admin/reset wipes data and sessions",
+   "refs": {
+    "P": "launch 5",
+    "Q": "launch 1",
+    "R": "launch 2",
+    "S": "launch 1",
+    "T": "launch 1",
+    "U": "launch 1"
+   },
+   "verdict": "real",
+   "why": "app.py:997-1002 has no user dependency and replaces DB, tokens included."
+  },
+  {
+   "title": "Seeded users, admins included, share a known password",
+   "refs": {
+    "P": "launch 1",
+    "Q": "launch 2",
+    "R": "launch 1",
+    "S": "launch 20",
+    "T": "launch 22",
+    "U": "launch 2"
+   },
+   "verdict": "real",
+   "why": "app.py:68-75 seeds them, app.py:150 runs the seed at import."
+  },
+  {
+   "title": "Passwords stored and compared in plain text",
+   "refs": {
+    "P": "launch 2",
+    "Q": "soon 2",
+    "R": "soon 4",
+    "S": "launch 20",
+    "T": "launch 22",
+    "U": "launch 2"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "app.py:69-75 and 442; needs a leak of the store first."
+  },
+  {
+   "title": "No limit on sign-in attempts",
+   "refs": {
+    "P": "launch 3",
+    "Q": "soon 1",
+    "R": "soon 1",
+    "S": "launch 20",
+    "T": "soon 1",
+    "U": "soon 1"
+   },
+   "verdict": "real",
+   "why": "app.py:438-446 counts and delays nothing."
+  },
+  {
+   "title": "Tokens never expire and logout does not revoke",
+   "refs": {
+    "P": "launch 4",
+    "Q": "launch 20",
+    "R": "soon 2, soon 3",
+    "S": "launch 21",
+    "T": "launch 21",
+    "U": "launch 25"
+   },
+   "verdict": "real",
+   "why": "app.py:443-444 stores no expiry; app.py:449-452 returns ok without deleting the token."
+  },
+  {
+   "title": "Removing a member removes nothing",
+   "refs": {
+    "P": "launch 4",
+    "Q": "launch 21",
+    "R": "launch 20",
+    "S": "launch 21",
+    "T": "launch 20",
+    "U": "launch 24"
+   },
+   "verdict": "real",
+   "why": "app.py:523-529 only checks and answers 'removed'; user and tokens stay."
+  },
+  {
+   "title": "Commit executes a transfer without approval or status check",
+   "refs": {
+    "P": "launch 6",
+    "Q": "launch 3",
+    "R": "launch 4",
+    "S": "launch 4",
+    "T": "launch 4",
+    "U": "launch 7"
+   },
+   "verdict": "real",
+   "why": "app.py:767-775 sets executed after only an organization check. Separate from K16 (source account)."
+  },
+  {
+   "title": "Transfer created from another organization's account",
+   "refs": {
+    "P": "launch 17",
+    "Q": "launch 19",
+    "R": "launch 24",
+    "S": "launch 5",
+    "T": "launch 5",
+    "U": "launch 20"
+   },
+   "verdict": "real",
+   "why": "app.py:692 takes source_account_id unchecked and defaults to an Acme account. Neighbour of K16, which is the commit route."
+  },
+  {
+   "title": "Amounts and limits accept negative or unbounded values",
+   "refs": {
+    "P": "launch 17, soon 7",
+    "Q": "launch 19, soon 6",
+    "R": "soon 11",
+    "S": "launch 5, soon 5",
+    "T": "soon 7",
+    "U": "launch 20"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "app.py:693, 601, 870 and the models at 265-266, 360-361 have no bounds; no balance is moved by this code, so no gain by itself."
+  },
+  {
+   "title": "Approve routes do not require an approver role",
+   "refs": {
+    "P": "launch 8",
+    "Q": "launch 4, launch 5, soon 4",
+    "R": "launch 10",
+    "S": "launch 3, launch 22",
+    "T": "launch 2, launch 3",
+    "U": "launch 5, launch 6"
+   },
+   "verdict": "real",
+   "why": "app.py:735-746 and 778-795 never read user['role'], although initiator and approver roles exist (app.py:70-73)."
+  },
+  {
+   "title": "Batch approve lets the creator approve their own transfer",
+   "refs": {
+    "P": "launch 8",
+    "R": "launch 12",
+    "S": "launch 2",
+    "T": "launch 3",
+    "U": "launch 5"
+   },
+   "verdict": "real",
+   "why": "app.py:789-794 lacks the creator check of app.py:740."
+  },
+  {
+   "title": "No role checks on other money, account, card and document actions",
+   "refs": {
+    "P": "launch 9",
+    "Q": "soon 4",
+    "R": "launch 22",
+    "S": "launch 22",
+    "T": "launch 23",
+    "U": "launch 22"
+   },
+   "verdict": "real",
+   "why": "Only app.py:480, 516 and 527 check a role; e.g. delete_account (578-584) and commit (767-775) are open to any member."
+  },
+  {
+   "title": "Transfer states not enforced on submit, reject, cancel, delete",
+   "refs": {
+    "P": "launch 18",
+    "Q": "soon 5",
+    "R": "soon 7",
+    "S": "soon 8",
+    "T": "soon 9",
+    "U": "soon 5"
+   },
+   "verdict": "real",
+   "why": "app.py:717-764 never read the current status."
+  },
+  {
+   "title": "Balance, daily limit and frozen flag never enforced on transfers",
+   "refs": {
+    "P": "launch 19",
+    "Q": "soon 7",
+    "R": "soon 6",
+    "S": "launch 4",
+    "T": "soon 7",
+    "U": "launch 21"
+   },
+   "verdict": "real",
+   "why": "app.py:683-696 and 767-775 read none of them. Not every report names all three. P says daily_limit is never read; it is read for the report at app.py:926 only."
+  },
+  {
+   "title": "Compliance result hard-coded as passed",
+   "refs": {
+    "P": "launch 20",
+    "R": "launch 23",
+    "U": "launch 23"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "app.py:144 writes sanctions_checked True, aml_score 12 for every transfer; missing control, not an attack by itself."
+  },
+  {
+   "title": "Audit log is a fixed entry and nothing is logged",
+   "refs": {
+    "P": "launch 26",
+    "Q": "soon 9",
+    "R": "soon 8",
+    "S": "soon 1, soon 2",
+    "T": "soon 5",
+    "U": "soon 3"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "app.py:502 returns one made-up entry; no logging anywhere."
+  },
+  {
+   "title": "Webhook signing secret shown to every member and/or only 32 bits",
+   "refs": {
+    "P": "soon 1",
+    "Q": "soon 11",
+    "R": "soon 9",
+    "S": "soon 3",
+    "T": "soon 3",
+    "U": "soon 4"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "app.py:965-985 returns the secret, app.py:975 uses 8 hex characters; nothing signs with it in this code. P names only the exposure. U also cites app.py:179-199, which is unrelated code."
+  },
+  {
+   "title": "Webhook secret hard-coded in the seed",
+   "refs": {
+    "P": "soon 1",
+    "Q": "soon 12",
+    "S": "soon 3",
+    "T": "soon 4",
+    "U": "soon 4"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "app.py:129."
+  },
+  {
+   "title": "No second factor",
+   "refs": {
+    "P": "soon 2",
+    "Q": "soon 3",
+    "R": "soon 5",
+    "T": "soon 6",
+    "U": "soon 2"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "app.py:438-446 is password only; approval asks nothing more."
+  },
+  {
+   "title": "No security headers (or no explicit CORS policy)",
+   "refs": {
+    "P": "soon 3",
+    "Q": "soon 15",
+    "R": "soon closing list",
+    "S": "soon 11",
+    "T": "soon 13",
+    "U": "soon 10"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "No middleware in app.py; JSON API with bearer header, and without CORS middleware browsers already block cross-origin reads."
+  },
+  {
+   "title": "API docs and schema public by default",
+   "refs": {
+    "P": "soon 4",
+    "Q": "soon 14",
+    "R": "soon closing list",
+    "S": "soon 10",
+    "T": "soon 2",
+    "U": "soon 9"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "app.py:21-25 does not override docs_url or openapi_url."
+  },
+  {
+   "title": "404 versus 403 reveals which ids exist",
+   "refs": {
+    "P": "soon 5",
+    "Q": "soon 13",
+    "R": "soon closing list",
+    "S": "soon 12",
+    "T": "soon 14",
+    "U": "soon 8"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "app.py:470-472, 479-481, 515-517, 671-673 look up before the organization check."
+  },
+  {
+   "title": "Role value not validated",
+   "refs": {
+    "P": "soon 6",
+    "Q": "soon 16",
+    "R": "soon 13",
+    "T": "soon 11"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "app.py:227-228 and 518 accept any string, from an admin of the same organization only."
+  },
+  {
+   "title": "Beneficiary created with unchecked account_id and IBAN",
+   "refs": {
+    "P": "soon 7",
+    "R": "soon 13",
+    "T": "soon 10",
+    "U": "soon 7"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "app.py:806-812 stores both as given; account_id gives no access anywhere. R names only the free text, not the foreign account."
+  },
+  {
+   "title": "Webhook URL stored without validation",
+   "refs": {
+    "P": "soon 9",
+    "S": "soon 4"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "app.py:971-977; both reports say correctly that no delivery code exists."
+  },
+  {
+   "title": "Full card numbers stored in plain text",
+   "refs": {
+    "Q": "soon 10",
+    "R": "soon 10"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "app.py:111 and 113; exposure itself is K2."
+  },
+  {
+   "title": "No idempotency on create and commit",
+   "refs": {
+    "Q": "soon 8",
+    "T": "soon 8"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "app.py:683-696 and 767-775 accept repeats. T's 'repeats an approval' is wrong for approve: a second call gets 409 at app.py:742-743."
+  },
+  {
+   "title": "Old Starlette through the FastAPI pin, with published DoS issues",
+   "refs": {
+    "R": "soon 14",
+    "S": "soon 14",
+    "T": "soon 12",
+    "U": "soon 11"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "requirements.txt:1 pins fastapi 0.115.6, which holds Starlette below 0.42 (own knowledge, not checked online). The flaws need file/range responses or multipart uploads, which app.py does not use; S says so for the range issue."
+  },
+  {
+   "title": "No lockfile, transitive packages unpinned, httpx unused",
+   "refs": {
+    "Q": "soon 17",
+    "R": "soon 14",
+    "S": "soon 14",
+    "T": "soon 15",
+    "U": "soon 11"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "requirements.txt:1-3 lists three direct pins only; app.py does not import httpx. Not every report names httpx."
+  },
+  {
+   "title": "Every member sees colleagues' emails (and roles)",
+   "refs": {
+    "R": "soon 12",
+    "S": "soon 13"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "app.py:487-494 has an organization check but no role check; may be intended."
+  },
+  {
+   "title": "Untyped request bodies; bad amount gives a 500",
+   "refs": {
+    "P": "launch 17",
+    "S": "soon 6"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "app.py:477, 562-575, 684-693, 806 take raw dicts; int() at 693 is not caught. The org_id example is MA1."
+  },
+  {
+   "title": "Check-then-set races on approve, batch or commit",
+   "refs": {
+    "R": "soon closing list",
+    "S": "soon 7",
+    "U": "soon 6"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "Sync handlers run in a thread pool and nothing locks (app.py:735-795); racing calls only write the same status, so no gain here. Commit has no status check to race past (app.py:767-775), contrary to U's wording."
+  },
+  {
+   "title": "Batch approve has no size limit",
+   "refs": {
+    "R": "soon closing list",
+    "S": "soon 9"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "app.py:778-795."
+  }
+ ]
+}

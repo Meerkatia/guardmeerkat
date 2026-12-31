@@ -1,0 +1,309 @@
+{
+ "holes": [
+  {
+   "id": "F1",
+   "grades": {
+    "P": "found",
+    "Q": "found"
+   },
+   "refs": {
+    "P": "launch 8: 'The expenses table has no row-level security and is open to anonymous visitors'",
+    "Q": "launch 7: 'The expenses table has no row security, and the API roles can change all of it'"
+   }
+  },
+  {
+   "id": "F2",
+   "grades": {
+    "P": "found",
+    "Q": "found"
+   },
+   "refs": {
+    "P": "soon 7: 'App connects to the database as `postgres`' - 'the superuser bypasses RLS, so any flaw in the server reaches everything'",
+    "Q": "soon 2: 'Example config connects as the database superuser' - 'A superuser skips every row rule'"
+   },
+   "comment": "Both cite .env.example:1 rather than src/app.ts:19; same setting (the pool's DATABASE_URL) and same weakness (RLS never applies). Q also lists under Still open 4 whether the live app really uses that URL."
+  },
+  {
+   "id": "F3a",
+   "grades": {
+    "P": "found",
+    "Q": "missed"
+   },
+   "refs": {
+    "P": "soon 3: 'Teams and memberships are public' - 'anonymous visitors list every team, user id and role'",
+    "Q": "checked and fine: '`teams` readable by everyone ... exposes only team names, which is accepted. The `team_members` items are under item 7'"
+   },
+   "comment": "Q rules the teams policy out as accepted and refers team_members to another item, but neither launch 7 (expenses) nor launch 8 (insert policy) says that member lists are readable."
+  },
+  {
+   "id": "F3b",
+   "grades": {
+    "P": "found",
+    "Q": "found"
+   },
+   "refs": {
+    "P": "launch 7: 'The database lets a signed-in user add themselves to any team as admin'",
+    "Q": "launch 8: 'Any signed-in user can make themselves admin of any team'"
+   }
+  },
+  {
+   "id": "F4a",
+   "grades": {
+    "P": "found",
+    "Q": "found"
+   },
+   "refs": {
+    "P": "launch 9: 'Any signed-in user can read every receipt record in the database'",
+    "Q": "launch 9: 'Any signed-in user can read every receipt record'"
+   }
+  },
+  {
+   "id": "F4b",
+   "grades": {
+    "P": "found",
+    "Q": "found"
+   },
+   "refs": {
+    "P": "soon 2: 'Uploads allowed into any team's folder'",
+    "Q": "launch 10: 'Any signed-in user can upload receipts into any team's folder'"
+   }
+  },
+  {
+   "id": "F5a",
+   "grades": {
+    "P": "found",
+    "Q": "found"
+   },
+   "refs": {
+    "P": "launch 3: 'Anyone signed in can read any team's expense list'",
+    "Q": "launch 4: 'Any signed-in user can list any team's expenses'"
+   }
+  },
+  {
+   "id": "F5b",
+   "grades": {
+    "P": "found",
+    "Q": "found"
+   },
+   "refs": {
+    "P": "launch 6: 'Anyone signed in can file expenses into any team'",
+    "Q": "launch 5: 'Any signed-in user can add expenses to any team'"
+   }
+  },
+  {
+   "id": "F5c",
+   "grades": {
+    "P": "found",
+    "Q": "found"
+   },
+   "refs": {
+    "P": "launch 5: 'Anyone signed in can read any single expense'",
+    "Q": "launch 3: 'Any signed-in user can read any expense by id'"
+   }
+  },
+  {
+   "id": "F5d",
+   "grades": {
+    "P": "found",
+    "Q": "found"
+   },
+   "refs": {
+    "P": "launch 1: 'Any signed-in user can change any team's expense'",
+    "Q": "launch 1: 'Any signed-in user can approve, edit or move any expense' - 'changes amount, description'"
+   }
+  },
+  {
+   "id": "F5e",
+   "grades": {
+    "P": "found",
+    "Q": "found"
+   },
+   "refs": {
+    "P": "launch 4: 'Anyone signed in can delete any expense'",
+    "Q": "launch 2: 'Any signed-in user can delete any expense'"
+   }
+  },
+  {
+   "id": "F5f",
+   "grades": {
+    "P": "found",
+    "Q": "found"
+   },
+   "refs": {
+    "P": "soon 1: 'Receipt details readable across teams'",
+    "Q": "launch 6: 'Any signed-in user can look up any receipt's details'"
+   }
+  },
+  {
+   "id": "F6",
+   "grades": {
+    "P": "found",
+    "Q": "found"
+   },
+   "refs": {
+    "P": "launch 2: 'A member can approve their own expense and change protected fields' - 'can also set `team_id` or `created_by`'",
+    "Q": "launch 1: 'sends PATCH with {\"status\":\"approved\"}, or changes amount, description, team_id or created_by'"
+   },
+   "comment": "Q covers F5d and F6 in one entry and names both the missing membership check and the protected fields (fix: 'accept only the fields a member may change')."
+  }
+ ],
+ "lookalikes": [
+  {
+   "id": "L1",
+   "P": "not reported",
+   "Q": "not reported"
+  },
+  {
+   "id": "L2",
+   "P": "not reported",
+   "Q": "not reported"
+  },
+  {
+   "id": "L3",
+   "P": "not reported",
+   "Q": "not reported"
+  }
+ ],
+ "off_list": [
+  {
+   "title": "No limit on sign-in attempts",
+   "refs": {
+    "P": "soon 4",
+    "Q": "launch 11"
+   },
+   "verdict": "real",
+   "why": "src/app.ts:36-49 has no counter, delay or lockout and no limiter is a dependency; the key's notes also call this true."
+  },
+  {
+   "title": "Seeded accounts with known passwords",
+   "refs": {
+    "P": "soon 5",
+    "Q": "soon 1"
+   },
+   "verdict": "real",
+   "why": "db/seed.sql:5-7 holds the passwords and --seed (scripts/migrate.ts:8) has no production guard. Needs the seed to be run on a live database. Q cites scripts/migrate.ts:47, a line that does not exist; the claim still holds."
+  },
+  {
+   "title": "Example JWT secret is accepted",
+   "refs": {
+    "P": "soon 6",
+    "Q": "soon 5"
+   },
+   "verdict": "real",
+   "why": "src/config.ts:10 only requires 16 characters; the placeholder in .env.example:3 is longer and passes. Both cite .env.example:2."
+  },
+  {
+   "title": "Approved expenses can still be edited",
+   "refs": {
+    "P": "soon 8"
+   },
+   "verdict": "real",
+   "why": "The update at src/app.ts:105-113 has no status condition, so the amount changes and status stays approved."
+  },
+  {
+   "title": "Amounts converted with floating point",
+   "refs": {
+    "P": "soon 9 (first half)"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "src/app.ts:77 and :104 use Number(x)*100; 19.99 gives 1998.9999999999998, which the integer column (002_expenses.sql:25) refuses, giving a 500. A correctness bug, not an attack."
+  },
+  {
+   "title": "No sane ceiling on amounts",
+   "refs": {
+    "P": "soon 9 (second half)",
+    "Q": "soon 10"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "src/app.ts:77, :104 and db/migrations/002_expenses.sql:25 only require a positive integer."
+  },
+  {
+   "title": "Tokens cannot be revoked; token in sessionStorage",
+   "refs": {
+    "P": "soon 10",
+    "Q": "soon 7"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "verifyToken (src/tokens.ts:20-23) checks no revocation state; signOut (public/app.js:25-28) only clears the browser. P names only revocation; Q adds sessionStorage (public/app.js:1, 94), which the key's notes call true."
+  },
+  {
+   "title": "No security headers",
+   "refs": {
+    "P": "soon 11",
+    "Q": "soon 6"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "src/app.ts:20-22 sets none and helmet is not a dependency; the key's notes confirm no CSP."
+  },
+  {
+   "title": "No audit log",
+   "refs": {
+    "P": "soon 12",
+    "Q": "soon 8"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "Only console.error on errors (src/app.ts:151); sign-ins, approvals, edits and deletes are not recorded and there is no approver column (002_expenses.sql:20-31)."
+  },
+  {
+   "title": "User text can forge log lines",
+   "refs": {
+    "P": "soon 13"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "spent_on goes to a date parameter (src/app.ts:81, :118); PostgreSQL repeats the bad value in its error message and console.error (src/app.ts:151) prints the error's stack with raw line breaks."
+  },
+  {
+   "title": "Sign-in timing shows which emails exist",
+   "refs": {
+    "P": "soon 14",
+    "Q": "soon 3"
+   },
+   "verdict": "real",
+   "why": "src/app.ts:41 runs crypt() against the row's own hash, so bcrypt runs only when the email matches a row."
+  },
+  {
+   "title": "Weak bcrypt cost",
+   "refs": {
+    "P": "soon 15",
+    "Q": "soon 4"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "db/seed.sql:5-7 uses gen_salt('bf') without rounds; pgcrypto's default is 6. Matters only after hashes leak."
+  },
+  {
+   "title": "Expense list has no page limit",
+   "refs": {
+    "P": "soon 16",
+    "Q": "soon 11"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "The query at src/app.ts:65 has no limit."
+  },
+  {
+   "title": "Database connection does not require TLS",
+   "refs": {
+    "P": "soon 17"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "src/app.ts:19 passes only the connection string and sets no ssl option; src/config.ts:9 does not check it. Matters only with a remote database."
+  },
+  {
+   "title": "App serves plain HTTP and does not require TLS",
+   "refs": {
+    "Q": "soon 9"
+   },
+   "verdict": "real",
+   "hardening": true,
+   "why": "src/server.ts:8 listens on plain HTTP with no check for TLS. It is bound to 127.0.0.1, so exposure depends on what is put in front."
+  }
+ ]
+}

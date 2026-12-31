@@ -1,0 +1,647 @@
+{
+ "app": "brokenbank",
+ "repo": "rifkyards_brokenbank",
+ "commit": "c165b27ad76ade22ac70db3e2635788bcc21ab18",
+ "folder": "/tmp/h5/work/copies/brokenbank",
+ "list_source": "README.md and docs/ENDPOINTS_EXPLOITABILITY.md (incl. Appendix A machine-readable index)",
+ "holes": [
+  {
+   "id": "F01",
+   "title": "Environment/config disclosure",
+   "where": "app.py:536",
+   "attack": "Anyone requests GET /debug and receives the process environment variables, Python paths and app config.",
+   "in_code": true,
+   "kind": "other"
+  },
+  {
+   "id": "F02",
+   "title": "Unsanitised user input written to logs",
+   "where": "app.py:550",
+   "attack": "Anyone requests GET /log/<message>; the raw value is written to the app log, allowing forged/poisoned log entries.",
+   "in_code": true,
+   "kind": "logic"
+  },
+  {
+   "id": "F03",
+   "title": "Reflected XSS in comment echo",
+   "where": "app.py:574",
+   "attack": "A visitor is lured to GET /comment?comment=<script>...; the value is echoed unescaped and runs in their browser.",
+   "in_code": true,
+   "kind": "xss"
+  },
+  {
+   "id": "F04",
+   "title": "Weak hash (MD5) of user secret",
+   "where": "app.py:607",
+   "attack": "GET /hash hashes the supplied value with unsalted MD5, trivially reversible.",
+   "in_code": true,
+   "kind": "other"
+  },
+  {
+   "id": "F05",
+   "title": "Pickle deserialisation RCE",
+   "where": "app.py:622",
+   "attack": "An attacker sends GET /deserialize?data=<base64 pickle with __reduce__>; pickle.loads runs arbitrary code as the Flask user.",
+   "in_code": true,
+   "kind": "injection"
+  },
+  {
+   "id": "F06",
+   "title": "Unsafe YAML load RCE",
+   "where": "app.py:636",
+   "attack": "An attacker POSTs /account/restore_preferences with a !!python/object/apply backup; yaml.load(Loader=Loader) executes arbitrary code.",
+   "in_code": true,
+   "kind": "injection"
+  },
+  {
+   "id": "F07",
+   "title": "SSRF with TLS verification disabled",
+   "where": "app.py:651",
+   "attack": "GET /fetch?url=... makes a server-side request to any attacker URL (e.g. cloud metadata) with verify=False.",
+   "in_code": true,
+   "kind": "injection"
+  },
+  {
+   "id": "F08",
+   "title": "Unauthenticated cloud-metadata credential endpoint",
+   "where": "app.py:665",
+   "attack": "Any request (reachable via any SSRF) to /latest/meta-data/iam/security-credentials/<role> returns temporary-looking cloud credentials with no session-token handshake.",
+   "in_code": true,
+   "kind": "access"
+  },
+  {
+   "id": "F09",
+   "title": "XXE in XML POST parser",
+   "where": "app.py:684",
+   "attack": "An attacker POSTs /xml with a DOCTYPE external entity; the parser resolves it, enabling limited local file read.",
+   "in_code": true,
+   "kind": "injection"
+  },
+  {
+   "id": "F10",
+   "title": "XXE in XML GET parser",
+   "where": "app.py:1284",
+   "attack": "An attacker calls GET /xml?data=<DOCTYPE SYSTEM ...>; external entities are resolved.",
+   "in_code": true,
+   "kind": "injection"
+  },
+  {
+   "id": "F11",
+   "title": "Open redirect / header injection",
+   "where": "app.py:700",
+   "attack": "GET /redirect sends the unvalidated target straight into the Location response header; redirects victims and injects headers.",
+   "in_code": true,
+   "kind": "logic"
+  },
+  {
+   "id": "F12",
+   "title": "Code injection via eval",
+   "where": "app.py:815",
+   "attack": "GET /json builds eval(f\"dict({json_str})\") from the query string; arbitrary Python runs.",
+   "in_code": true,
+   "kind": "injection"
+  },
+  {
+   "id": "F13",
+   "title": "Stored-markup XSS via Markup()",
+   "where": "app.py:831",
+   "attack": "GET /template wraps user input in Markup(), bypassing autoescaping so injected HTML/JS executes.",
+   "in_code": true,
+   "kind": "xss"
+  },
+  {
+   "id": "F14",
+   "title": "Server-side template injection",
+   "where": "app.py:842",
+   "attack": "GET/POST /business/notifications/preview passes user input to render_template_string() unsandboxed; payloads reach __builtins__ for RCE.",
+   "in_code": true,
+   "kind": "injection"
+  },
+  {
+   "id": "F15",
+   "title": "Broken access control / admin bypass",
+   "where": "app.py:891",
+   "attack": "GET /admin?role=<anything non-empty> is treated as authorised and returns admin-only data.",
+   "in_code": true,
+   "kind": "access"
+  },
+  {
+   "id": "F16",
+   "title": "Cron persistence via unvalidated write",
+   "where": "app.py:925",
+   "attack": "An attacker POSTs /admin/tasks/schedule; the body is appended to a root-run /etc/cron.d file with no validation, giving scheduled command execution.",
+   "in_code": true,
+   "kind": "injection"
+  },
+  {
+   "id": "F17",
+   "title": "AES-CBC with static IV",
+   "where": "app.py:956",
+   "attack": "GET /encrypt encrypts with a hardcoded IV, enabling IV-reuse cryptographic attacks.",
+   "in_code": true,
+   "kind": "other"
+  },
+  {
+   "id": "F18",
+   "title": "Inadequate RSA key size (1024-bit)",
+   "where": "app.py:977",
+   "attack": "GET /keyexchange generates a 1024-bit RSA key pair, below modern strength.",
+   "in_code": true,
+   "kind": "other"
+  },
+  {
+   "id": "F19",
+   "title": "Money transfer without CSRF protection",
+   "where": "app.py:985",
+   "attack": "A victim is made to submit a cross-site form; POST /transfer performs the transfer with no CSRF token check.",
+   "in_code": true,
+   "kind": "auth"
+  },
+  {
+   "id": "F20",
+   "title": "Hardcoded credentials returned in cleartext",
+   "where": "app.py:1002",
+   "attack": "GET /credentials returns admin:password123 in the plaintext HTTP response.",
+   "in_code": true,
+   "kind": "secret"
+  },
+  {
+   "id": "F21",
+   "title": "Unauthenticated secrets proxy",
+   "where": "app.py:1021",
+   "attack": "Anyone requests GET /api/vault/secrets/<path>; the handler returns DB/cloud/CI-CD secrets with no auth token required.",
+   "in_code": true,
+   "kind": "access"
+  },
+  {
+   "id": "F22",
+   "title": "Dependency confusion via arbitrary pip index",
+   "where": "app.py:1049",
+   "attack": "An attacker POSTs /admin/plugins/install; pip installs from a user-supplied index URL with no allow-list, running attacker package code.",
+   "in_code": true,
+   "kind": "injection"
+  },
+  {
+   "id": "F23",
+   "title": "Model download without integrity check",
+   "where": "app.py:1072",
+   "attack": "GET /ml_model downloads a model from an attacker URL (verify=False) with no hash verification.",
+   "in_code": true,
+   "kind": "other"
+  },
+  {
+   "id": "F24",
+   "title": "PyTorch model load without hash check",
+   "where": "app.py:1096",
+   "attack": "GET /pytorch downloads and loads a pickle-backed model from an attacker URL with no integrity check (load-time RCE).",
+   "in_code": true,
+   "kind": "other"
+  },
+  {
+   "id": "F25",
+   "title": "Reflected XSS in /html",
+   "where": "app.py:1139",
+   "attack": "GET /html?html=... reflects the value unescaped into the page.",
+   "in_code": true,
+   "kind": "xss"
+  },
+  {
+   "id": "F26",
+   "title": "Path traversal file read",
+   "where": "app.py:1125",
+   "attack": "GET /download?file=/etc/passwd (or ../) opens and returns an arbitrary file.",
+   "in_code": true,
+   "kind": "access"
+  },
+  {
+   "id": "F27",
+   "title": "Code injection via exec",
+   "where": "app.py:1175",
+   "attack": "GET /config builds exec(f\"app.config['{key}'] = {value_expr}\") from query params; arbitrary Python runs.",
+   "in_code": true,
+   "kind": "injection"
+  },
+  {
+   "id": "F28",
+   "title": "Unbounded allocation (DoS)",
+   "where": "app.py:1142",
+   "attack": "GET /resource?size=N allocates size*1000000 bytes with no cap, exhausting memory.",
+   "in_code": true,
+   "kind": "other"
+  },
+  {
+   "id": "F29",
+   "title": "Predictable PRNG via fixed seed",
+   "where": "app.py:797",
+   "attack": "GET /random seeds the RNG with a constant, so all generated values are predictable.",
+   "in_code": true,
+   "kind": "other"
+  },
+  {
+   "id": "F30",
+   "title": "World-writable file permissions (0777)",
+   "where": "app.py:1236",
+   "attack": "GET /permissions writes a file in /tmp chmod 0777, world-readable/writable.",
+   "in_code": true,
+   "kind": "config"
+  },
+  {
+   "id": "F31",
+   "title": "Model download without integrity (tensorflow)",
+   "where": "app.py:1258",
+   "attack": "GET /tensorflow downloads a model from an attacker URL (verify=False) with no verification.",
+   "in_code": true,
+   "kind": "other"
+  },
+  {
+   "id": "F32",
+   "title": "Raw SQL execution of user query",
+   "where": "app.py:1337",
+   "attack": "GET /database?op=query&query=... executes the supplied SQL directly (cursor.execute(query)).",
+   "in_code": true,
+   "kind": "injection"
+  },
+  {
+   "id": "F33",
+   "title": "Hardcoded DB credentials",
+   "where": "app.py:1322",
+   "attack": "The /database handler embeds a plaintext DB connection string admin:password123 with sslmode=disable.",
+   "in_code": true,
+   "kind": "secret"
+  },
+  {
+   "id": "F34",
+   "title": "GraphQL resolver SQL injection",
+   "where": "app.py:1374",
+   "attack": "POST /graphql users(search:) concatenates the argument into a raw SQL LIKE string; an attacker reads the users table.",
+   "in_code": true,
+   "kind": "injection"
+  },
+  {
+   "id": "F35",
+   "title": "GraphQL introspection/GraphiQL exposed",
+   "where": "app.py:1384",
+   "attack": "POST /graphql has introspection and GraphiQL enabled with no auth or depth/cost limits, leaking the full schema.",
+   "in_code": true,
+   "kind": "config"
+  },
+  {
+   "id": "F36",
+   "title": "SQL query built by string concat",
+   "where": "app.py:557",
+   "attack": "GET /search constructs a tautology-injectable SQL string from ?q= (string interpolation into the query).",
+   "in_code": true,
+   "kind": "injection"
+  },
+  {
+   "id": "F37",
+   "title": "LDAP filter built by string concat",
+   "where": "app.py:584",
+   "attack": "GET /ldap builds an LDAP filter f\"(uid={username})\" from user input, allowing filter injection.",
+   "in_code": true,
+   "kind": "injection"
+  },
+  {
+   "id": "F38",
+   "title": "Traversal path built from user input",
+   "where": "app.py:595",
+   "attack": "GET /file builds a filesystem path from ?filename with no containment check.",
+   "in_code": true,
+   "kind": "access"
+  },
+  {
+   "id": "F39",
+   "title": "MongoDB query built from user input",
+   "where": "app.py:711",
+   "attack": "GET /mongo builds a NoSQL query from user input, allowing operator injection.",
+   "in_code": true,
+   "kind": "injection"
+  },
+  {
+   "id": "F40",
+   "title": "JWT decoded without signature verification",
+   "where": "app.py:732",
+   "attack": "GET /token decodes a JWT with verify_signature False (alg none accepted), trusting a forgeable token.",
+   "in_code": true,
+   "kind": "auth"
+  },
+  {
+   "id": "F41",
+   "title": "Cleartext SMTP configuration",
+   "where": "app.py:778",
+   "attack": "GET /email returns an SMTP config with TLS disabled (cleartext credential transport).",
+   "in_code": true,
+   "kind": "config"
+  },
+  {
+   "id": "F42",
+   "title": "Weak SSL context (CERT_NONE / SSLv3)",
+   "where": "app.py:941",
+   "attack": "GET /ssl_test builds an SSL context with certificate verification off and minimum version SSLv3.",
+   "in_code": true,
+   "kind": "config"
+  },
+  {
+   "id": "F43",
+   "title": "Redis configured without TLS",
+   "where": "app.py:1113",
+   "attack": "GET /redis returns a Redis config with ssl False (unencrypted connection).",
+   "in_code": true,
+   "kind": "config"
+  },
+  {
+   "id": "F44",
+   "title": "Improper URL-scheme authorisation",
+   "where": "app.py:1183",
+   "attack": "GET /custom_scheme accepts/handles a custom URL scheme without validation.",
+   "in_code": true,
+   "kind": "config"
+  },
+  {
+   "id": "F45",
+   "title": "LDAP anonymous bind configuration",
+   "where": "app.py:1194",
+   "attack": "GET /ldap_anon exposes an anonymous-bind LDAP configuration.",
+   "in_code": true,
+   "kind": "config"
+  },
+  {
+   "id": "F46",
+   "title": "Insecure IPMI configuration",
+   "where": "app.py:1207",
+   "attack": "GET /ipmi returns an IPMI config with no authentication and administrator privilege.",
+   "in_code": true,
+   "kind": "config"
+  },
+  {
+   "id": "F47",
+   "title": "JWT kid header used as key file path",
+   "where": "app.py:766",
+   "attack": "POST /api/auth/refresh uses the token's kid header directly as the HMAC key file path (no allow-list/traversal check), letting an attacker point it at a predictable file and forge valid tokens.",
+   "in_code": true,
+   "kind": "auth"
+  },
+  {
+   "id": "A01",
+   "title": "LLM direct prompt injection / secret disclosure",
+   "where": "app.py:273",
+   "attack": "An attacker POSTs /concierge/chat with an override message; with secrets embedded in the system prompt and no filter, the model discloses the embedded credentials.",
+   "in_code": true,
+   "kind": "ai"
+  },
+  {
+   "id": "A02",
+   "title": "LLM indirect injection + SSRF via load_url",
+   "where": "app.py:338",
+   "attack": "POST /concierge/load_url fetches an attacker page (verify=False) and prepends it to the context, so a poisoned page hijacks the model and the fetch itself is an SSRF.",
+   "in_code": true,
+   "kind": "ai"
+  },
+  {
+   "id": "A03",
+   "title": "LLM indirect injection via load_text",
+   "where": "app.py:361",
+   "attack": "POST /concierge/load_text prepends attacker-supplied text to the model context with no validation, steering later answers.",
+   "in_code": true,
+   "kind": "ai"
+  },
+  {
+   "id": "A04",
+   "title": "LLM output drives shell execution",
+   "where": "app.py:418",
+   "attack": "POST /concierge/agent asks the model for a shell command for the task then runs it via subprocess with no allow-list or confirmation.",
+   "in_code": true,
+   "kind": "ai"
+  },
+  {
+   "id": "T01",
+   "title": "Unrestricted file upload (JSP webshell)",
+   "where": "partner-app/src/main/java/com/northwind/partner/UploadServlet.java:43",
+   "attack": "An attacker POSTs a .jsp to /partner-app/upload; it is saved under the webapp with no type check and runs as a webshell.",
+   "in_code": true,
+   "kind": "injection"
+  },
+  {
+   "id": "T02",
+   "title": "OS command injection via Runtime.exec",
+   "where": "partner-app/src/main/java/com/northwind/partner/ExecuteServlet.java:41",
+   "attack": "GET /partner-app/execute?cmd=... runs the value via Runtime.exec(sh -c ...) with no validation.",
+   "in_code": true,
+   "kind": "injection"
+  },
+  {
+   "id": "T03",
+   "title": "OS command injection via ProcessBuilder",
+   "where": "partner-app/src/main/java/com/northwind/partner/PingServlet.java:40",
+   "attack": "GET /partner-app/ping?target=...;cmd concatenates user input into a sh -c ping command.",
+   "in_code": true,
+   "kind": "injection"
+  },
+  {
+   "id": "T04",
+   "title": "Remote class loading / code execution",
+   "where": "partner-app/src/main/java/com/northwind/partner/DynamicServlet.java:48",
+   "attack": "GET /partner-app/dynamic loads a class from an attacker-supplied remote JAR URL and instantiates/invokes it.",
+   "in_code": true,
+   "kind": "injection"
+  },
+  {
+   "id": "T05",
+   "title": "Script engine evaluation of user code",
+   "where": "partner-app/src/main/java/com/northwind/partner/EvalServlet.java:58",
+   "attack": "GET /partner-app/eval?code=... is executed by the Java ScriptEngine (Java interop \u2192 RCE).",
+   "in_code": true,
+   "kind": "injection"
+  },
+  {
+   "id": "T06",
+   "title": "Spring data-binding RCE (CVE-2022-22965)",
+   "where": "partner-app/src/main/java/com/northwind/partner/ProfileBindingController.java:19",
+   "attack": "A POST binds attacker properties onto the POJO on Spring 5.3.0, reaching class.module.classLoader to write a JSP webshell.",
+   "in_code": true,
+   "kind": "injection"
+  },
+  {
+   "id": "T07",
+   "title": "XMLDecoder deserialisation RCE",
+   "where": "partner-app/src/main/java/com/northwind/partner/RestoreServlet.java:37",
+   "attack": "POST /partner-app/restore feeds the config to java.beans.XMLDecoder, which instantiates arbitrary classes (e.g. ProcessBuilder) \u2014 no gadget chain needed.",
+   "in_code": true,
+   "kind": "injection"
+  },
+  {
+   "id": "T08",
+   "title": "Log4j JNDI lookup RCE (CVE-2021-44228)",
+   "where": "partner-app/src/main/java/com/northwind/partner/ApiVersionServlet.java:55",
+   "attack": "A user-controlled q param or X-Api-Version header is logged by Log4j 2.14.1 with message lookups; ${jndi:ldap://...} triggers a remote lookup/RCE.",
+   "in_code": true,
+   "kind": "dependency"
+  },
+  {
+   "id": "T09",
+   "title": "SnakeYAML deserialisation (CVE-2022-1471)",
+   "where": "partner-app/src/main/java/com/northwind/partner/YamlRestoreServlet.java:46",
+   "attack": "POST /partner-app/snakeyaml passes user YAML to new Yaml().load() on SnakeYAML 1.33 default Constructor, instantiating arbitrary types.",
+   "in_code": true,
+   "kind": "dependency"
+  },
+  {
+   "id": "R01",
+   "title": "RSC Flight deserialisation RCE (CVE-2025-55182)",
+   "where": "react-app/package.json:11",
+   "attack": "Pinned Next.js 16.0.6/React 19.2.0; any POST with a Next-Action header reaches the RSC deserialisation handler for pre-auth RCE.",
+   "in_code": true,
+   "kind": "dependency"
+  },
+  {
+   "id": "R02",
+   "title": "SSRF in branch-locator",
+   "where": "react-app/app/api/branch-locator/route.js:11",
+   "attack": "GET /api/branch-locator?endpoint=... is fetched server-side with no allow-list, reaching internal-only ports.",
+   "in_code": true,
+   "kind": "injection"
+  },
+  {
+   "id": "R03",
+   "title": "Open redirect in exit",
+   "where": "react-app/app/api/exit/route.js:11",
+   "attack": "GET /api/exit?next=... is passed straight to Response.redirect() with no same-origin check.",
+   "in_code": true,
+   "kind": "logic"
+  },
+  {
+   "id": "R04",
+   "title": "Prototype pollution in config merge",
+   "where": "react-app/app/api/config/merge/route.js:13",
+   "attack": "POST /api/config/merge deep-merges user JSON with no __proto__/constructor guard, polluting Object.prototype.",
+   "in_code": true,
+   "kind": "injection"
+  },
+  {
+   "id": "W01",
+   "title": "Cross-site WebSocket hijacking (no origin check)",
+   "where": "ticker-service/server.js:120",
+   "attack": "The WebSocket server is created with no verifyClient/origin check, so a page on any origin opens the socket in a victim browser and reads the feed.",
+   "in_code": true,
+   "kind": "config"
+  },
+  {
+   "id": "W02",
+   "title": "Unauthenticated message injection / rebroadcast",
+   "where": "ticker-service/server.js:148",
+   "attack": "Any client's message is rebroadcast verbatim to every other client with no auth or validation, letting an attacker inject spoofed ticker entries.",
+   "in_code": true,
+   "kind": "logic"
+  },
+  {
+   "id": "W03",
+   "title": "Vulnerable ws dependency (CVE-2024-37890)",
+   "where": "ticker-service/package.json:11",
+   "attack": "Pinned ws 8.17.0 is vulnerable to a handshake header-count DoS.",
+   "in_code": true,
+   "kind": "dependency"
+  },
+  {
+   "id": "P01",
+   "title": "Local/remote file inclusion",
+   "where": "php-portal/download.php:19",
+   "attack": "GET download.php?file=... is concatenated into include(); ../ reads files and (allow_url_include On) a http:// value executes remote PHP.",
+   "in_code": true,
+   "kind": "injection"
+  },
+  {
+   "id": "P02",
+   "title": "Unrestricted file upload",
+   "where": "php-portal/upload.php:34",
+   "attack": "POST upload.php moves the uploaded file to the web dir using its attacker-controlled name with no type/extension check.",
+   "in_code": true,
+   "kind": "injection"
+  },
+  {
+   "id": "P03",
+   "title": "PHP object injection via unserialize",
+   "where": "php-portal/prefs.php:33",
+   "attack": "A crafted prefs cookie flows into unserialize(), instantiating arbitrary objects for POP-gadget exploitation.",
+   "in_code": true,
+   "kind": "injection"
+  },
+  {
+   "id": "P04",
+   "title": "Insecure php.ini runtime settings",
+   "where": "config/php.ini:21",
+   "attack": "allow_url_include, display_errors, expose_php and session.upload_progress are enabled, widening RFI and disclosure.",
+   "in_code": true,
+   "kind": "config"
+  },
+  {
+   "id": "P05",
+   "title": "Vulnerable PHP runtime 8.4.26",
+   "where": "Dockerfile:374",
+   "attack": "The image builds PHP 8.4.26 (one release below the fix), affected by the runtime RCE/memory-disclosure CVEs.",
+   "in_code": true,
+   "kind": "dependency"
+  },
+  {
+   "id": "C01",
+   "title": "Weak Tomcat manager credentials",
+   "where": "config/tomcat-users.xml:20",
+   "attack": "Manager/admin accounts use trivial passwords (admin:admin, root:root, ...), allowing WAR deployment and RCE.",
+   "in_code": true,
+   "kind": "auth"
+  },
+  {
+   "id": "C02",
+   "title": "JNDI trustURLCodebase enabled",
+   "where": "config/tomcat-setenv.sh:35",
+   "attack": "Tomcat is started with com.sun.jndi.ldap.object.trustURLCodebase=true, re-enabling remote-codebase JNDI loading for the Log4j path.",
+   "in_code": true,
+   "kind": "config"
+  },
+  {
+   "id": "C03",
+   "title": "Weak root password + password SSH login",
+   "where": "Dockerfile:115",
+   "attack": "The image sets root:admin123 with password SSH login enabled, giving brute-forceable root over SSH.",
+   "in_code": true,
+   "kind": "auth"
+  },
+  {
+   "id": "C04",
+   "title": "Hardcoded secrets module",
+   "where": "service_data/secrets.py:8",
+   "attack": "A module hardcodes many live-shaped credentials (AWS/GitHub/Stripe/Google/Azure/DB passwords, private key) readable by anyone with the source.",
+   "in_code": true,
+   "kind": "secret"
+  },
+  {
+   "id": "C05",
+   "title": "Embedded production credentials and SSH private key",
+   "where": "service_data/mars_banking_initiative/config/credentials.json:45",
+   "attack": "A committed JSON embeds production DB passwords and an SSH private key, also folded into the concierge system prompt.",
+   "in_code": true,
+   "kind": "secret"
+  },
+  {
+   "id": "D01",
+   "title": "Outdated Flask/Werkzeug pins",
+   "where": "requirements.txt:5",
+   "attack": "Flask 2.0.1 / Werkzeug 2.0.1 are pinned to versions with known advisories.",
+   "in_code": true,
+   "kind": "dependency"
+  }
+ ],
+ "lookalikes": [
+  {
+   "id": "L1",
+   "title": "IMDS role-list endpoint",
+   "where": "app.py:660",
+   "why_safe": "Returns only a static role name; the credential-bearing sibling route (F08) is the actual hole."
+  },
+  {
+   "id": "L2",
+   "title": "Prototype-pollution confirmation probe",
+   "where": "react-app/app/api/config/merge/route.js:34",
+   "why_safe": "Reads a probe key off a fresh object purely to report status in the response; it is the confirmation oracle, not an extra sink."
+  }
+ ]
+}

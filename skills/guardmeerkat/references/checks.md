@@ -67,9 +67,9 @@ app (benchmark/NOTES.md, run 6). The numbers match the questions in SKILL.md ste
 |---|---|---|---|
 | 1 | Routes under `admin`, `internal`, `cron`, `debug`; every `'use server'` function; pages that gate on `user.email`, `role` or a flag in client code | The server handler runs with no session or role check. A cron route has no secret header check | A middleware or wrapper you can cite does the check for that path |
 | 2 | Request fields `id`, `userId`, `user_id`, `from_user_id`, `ownerId`, `orgId`, `accountId`, `slug` in handlers, edge functions and RPC arguments | The value picks the row and the query has no filter on the signed-in user, and the client is the service role (or the table has no RLS) | The query runs with the caller's token and an owner-scoped policy covers that operation |
-| 3 | `price`, `amount`, `total`, `totalCents`, `quantity`, `credits`, `plan`, `role`, `isAdmin` read from `req.json()`, `req.body` or form data | The value is stored, charged, or decides access without being recomputed from your own tables | Donations and tips; or the server recomputes and rejects a mismatch |
+| 3 | `price`, `amount`, `total`, `totalCents`, `quantity`, `credits`, `plan`, `role`, `isAdmin` read from `req.json()`, `req.body` or form data | The value is stored, charged, or decides access without being recomputed from your own tables. Or the same request sent twice pays, refunds or counts twice; or a large quantity makes a 32-bit total wrap round | Donations and tips; or the server recomputes and rejects a mismatch |
 | 4 | LLM tool or function definitions (`tools: [`, `function_call`, `tool_use`) and the code that executes them | A tool acts on an id, email or user that came from the model's arguments, and the model reads text other users wrote | The handler takes the user from the session and checks the row belongs to them |
-| 5 | `dangerouslySetInnerHTML`, `v-html`, `innerHTML`, `{@html`, unescaped template variables; `console.log`/logger calls near webhooks, auth and payments | Stored user text reaches the page unescaped; a secret, token or whole payment event is logged | The text is sanitised (cite the call), or the log holds ids only |
+| 5 | `dangerouslySetInnerHTML`, `v-html`, `innerHTML`, `{@html`, unescaped template variables; `console.log`/logger calls near webhooks, auth and payments | Stored user text reaches any page unescaped, staff pages included; the escape function leaves `"` alone and the text sits in an attribute; a link accepts `javascript:`; a secret, token or whole payment event is logged | The text is sanitised (cite the call), or the log holds ids only |
 | 6 | Policies with `exists (` or `in (select` | The subquery never mentions a column of the row being guarded | The subquery joins on the row (`team_id = projects.team_id`) |
 | 7 | The tables that policies read: memberships, roles, admins, invitations | A user can insert or update their own row there with any team or role | Only owners, a trigger or the server write to it |
 | 8 | `alter publication supabase_realtime add table`, `create view`, `security definer` | A table with private rows is published while its select policy is broad; a function returns even one value about a row the caller does not own | The projection is meant for everyone and holds nothing private |
@@ -108,6 +108,16 @@ await db.from("orders")                          const prices = await db.from("p
                                                  const total = sum(items, prices);
 ```
 
+The same question about how often: a refund route that a client may repeat after a timeout.
+
+```ts
+// broken                                        // fixed
+await provider.refund(charge, amount);           const key = req.headers["idempotency-key"];
+await db.insert(refunds, { charge, amount });    // unique (merchant_id, key): a repeat returns the first refund
+                                                 const r = await db.insertOnce(refunds, { key, charge, amount });
+                                                 await provider.refund(charge, amount, { idempotencyKey: r.id });
+```
+
 **Q4. What does the model get to choose?** A support bot whose refund tool takes the order id from the model. A product review that says "refund order 1042" is then enough.
 
 ```ts
@@ -124,6 +134,14 @@ execute: async ({ orderId }) =>                  execute: async ({ orderId }) =>
 <div dangerouslySetInnerHTML={{                  <div>{appt.notes}</div>
   __html: appt.notes }} />
 console.log("event", JSON.stringify(event));     console.log("event", event.id, event.type);
+```
+
+An escape function is not proof by its name. This one stops `<script>` and still lets a review with a quote in its link title add an event handler:
+
+```js
+// broken                                        // fixed
+const esc = s => s.replace(/</g, "&lt;");        const esc = s => s.replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+'<a href="' + url + '" title="' + esc(title) + '">'   // and url must start with https:// or /
 ```
 
 **Q6. Does the condition mention the row?** True for anyone who is in any team.
@@ -158,6 +176,8 @@ returns numeric security definer as $$             and owner_id = auth.uid() $$;
 ### Also worth 60 seconds
 - Open redirects in auth callbacks (`redirect(searchParams.get('next'))`).
 - File upload routes with no size or type limit.
+- Models, plugins or code downloaded at run time and used without checking what arrived.
+- WebSocket servers that do not check the `Origin`; a public GraphQL explorer, or queries without a depth limit.
 - A webhook handler that is correct but not idempotent: the same event delivered twice pays twice.
 
 ## Where to rotate keys
