@@ -10,12 +10,27 @@
 <h1 align="center">guardmeerkat</h1>
 <h3 align="center">Your AI built an app. Is it safe to ship?</h3>
 
-<p align="center"><img src="assets/terminal/guardmeerkat.gif" width="760" alt="Real Bash session: dashboard.js reads import.meta.env.VITE_STRIPE_SECRET_KEY, the scanner answers NO-GO with one critical finding, Secret exposed through public env var VITE_STRIPE_SECRET_KEY at dashboard.js:2 (PF002), explains why and how to fix it, and exits with code 1"></p>
-<p align="center"><sub>A real run, recorded in Bash: a Stripe secret key in a public env var, caught as NO-GO with the file, the line and the fix. <a href="https://github.com/Meerkatia/meerkatia.github.io/tree/main/_demo/terminal">How it was recorded</a></sub></p>
+<p align="center"><img src="assets/terminal/guardmeerkat.gif" width="860" alt="Real Bash session with guardmeerkat 1.1.0: dashboard.js reads import.meta.env.VITE_STRIPE_SECRET_KEY, the scan answers NO-GO with the file, the line and the fix, the file is replaced by one that calls a server route, and the second scan says NO-GO to GO, fixed 1, new 0"></p>
+<p align="center"><sub>A real run of 1.1.0: a Stripe secret key in a public env var is NO-GO, and after the fix the second scan says GO. <a href="https://github.com/Meerkatia/meerkatia.github.io/tree/main/_demo/terminal">How it was recorded</a></sub></p>
 
-<p align="center">A security lookout for AI-built apps and the skills you give your agent. One question, a GO / NO-GO verdict, and only findings that were verified in your code.</p>
+<p align="center">A security lookout for AI-built apps and the skills you give your agent. You get GO or NO-GO, with the file, the line and the fix for each problem.</p>
 
-<p align="center"><b>Measured on apps it had never seen:</b> 4 intentionally vulnerable apps by other authors, chosen and frozen <i>before</i> the run, run once. The scanner alone found <b>12 of their 37 listed holes</b>, raised <b>0 false alarms</b> on their look-alikes, and took under 0.3 seconds per app. With a coding agent doing the reading (<code>guardmeerkat ai check</code>, Claude Opus 5.6), <b>29 of 37</b>, again with 0 false alarms on the look-alikes. Three of those four run on Supabase. On six more apps that write their own backend, the scanner alone found only <b>8 of 73</b> and the agent <b>66 of 73</b>, so let an agent read there. The same agent asked plainly, <i>without</i> Guardmeerkat, found <b>72 of 73</b>, so the prompt was rewritten and measured again on seven new apps: <b>137 of 143</b> with Guardmeerkat, <b>122</b> without, with reports more than twice as long. Most of the finding is still the model's work. Every hole, graded: <a href="benchmark/holdout.md">scanner</a>, <a href="benchmark/holdout-agent.md">agent</a>, own backends <a href="benchmark/holdout-2.md">scanner</a> and <a href="benchmark/holdout-2-agent.md">agent</a>, <a href="benchmark/holdout-2-baseline.md">agent without Guardmeerkat</a>, <a href="benchmark/holdout-3-agent.md">new prompt, with and without</a></p>
+- **Before launch:** a scanner for exposed keys, open database rules, unsigned payment webhooks and routes with no owner check. It needs no account, sends nothing and has no dependencies.
+- **With your agent:** Claude Code or Codex reads what a scanner cannot, such as whose row a request may touch, and has to prove each finding in your code.
+- **While your agent works (1.0):** in Claude Code, a hook asks you before a tool call sends out a secret the agent just read, or uses a fake key you planted.
+
+### How much it finds
+
+Apps that other people made vulnerable on purpose, chosen and frozen before the run:
+
+| Apps | Scanner alone | With an agent (Claude Opus 5.6) | The same agent without Guardmeerkat |
+|---|---|---|---|
+| [4 apps](benchmark/holdout.md), 3 on Supabase | 12 of 37 | [29 of 37](benchmark/holdout-agent.md) | not run |
+| [6 apps](benchmark/holdout-2.md) with their own backend | 8 of 73 | [66 of 73](benchmark/holdout-2-agent.md) | [72 of 73](benchmark/holdout-2-baseline.md) |
+| [7 apps](benchmark/holdout-3-agent.md), after the prompt was rewritten | 29 of 143 | 137 of 143 | 122 of 143 |
+| [6 apps](benchmark/holdout-5.md), version 1.0.0, three runs each | | 156 to 159 of 171 | not run |
+
+Most of the finding is the model's work, and the scanner alone misses most holes in a custom backend, so let an agent read there. In the third row 11 of the 15 extra holes are in one app, and the reports were more than twice as long. Nobody outside the project graded these runs. [Limits](#limits)
 
 <p align="center"><b>Before you need a pentest.</b> Open-source AI pentesters such as <a href="https://github.com/usestrix/strix">Strix</a> run your app in Docker with your own LLM key, and every run spends model tokens. Guardmeerkat is the step before that: free, no key, no Docker, read-only, and fast enough for every commit. For anything that handles money, do both.</p>
 
@@ -121,9 +136,9 @@ No install, no account, nothing sent anywhere. In your project folder:
 curl -fsSL https://raw.githubusercontent.com/Meerkatia/guardmeerkat/main/skills/guardmeerkat/scripts/scan.py | python3 - .
 ```
 
-<p align="center"><img src="assets/demo.gif" width="760" alt="Real guardmeerkat output on the demo app: NO-GO with eight things to fix, then after the fixes a second scan showing NO-GO to GO with 15 fixed and nothing new"></p>
+<p align="center"><img src="assets/demo.gif" width="760" alt="Real guardmeerkat 1.1.0 session on the demo app, titles only: NO-GO with eight things to fix and seven to confirm, then the fixed files are copied in and the second scan says NO-GO to GO with 15 fixed and nothing new"></p>
 
-That is the real output on [`examples/tablemate`](examples/tablemate), a demo app with planted holes
+Those are the titles from a real run on [`examples/tablemate`](examples/tablemate), a demo app with planted holes
 and a published [answer key](examples/tablemate/ANSWERS.md). Every finding names the file and line,
 says what an attacker can do, and gives the fix. Likely problems that need a second look are listed
 apart from the ones that are certain, and things that are probably fine are one line each.
@@ -133,11 +148,7 @@ security tools, with every answer, comment and hint stripped out, the scanner al
 the 42 listed holes. A fresh agent following this skill found 41; the last one exists only in git
 history, which the copies did not have. One run per app, graded by the author, and the guide was
 tuned on these apps: [the full method and its limits](benchmark/NOTES.md). On apps it had not
-seen, the numbers are the ones at the top: scanner [12 of 37](benchmark/holdout.md), with an agent
-[29 of 37](benchmark/holdout-agent.md); on apps with their own backend 8 of 73 and
-[66 of 73](benchmark/holdout-2-agent.md), where the same agent without Guardmeerkat found
-[72](benchmark/holdout-2-baseline.md). After a rewrite of the `ai check` prompt, on seven new apps:
-[137 of 143 with Guardmeerkat, 122 without](benchmark/holdout-3-agent.md).
+seen, the numbers are in [the table at the top](#how-much-it-finds).
 
 **Why trust it:** it was tuned on 400 randomly drawn public Supabase projects with every NO-GO read
 by hand ([numbers and limits](#tested-on-real-repositories)), and it is scored against apps whose
@@ -229,8 +240,8 @@ Then the same 400 were used to look for what it misses: a loose pattern sweep an
 read. That found 3 real misses (now rules), 3 kinds of Supabase problem that had no rule (now
 PF022–PF024), and showed which "verify" leads were noise: one rule was 0 for 14 and was rewritten.
 
-**Where 0.5.0 stands.** Later runs added rules, so the numbers moved. On the same 400 the current
-version says GO 269, CHECK 92, NO-GO 39. The NO-GO count went up from 35 because policies whose only
+**Where 0.5.0 stood.** Later runs added rules, so the numbers moved. On the same 400, 0.5.0
+said GO 269, CHECK 92, NO-GO 39. The NO-GO count went up from 35 because policies whose only
 condition is "is signed in" are now recognised for what they are (7 more repositories). On 200
 repositories that do not use Supabase (Django, FastAPI, Convex, Clerk, Prisma, Expo), reading the
 first results cut Django NO-GOs from 28 to 7. On 80 Firebase repositories, two kinds of false alarm

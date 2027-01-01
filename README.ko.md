@@ -10,12 +10,27 @@
 <h1 align="center">guardmeerkat</h1>
 <h3 align="center">AI가 앱을 만들었다. 지금 출시해도 될까?</h3>
 
-<p align="center"><img src="assets/terminal/guardmeerkat.gif" width="760" alt="실제 Bash 실행: dashboard.js가 import.meta.env.VITE_STRIPE_SECRET_KEY를 읽고, 스캐너가 NO-GO와 치명 1건(dashboard.js:2, PF002, 공개 환경 변수로 노출된 비밀키 VITE_STRIPE_SECRET_KEY)을 이유와 고치는 법과 함께 출력한 뒤 종료 코드 1로 끝나는 장면"></p>
-<p align="center"><sub>실제 Bash 실행 기록입니다. 공개 환경 변수에 들어간 Stripe 비밀키를 NO-GO로 잡고 파일, 줄, 고치는 법을 알려 줍니다. <a href="https://github.com/Meerkatia/meerkatia.github.io/tree/main/_demo/terminal">녹화 방법</a></sub></p>
+<p align="center"><img src="assets/terminal/guardmeerkat.gif" width="860" alt="guardmeerkat 1.1.0 실제 Bash 실행: dashboard.js가 import.meta.env.VITE_STRIPE_SECRET_KEY를 읽고, 스캔이 NO-GO와 함께 파일, 줄, 고치는 법을 알려 준다. 서버 경로를 호출하는 파일로 바꾼 뒤 다시 스캔하면 NO-GO에서 GO로 바뀌고 고친 것 1개, 새 문제 0개로 나온다"></p>
+<p align="center"><sub>1.1.0을 실제로 실행한 기록입니다. 공개 환경 변수에 든 Stripe 비밀키는 NO-GO, 고친 뒤 다시 스캔하면 GO입니다. <a href="https://github.com/Meerkatia/meerkatia.github.io/tree/main/_demo/terminal">녹화 방법</a></sub></p>
 
-<p align="center">AI로 만든 앱을 위한 출시 전 보안 점검. 명령어 하나, GO / NO-GO 판정, 그리고 코드에서 실제로 확인된 문제만 알려 줍니다.</p>
+<p align="center">AI로 만든 앱과 에이전트에 설치한 스킬을 점검합니다. GO 또는 NO-GO로 답하고, 문제마다 파일과 줄, 고치는 법을 알려 줍니다.</p>
 
-<p align="center"><b>처음 보는 앱으로 쟀습니다.</b> 다른 사람들이 일부러 취약하게 만든 앱 4개를 실행 <i>전에</i> 골라 고정해 두고 딱 한 번 돌렸습니다. 스캐너 혼자 목록에 있는 구멍 <b>37개 중 12개</b>를 찾았고, 안전한 닮은꼴에는 <b>오탐 0건</b>, 앱 하나에 0.3초가 안 걸렸습니다. 코딩 에이전트가 코드까지 읽으면(<code>guardmeerkat ai check</code>, Claude Opus 5.6) <b>37개 중 29개</b>를 찾았고, 닮은꼴 오탐은 역시 0건입니다. 이 4개 중 3개는 Supabase 앱입니다. 백엔드를 직접 짠 앱 6개에서는 스캐너 혼자 <b>73개 중 8개</b>만 찾았지만 에이전트는 <b>73개 중 66개</b>를 찾았으니, 그런 앱은 에이전트에게 읽히세요. 다만 Guardmeerkat <i>없이</i> 그냥 물어본 같은 에이전트는 <b>73개 중 72개</b>를 찾았습니다. 그래서 지시문을 새로 쓰고 새 앱 7개에서 다시 쟀습니다. Guardmeerkat이 있으면 <b>143개 중 137개</b>, 없으면 <b>122개</b>를 찾았고, 대신 보고서의 항목은 두 배가 넘게 늘었습니다. 구멍 대부분을 찾아내는 것은 여전히 모델의 힘입니다. 구멍별 채점표: <a href="benchmark/holdout.md">스캐너</a>, <a href="benchmark/holdout-agent.md">에이전트</a>, 직접 짠 백엔드 <a href="benchmark/holdout-2.md">스캐너</a>와 <a href="benchmark/holdout-2-agent.md">에이전트</a>, <a href="benchmark/holdout-2-baseline.md">Guardmeerkat 없는 에이전트</a>, <a href="benchmark/holdout-3-agent.md">새 지시문으로 있을 때와 없을 때</a></p>
+- **출시 전:** 노출된 키, 열려 있는 DB 규칙, 보낸 사람을 확인하지 않는 결제 웹훅, 소유자를 확인하지 않는 경로를 스캐너가 찾습니다. 계정이 필요 없고, 아무것도 전송하지 않으며, 의존성도 없습니다.
+- **에이전트와 함께:** 요청이 누구의 행을 건드릴 수 있는지처럼 스캐너가 모르는 것은 Claude Code나 Codex가 읽고, 찾은 문제마다 코드에서 근거를 댑니다.
+- **에이전트가 일하는 동안 (1.0):** Claude Code에서는 에이전트가 방금 읽은 비밀을 밖으로 보내거나, 심어 둔 가짜 키를 쓰려고 하면 훅이 먼저 물어봅니다.
+
+### 얼마나 찾나
+
+다른 사람들이 일부러 취약하게 만든 앱을 실행 전에 골라 고정해 두고 쟀습니다.
+
+| 앱 | 스캐너만 | 에이전트와 함께 (Claude Opus 5.6) | Guardmeerkat 없는 같은 에이전트 |
+|---|---|---|---|
+| [앱 4개](benchmark/holdout.md), 3개는 Supabase | 37개 중 12개 | [37개 중 29개](benchmark/holdout-agent.md) | 안 잼 |
+| 백엔드를 직접 짠 [앱 6개](benchmark/holdout-2.md) | 73개 중 8개 | [73개 중 66개](benchmark/holdout-2-agent.md) | [73개 중 72개](benchmark/holdout-2-baseline.md) |
+| 지시문을 새로 쓴 뒤 [앱 7개](benchmark/holdout-3-agent.md) | 143개 중 29개 | 143개 중 137개 | 143개 중 122개 |
+| 1.0.0으로 세 번씩 돌린 [앱 6개](benchmark/holdout-5.md) | | 171개 중 156~159개 | 안 잼 |
+
+대부분은 모델이 찾아냅니다. 직접 짠 백엔드에서는 스캐너가 대부분 놓치니 에이전트에게 읽히세요. 셋째 줄에서 더 찾은 15개 중 11개는 앱 하나에서 나왔고, 보고서는 두 배 넘게 길었습니다. 프로젝트 밖의 사람이 채점한 결과는 없습니다. [한계](#한계)
 
 <p align="center"><b>모의 해킹이 필요해지기 전 단계.</b> <a href="https://github.com/usestrix/strix">Strix</a> 같은 오픈소스 AI 모의 해킹 도구는 앱을 Docker에서 내 LLM 키로 돌리고, 돌릴 때마다 모델 토큰이 듭니다. Guardmeerkat은 그 앞 단계입니다. 무료이고, 키도 Docker도 필요 없고, 읽기만 하며, 커밋마다 돌려도 될 만큼 빠릅니다. 돈을 다루는 앱이라면 둘 다 하세요.</p>
 
@@ -89,9 +104,9 @@ Claude Code, Cursor, Lovable, Bolt, v0로 앱을 만들었다면 링크를 올�
 curl -fsSL https://raw.githubusercontent.com/Meerkatia/guardmeerkat/main/skills/guardmeerkat/scripts/scan.py | python3 - .
 ```
 
-<p align="center"><img src="assets/demo.gif" width="760" alt="데모 앱에 대한 실제 guardmeerkat 결과: NO-GO와 고칠 것 8개, 그리고 수정 후 다시 스캔해 NO-GO에서 GO로 바뀌고 15개가 고쳐진 화면"></p>
+<p align="center"><img src="assets/demo.gif" width="760" alt="데모 앱에 guardmeerkat 1.1.0을 실제로 돌려 제목만 추린 화면: NO-GO와 고칠 것 8개, 확인할 것 7개가 나오고, 고친 파일을 복사한 뒤 다시 스캔하면 NO-GO에서 GO로 바뀌며 15개가 고쳐지고 새 문제는 없다"></p>
 
-위 화면은 구멍을 일부러 심고 [정답지](examples/tablemate/ANSWERS.md)를 공개한 데모 앱 [`examples/tablemate`](examples/tablemate)의 실제 결과입니다. 모든 항목에 파일과 줄, 공격자가 할 수 있는 일, 고치는 방법이 붙습니다. 확실한 문제와 확인이 필요한 문제를 나눠 보여 주고, 괜찮아 보이는 것은 한 줄로만 적습니다.
+위 화면은 구멍을 일부러 심고 [정답지](examples/tablemate/ANSWERS.md)를 공개한 데모 앱 [`examples/tablemate`](examples/tablemate)를 실제로 돌려 제목만 추린 것입니다. 전체 결과에는 모든 항목에 파일과 줄, 공격자가 할 수 있는 일, 고치는 방법이 붙습니다. 확실한 문제와 확인이 필요한 문제를 나눠 보여 주고, 괜찮아 보이는 것은 한 줄로만 적습니다.
 
 **스캐너 29개, 에이전트 41개, 전체 42개.** 다른 보안 도구들이 일부러 취약하게 만들어 공개한 앱 7개에서 정답과 주석, 힌트를 모두 지운 뒤 쟀습니다. 스캐너만으로는 목록의 구멍 42개 중 29개를 찾았고, 이 스킬을 따라 점검한 에이전트는 41개를 찾았습니다. 남은 하나는 git 히스토리에만 있는 키인데 사본에는 히스토리가 없었습니다. 앱마다 한 번씩만 돌렸고, 채점은 만든 사람이 했으며, 안내는 이 앱들을 보고 다듬은 것입니다. [방법과 한계](benchmark/NOTES.md)에 전부 적었습니다.
 
@@ -233,7 +248,7 @@ Before: NO-GO  ->  After: GO
 
 그다음 같은 400개로 놓친 것을 찾았습니다. 느슨한 패턴 검색과 gitleaks를 전체에 돌려 추가로 걸린 것을 모두 읽었고, 실제로 놓친 3건을 규칙으로 만들었으며, 규칙이 없던 Supabase 문제 3종(RLS를 건너뛰는 뷰, 민감한 공개 버킷, 누구나 호출 가능한 엣지 함수)을 추가했습니다. "확인 필요" 경보 중 소음이던 규칙도 고쳤습니다.
 
-**0.5.0 기준 현황.** 이후 실행에서 규칙이 늘어 숫자가 바뀌었습니다. 같은 400개에서 현재 버전은 GO 269, CHECK 92, NO-GO 39입니다. NO-GO가 35에서 늘어난 것은 조건이 "로그인했는가"뿐인 정책을 이제 제대로 잡기 때문입니다(7개 저장소 추가). Supabase를 쓰지 않는 저장소 200개(Django, FastAPI, Convex, Clerk, Prisma, Expo)에서는 첫 결과를 읽고 고쳐 Django NO-GO가 28에서 7로 줄었습니다. Firebase 저장소 80개에서는 오탐 두 종류를 없애 NO-GO가 10에서 8이 됐습니다. 스킬 점검의 수치는 [위 항목](#에이전트도-지켜봅니다)에 있습니다.
+**0.5.0 때의 수치.** 이후 실행에서 규칙이 늘어 숫자가 바뀌었습니다. 같은 400개에서 0.5.0은 GO 269, CHECK 92, NO-GO 39입니다. NO-GO가 35에서 늘어난 것은 조건이 "로그인했는가"뿐인 정책을 이제 제대로 잡기 때문입니다(7개 저장소 추가). Supabase를 쓰지 않는 저장소 200개(Django, FastAPI, Convex, Clerk, Prisma, Expo)에서는 첫 결과를 읽고 고쳐 Django NO-GO가 28에서 7로 줄었습니다. Firebase 저장소 80개에서는 오탐 두 종류를 없애 NO-GO가 10에서 8이 됐습니다. 스킬 점검의 수치는 [위 항목](#에이전트도-지켜봅니다)에 있습니다.
 
 한 사람이 코드만 읽어 확인했습니다. 방법과 한계는 [`benchmark/NOTES.md`](benchmark/NOTES.md)에 있습니다.
 
