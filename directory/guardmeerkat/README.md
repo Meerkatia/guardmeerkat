@@ -30,6 +30,9 @@ Then ask in your own words:
 
 - The skill has Claude run the guardmeerkat program's scanners on the project you point it at,
   then read the code behind each finding before reporting it.
+- If the project has a lockfile, Claude offers to check its packages for known malware and known
+  vulnerabilities. This runs only when you agree or ask for it, because it looks the packages up
+  in the public OSV database at osv.dev.
 - To check a skill or plugin that is not installed yet, Claude fetches it into a new empty
   folder and scans it there without running anything from it.
 - Claude changes your code only when you ask it to apply a fix.
@@ -43,13 +46,20 @@ Then ask in your own words:
 
 ## Where data goes
 
-Everything runs on your computer. The scanners and the watcher read files locally and make no
+The checks run on your computer. The scanners and the watcher read files locally and make no
 network calls. The watcher stores content hashes of the files it checked in a cache folder in
 your home folder, so it can skip unchanged files next time.
 
-The live check uses the network only against the app address you give it, and fetching a
-skill or plugin to check uses it only for the address you name. Scan results go into your conversation with Claude, where your Claude account's data
-settings apply. The plugin sends nothing anywhere else.
+Three things use the network, each only when you ask for it or agree to it:
+
+- The package check sends package names and versions to osv.dev. It sends no code and no file
+  names.
+- The live check sends requests to the app address you give it and to the Supabase or Firebase
+  project behind that app.
+- Fetching a skill or plugin to check uses the address you name.
+
+Scan results go into your conversation with Claude, where your Claude account's data settings
+apply. The plugin sends nothing anywhere else.
 
 ## Limits
 
